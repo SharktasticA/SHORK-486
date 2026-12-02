@@ -1,0 +1,45 @@
+Before:
+Size: 3544KiB
+Files: 406
+
+After:
+Size: 9944KiB
+Difference: 6400KiB
+Files: 442
+Files added:
+  lib/modules/7.3.7-shork/kernel/fs/lockd/lockd.ko.gz
+  lib/modules/7.3.7-shork/kernel/fs/nfs_common/grace.ko.gz
+  lib/modules/7.3.7-shork/kernel/fs/nfs/nfs.ko.gz
+  lib/modules/7.3.7-shork/kernel/fs/nfs/nfsv3.ko.gz
+  lib/modules/7.3.7-shork/kernel/net/sunrpc/sunrpc.ko.gz
+  LICENCES/bsd-queue.txt
+  LICENCES/libblkid.txt
+  LICENCES/libevent.txt
+  LICENCES/libxml2.txt
+  sbin/mount.nfs
+  sbin/mount.nfs4
+  sbin/umount.nfs
+  sbin/umount.nfs4
+  usr/libexec/nfsrahead
+  usr/lib/udev/rules.d/99-nfs.rules
+  usr/sbin/exportfs
+  usr/sbin/fsidd
+  usr/sbin/mountstats
+  usr/sbin/nfsconf
+  usr/sbin/nfsdclnts
+  usr/sbin/nfsd-iomode-advisor
+  usr/sbin/nfs-fh-verify
+  usr/sbin/nfsiostat
+  usr/sbin/nfsref
+  usr/sbin/nfsstat
+  usr/sbin/rpcctl
+  usr/sbin/rpcdebug
+  usr/sbin/rpc.mountd
+  usr/sbin/rpc.nfsd
+  usr/sbin/rpc.statd
+  usr/sbin/showmount
+  usr/sbin/sm-notify
+  usr/sbin/start-statd
+  var/lib/nfs/etab
+  var/lib/nfs/rmtab
+  var/lib/nfs/state

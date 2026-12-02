@@ -62,8 +62,6 @@ The SHORK 486 Operating System is available in four versions: SHORK 486, SHORK 5
 
 **SHORK DISC** is for CD and DVD discs, envisioned as a completely immutable system or diagnostic aid, and will eventually be used as SHORK 486's installation media. **SHORK DISKETTE** is for floppy diskettes and is envisioned as a handy emergency Linux environment, diagnostic aid and CD-ROM boot disk.
 
-
-
 ### Editions
 
 In the temporary lieu of a package manager, SHORK 486 and SHORK 586 can be made as one of several build types to better match your system configuration and what you want to do with said system. If none of these suit your needs exactly, you can make a custom build instead.
@@ -86,7 +84,7 @@ In the temporary lieu of a package manager, SHORK 486 and SHORK 586 can be made 
 
 ### Licences
 
-SHORK 486 is a free and open-source operating system. Its core is made up of [GPLv3](COPYING) (SHORK, SHORK Utilities, most of SHORK Entertainment), [GPLv2](https://docs.kernel.org/process/license-rules.html) (Linux kernel, BusyBox, SYSLINUX), and [MIT](https://github.com/SharktasticA/shorkmines?tab=MIT-1-ov-file) (SHORKMINES) components. SHORK 486 can also contain bundled software licensed under various permissive, copyleft, and even public-domain-equivalent licences. You can look at the bundled software list later in this README, or at the "Licences" portal in `shorkhelp` when running SHORK 486, to see individual licences. The subdirectories in `shork-486/patches` are also licensed separately since they are derived from the source code of the programs being patched, and a copy of their licence is stored in the relevant subdirectories.
+SHORK 486 is a free and open-source operating system. Its core is made up of [GPLv3](COPYING) (SHORK, SHORK Utilities, most of SHORK Entertainment), [GPLv2](https://docs.kernel.org/process/license-rules.html) (Linux kernel, BusyBox, SYSLINUX), [BSD 3-Clause](https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/main/bsd-compat-headers/queue.h) (bsd-compat-headers), and [MIT](https://github.com/SharktasticA/shorkmines?tab=MIT-1-ov-file) (musl, SHORKMINES) components. SHORK 486 can also contain bundled software licensed under various permissive, copyleft, and even public-domain-equivalent licences. You can look at the bundled software list later in this README, or at the "Licences" portal in `shorkhelp` when running SHORK 486, to see individual licences. The subdirectories in `shork-486/patches` are also licensed separately since they are derived from the source code of the programs being patched, and a copy of their licence is stored in the relevant subdirectories.
 
 ### The author
 

@@ -7,3 +7,5 @@ https://github.com/SharktasticA/SHORK-486#licences
 * Linux: GNU GPLv2
 * BusyBox: GNU GPLv2
 * SYSLINUX: GNU GPLv2
+* musl: MIT
+* bsd-compat-headers: BSD 3-Clause

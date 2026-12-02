@@ -195,6 +195,9 @@ SHORKFETCH_VER="0.6.4"
 SHORKMINES_SRC="https://github.com/SharktasticA/shorkmines.git"
 SHORKUT_SRC="https://github.com/SharktasticA/shorkut.git"
 
+APORTS_SRC="https://gitlab.alpinelinux.org/alpine/aports.git"
+APORTS_VER="3.21.10"
+
 AUTOCONF_SRC="https://ftp.gnu.org/gnu/autoconf"
 AUTOCONF_VER="2.73"
 
@@ -390,6 +393,9 @@ LIBT3WINDOW_VER="0.4.2"
 LIBTASN1_SRC="https://ftp.gnu.org/gnu/libtasn1"
 LIBTASN1_VER="4.21.0"
 
+LIBTIRPC_SRC="git://git.linux-nfs.org/projects/steved/libtirpc.git"
+LIBTIRPC_VER="1-3-8"
+
 LIBTOOL_SRC="https://ftp.gnu.org/gnu/libtool"
 LIBTOOL_VER="2.6.2"
 
@@ -480,6 +486,9 @@ NETHACK_VER="5.0.0"
 NETTLE_SRC="https://ftp.gnu.org/gnu/nettle"
 NETTLE_VER="4.0"
 
+NFS_UTILS_SRC="https://www.kernel.org/pub/linux/utils/nfs-utils"
+NFS_UTILS_VER="3.2.1"
+
 NPTH_SRC="https://gnupg.org/ftp/gcrypt/npth"
 NPTH_VER="1.8"
 
@@ -525,6 +534,9 @@ SLANG_VER="2.3.3"
 
 SNAPPY_SRC="https://github.com/google/snappy.git"
 SNAPPY_VER="1.2.2"
+
+SQLITE_SRC="https://sqlite.org/2026"
+SQLITE_VER="3540100"
 
 STRACE_SRC="https://github.com/strace/strace.git"
 STRACE_VER="7.3"
@@ -614,6 +626,7 @@ ENABLE_MULTIUSER_REAL=false
 ENABLE_NET_BASE=false
 ENABLE_NET_ETH=false
 ENABLE_NET_PCMCIA=false
+ENABLE_NFS=false
 ENABLE_NO_VDS032=true
 ENABLE_NTFS=false
 ENABLE_PCMCIA=false
@@ -681,6 +694,7 @@ INCLUDE_NASM=false
 INCLUDE_NBSDGAMES=false
 INCLUDE_NCDU=false
 INCLUDE_NETHACK=false
+INCLUDE_NFS_UTILS=false
 INCLUDE_NTFSPROGS_PLUS=false
 INCLUDE_PATCHELF=false
 INCLUDE_PCI_IDS=false
@@ -847,13 +861,18 @@ if [ "$INCLUDE_GPM" = true ] || [ "$INCLUDE_SHORKGUI" = true ]; then
 fi
 
 # Ensure MODULES is enabled with MOUSE, PCMCIA or SOUND
-if [ "$ENABLE_MOUSE" = true ] || [ "$ENABLE_SOUND" = true ] ||
+if [ "$ENABLE_MOUSE" = true ] || [ "$ENABLE_PCMCIA" = true ] ||
     [ "$ENABLE_SOUND" = true ]; then
     ENABLE_MODULES=true
 fi
 
-# Ensure MULTIUSER_KRN is enabled with MULTIUSER_REAL
-if [ "$ENABLE_MULTIUSER_REAL" = true ]; then
+# Ensure NFS is enabled with NFS_UTILS
+if [ "$INCLUDE_NFS_UTILS" = true ]; then
+    ENABLE_NFS=true
+fi
+
+# Ensure MULTIUSER_KRN is enabled with MULTIUSER_REAL or NFS
+if [ "$ENABLE_MULTIUSER_REAL" = true ] || [ "$ENABLE_NFS" = true ]; then
     ENABLE_MULTIUSER_KRN=true
 fi
 
@@ -993,6 +1012,7 @@ NEED_LIBIDN2=false
 NEED_LIBKSBA=false
 NEED_LIBLUA=false
 NEED_LIBMAD=false
+NEED_LIBMOUNT=false
 NEED_LIBNL=false
 NEED_LIBPCAP=false
 NEED_LIBSMI=false
@@ -1006,6 +1026,7 @@ NEED_LIBT3KEY=false
 NEED_LIBT3WIDGET=false
 NEED_LIBT3WINDOW=false
 NEED_LIBTASN1=false
+NEED_LIBTIRPC=false
 NEED_LIBTOOL=false
 NEED_LIBTRANSCRIPT=false
 NEED_LIBUNISTRING=false
@@ -1025,6 +1046,7 @@ NEED_PCRE2=false
 NEED_RUST=false
 NEED_SLANG=false
 NEED_SNAPPY=false
+NEED_SQLITE=false
 NEED_X86EMU=false
 NEED_XXHASH=false
 NEED_ZLIB=false
@@ -1112,6 +1134,15 @@ if $INCLUDE_MPG321; then
     NEED_LIBAO=true
 fi
 
+if $INCLUDE_NFS_UTILS; then
+    NEED_LIBEVENT=true
+    NEED_LIBMOUNT=true
+    NEED_LIBNL=true
+    NEED_LIBTIRPC=true
+    NEED_LIBXML2=true
+    NEED_SQLITE=true
+fi
+
 if $INCLUDE_NTFSPROGS_PLUS; then
     NEED_LIBGCRYPT=true
     NEED_LIBGPG_ERROR=true
@@ -1193,6 +1224,10 @@ if $NEED_GNUTLS; then
     NEED_BROTLI=true
     NEED_ZSTD=true
     NEED_LIBIDN2=true
+fi
+
+if $NEED_LIBMOUNT; then
+    NEED_LIBBLKID=true
 fi
 
 if $NEED_LIBSSH; then
@@ -1690,6 +1725,35 @@ check_host_tc_versions()
 ## Compiled software toolchains & prerequisites     ##
 ######################################################
 
+# Download and extract BSD's queue.h from Alpine's aports
+get_bsd_compat_headers()
+{
+    cd "${CURR_DIR}/build"
+
+    if [ -f "${SYSROOT}/usr/include/sys/queue.h" ]; then
+        echo -e "${LIGHT_RED}BSD queue.h already copied, skipping...${RESET}" >&2
+        return
+    fi
+
+    # Download source
+    if [ -d "aports" ]; then
+        echo -e "${YELLOW}aports source already present, resetting & cleaning...${RESET}"
+        cd "aports"
+        git config --global --add safe.directory "${CURR_DIR}/build/aports"
+        git reset --hard
+        git clean -fdx
+    else
+        echo -e "${GREEN}Downloading aports...${RESET}"
+        git clone --depth=1 --branch "v$APORTS_VER" "$APORTS_SRC"
+        cd "aports"
+    fi
+
+    # Copy just queue.h
+    mkdir -p "${SYSROOT}/usr/include/sys"
+    cp -f "main/bsd-compat-headers/queue.h" \
+        "${SYSROOT}/usr/include/sys/queue.h"
+}
+
 # Download and extract the required GCC+musl cross-compiler
 get_musl_cross()
 {
@@ -1735,6 +1799,9 @@ get_musl_cross()
 
     # Needed for Rust build-std
     cp -f "${CURR_DIR}/compilation/libunwind.a" "${SYSROOT}/lib/libunwind.a"
+
+    # Get Alpine's bsd-compat-headers
+    get_bsd_compat_headers
 }
 
 # Download and compile gpm for ncurses mouse support
@@ -3024,6 +3091,55 @@ get_libmad()
     make install
 }
 
+# Download and compile util-linux for libmount
+get_libmount()
+{
+    mkdir -p "${CURR_DIR}/build/libmount"
+    cd "${CURR_DIR}/build/libmount"
+
+    # Skip if already compiled
+    if [ -f "${SYSROOT}/usr/lib/libmount.a" ] &&
+       [ -f "${SYSROOT}/usr/include/libmount/libmount.h" ]; then
+        echo -e "${LIGHT_RED}util-linux for libmount already compiled, skipping...${RESET}"
+        return
+    fi
+
+    # Download source
+    if [ -d util-linux ]; then
+        echo -e "${YELLOW}util-linux for libmount source already present, resetting...${RESET}"
+        cd util-linux
+        git config --global --add safe.directory "${CURR_DIR}"/build/libmount/util-linux
+        git reset --hard
+        git clean -fdx
+    else
+        echo -e "${GREEN}Downloading util-linux for libmount...${RESET}"
+        git clone --depth=1 --branch v$UTIL_LINUX_VER $UTIL_LINUX_SRC
+        cd util-linux
+    fi
+
+    # Compile and install
+    echo -e "${GREEN}Compiling util-linux for libmount...${RESET}"
+    ./autogen.sh
+    ./configure \
+        --host="${HOST}" \
+        --prefix="${SYSROOT}/usr" \
+        --disable-all-programs \
+        --enable-libmount \
+        --enable-libblkid \
+        --enable-libuuid \
+        --disable-shared \
+        --enable-static \
+        --without-python \
+        --disable-nls \
+        CC="${CC_STATIC}" \
+        CFLAGS="${CFLAGS_NOPIE}" \
+        CPPFLAGS="-I${PREFIX}/include" \
+        LDFLAGS="-L${PREFIX}/lib -static" \
+        PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
+    make TINFO_LIBS="" -j"$JOBS"
+    make install
+}
+
 # Download and compile libnl
 get_libnl()
 {
@@ -3720,6 +3836,50 @@ get_libtasn1()
         RANLIB="$RANLIB" \
         CFLAGS="${CFLAGS_NOPIE}" \
         LDFLAGS="-static -L${SYSROOT}/lib"
+    make -j"$JOBS"
+    make install
+}
+
+# Download and compile libtirpc
+get_libtirpc()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${SYSROOT}/usr/lib/libtirpc.a" ]; then
+        echo -e "${LIGHT_RED}libtirpc already compiled, skipping...${RESET}"
+        return
+    fi
+
+    # Download source
+    if [ -d libtirpc ]; then
+        echo -e "${YELLOW}libtirpc source already present, resetting...${RESET}"
+        cd libtirpc
+        git config --global --add safe.directory "${CURR_DIR}"/build/libtirpc
+        git reset --hard
+        git clean -fdx
+    else
+        echo -e "${GREEN}Downloading libtirpc...${RESET}"
+        git clone --depth=1 --branch "libtirpc-${LIBTIRPC_VER}" "$LIBTIRPC_SRC"
+        cd libtirpc
+    fi
+
+    # Compile and install
+    echo -e "${GREEN}Compiling libtirpc...${RESET}"
+    autoreconf -fi
+    ./configure \
+        --host="${HOST}" \
+        --prefix="${SYSROOT}/usr" \
+        --disable-shared \
+        --enable-static \
+        --disable-gssapi \
+        --disable-ipv6 \
+        --enable-rpcdb \
+        CC="${CC_STATIC}" \
+        CFLAGS="${CFLAGS_NOPIE} -ffunction-sections -fdata-sections" \
+        CPPFLAGS="-I${PREFIX}/include" \
+        LDFLAGS="-L${PREFIX}/lib -static" \
+        PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
     make -j"$JOBS"
     make install
 }
@@ -4533,6 +4693,46 @@ get_snappy()
     cmake --install build --prefix "${SYSROOT}/usr"
 }
 
+# Download and compile SQLite
+get_sqlite()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${SYSROOT}/usr/lib/libsqlite3.a" ]; then
+        echo -e "${LIGHT_RED}SQLite already compiled, skipping...${RESET}"
+        return
+    fi
+
+    DIR="sqlite-autoconf-${SQLITE_VER}"
+    ARC="${DIR}.tar.gz"
+
+    # Download source
+    wget_download "" "${SQLITE_SRC}/${ARC}"
+
+    # Extract source
+    if [ -d $DIR ]; then
+        echo -e "${YELLOW}SQLite source already present, re-extracting before proceeding...${RESET}"
+        rm -rf $DIR
+    fi
+    tar xzf $ARC
+    cd $DIR
+
+    # Compile and install
+    echo -e "${GREEN}Compiling SQLite...${RESET}"
+    ./configure \
+        --host="${HOST}" \
+        --prefix="${SYSROOT}/usr" \
+        --disable-shared \
+        --enable-static \
+        --disable-readline \
+        CC="${CC_STATIC}" \
+        CFLAGS="${CFLAGS_NOPIE} -Os -ffunction-sections -fdata-sections" \
+        LDFLAGS="-static"
+    make -j"$JOBS"
+    make install
+}
+
 # Download and compile libsysfs
 get_libsysfs()
 {
@@ -5255,6 +5455,11 @@ configure_kernel()
         if $ENABLE_NET_PCMCIA; then
             echo -e "${GREEN}Enabling kernel-level networking support (PCMCIA)...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.net.pcmcia.frag "
+        fi
+
+        if $ENABLE_NFS; then
+            echo -e "${GREEN}Enabling kernel-level kernel NFS support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.nfs.frag "
         fi
 
         if $ENABLE_NTFS; then
@@ -10728,6 +10933,34 @@ trim_fat()
         sudo rm -rf "${DESTDIR}/usr/share/mg"
     fi
 
+    if $INCLUDE_NFS_UTILS; then
+        # Server-side tools
+        sudo rm -rf "${DESTDIR}/usr/sbin/exportfs"
+        sudo rm -rf "${DESTDIR}/usr/sbin/rpc.mountd"
+        sudo rm -rf "${DESTDIR}/usr/sbin/rpc.nfsd"
+        sudo rm -rf "${DESTDIR}/usr/sbin/nfsdclnts"
+        sudo rm -rf "${DESTDIR}/usr/sbin/nfsd-iomode-advisor"
+        sudo rm -rf "${DESTDIR}/usr/sbin/nfsref"
+        sudo rm -rf "${DESTDIR}/var/lib/nfs/etab"
+        sudo rm -rf "${DESTDIR}/var/lib/nfs/rmtab"
+
+        sudo rm -rf "${DESTDIR}/usr/sbin/fsidd"
+
+        # Python scripts
+        sudo rm -rf "${DESTDIR}/usr/sbin/mountstats"
+        sudo rm -rf "${DESTDIR}/usr/sbin/nfsiostat"
+        sudo rm -rf "${DESTDIR}/usr/sbin/rpcctl"
+        sudo rm -rf "${DESTDIR}/usr/libexec/nfsrahead"
+        sudo rm -rf "${DESTDIR}/usr/sbin/nfs-fh-verify"
+
+        # BusyBox uses mdev
+        sudo rm -rf "${DESTDIR}/usr/lib/udev"
+
+        # Don't need v4
+        sudo rm -rf "${DESTDIR}/sbin/mount.nfs4"
+        sudo rm -rf "${DESTDIR}/sbin/umount.nfs4"
+    fi
+
     if $INCLUDE_NTFSPROGS_PLUS; then
         for H in acls attrib attrlist bitmap bootsect cache collate compat \
             compress debug device device_io dir ea efs endians fsck index \
@@ -10833,6 +11066,12 @@ copy_licences()
     if [ -f "${CURR_DIR}/build/busybox-$BUSYBOX_VER/LICENSE" ]; then
         cp "${CURR_DIR}/build/busybox-$BUSYBOX_VER/LICENSE" "${DESTDIR}/LICENCES/busybox.txt" || true
         CSV+="\nBusyBox,GNU GPLv2,busybox.txt"
+    fi
+
+    if [ -f "${SYSROOT}/usr/include/sys/queue.h" ]; then
+        sed -n '3,/^ \*\/$/p' "${SYSROOT}/usr/include/sys/queue.h" \
+            > "${DESTDIR}/LICENCES/bsd-queue.txt"
+        CSV+="\nBSD queue.h,BSD 3-Clause,bsd-queue.txt"
     fi
 
     if $NEED_BROTLI && 
@@ -13023,6 +13262,12 @@ get_installed_progs_feats()
             EXCLUDED_FEATURES+=("kernel-level networking support (PCMCIA)")
         fi
 
+        if $ENABLE_NFS; then
+            INCLUDED_FEATURES+=("kernel-level NFS support")
+        else
+            EXCLUDED_FEATURES+=("kernel-level NFS support")
+        fi
+
         if $ENABLE_NTFS; then
             INCLUDED_FEATURES+=("kernel-level NTFS filesystem support")
         else
@@ -13666,6 +13911,15 @@ fi
 if $NEED_MUSL_FTS; then
     get_musl_fts
 fi
+if $NEED_LIBMOUNT; then
+    get_libmount
+fi
+if $NEED_LIBTIRPC; then
+    get_libtirpc
+fi
+if $NEED_SQLITE; then
+    get_sqlite
+fi
 
 # Compile SHORKGUI
 if $INCLUDE_SHORKGUI; then
@@ -14205,6 +14459,24 @@ if $INCLUDE_NCDU; then
 fi
 if $INCLUDE_NETHACK; then
     get_nethack
+fi
+if $INCLUDE_NFS_UTILS; then
+    get_prog_tar \
+        "sbin" \
+        "mount.nfs" \
+        "nfs-utils" \
+        "${NFS_UTILS_VER}" \
+        "nfs-utils-${NFS_UTILS_VER}" \
+        ".tar.gz" \
+        "${NFS_UTILS_SRC}/${NFS_UTILS_VER}" \
+        "xzf" \
+        false \
+        false \
+        "/usr" \
+        "--disable-nfsv4 --disable-ipv6 --disable-nfsdctl --disable-gss XML2_CFLAGS=-I${PREFIX}/include/libxml2 XML2_LIBS='-L${PREFIX}/lib -lxml2 -lm'" \
+        "-Wno-error" \
+        "" \
+        "-Wl,--end-group"
 fi
 if $INCLUDE_NTFSPROGS_PLUS; then
     ACLOCAL_PATH="${SYSROOT}/usr/share/aclocal" \
