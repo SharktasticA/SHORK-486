@@ -238,7 +238,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [tn5250](https://github.com/tn5250/tn5250)†<br>`tn5250` | 0.18.0 | TCP/IP 5250 terminal emulator | GNU LGPLv2.1 |✓|||✓||
 | [tnftp](https://ftp.netbsd.org/pub/NetBSD/misc/tnftp/)<br>`ftp` | 20260211 | FTP client | BSD 2-Clause |✓|**✓**||✓||
 | [Universal Ctags](https://ctags.io/)<br>`ctags`, `readtags` | 6.2.1 | Source code object indexing | GNU GPLv2 |✓|||||
-| [util-linux](https://github.com/util-linux/util-linux)<br>`cfdisk`, `fdisk`\*, `lscpu`, `partx`, `sfdisk`, `whereis` | 2.42.4 | Extra Linux utilities | GNU GPLv2 |✓|**✓**|||✓|
+| [util-linux](https://github.com/util-linux/util-linux)<br>`cfdisk`, `fdisk`\*, `findmnt`, `lscpu`, `partx`, `sfdisk`, `whereis` | 2.42.4 | Extra Linux utilities | GNU GPLv2 |✓|**✓**|||✓|
 | [Vim](https://www.vim.org/)†¶<br>`ex`, `view`, `rvim`, `rview`, `vim`, `vimdiff`, `vimtutor`, `xxd`\* | 9.2.1071 | Vi IMproved text editor | Vim |✓||✓|||
 | [x3270](https://github.com/pmattes/x3270)†¶<br>`c3270` | 4.5ga6 | 3270 terminal emulator | BSD 3-Clause |✓|||||
 

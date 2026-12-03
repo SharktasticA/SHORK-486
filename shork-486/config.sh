@@ -1459,9 +1459,9 @@ BUNDLED_SOFTWARE=(
         "always"
 
     "util-linux"
-        "*cf/f/sfdisk, lscpu, partx & whereis"
-        "4.1MiB"
-        "cfdisk, fdisk, lscpu, partx, sfdisk, whereis"
+        "*Extra Linux utilities"
+        "4MiB"
+        "cfdisk, fdisk, findmnt, lscpu, partx, sfdisk, whereis"
         "Including this will replace BusyBox's fdisk implementation."
         "10MiB"
         "INCLUDE_UTIL_LINUX"

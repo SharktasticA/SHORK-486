@@ -5241,8 +5241,8 @@ get_strace()
     make install DESTDIR="${DESTDIR}"
 }
 
-# Download and compile util-linux (cfdisk, fdisk, lscpu, partx, sfdisk and
-# whereis)
+# Download and compile util-linux (cfdisk, fdisk, findmnt, lscpu, partx,
+# sfdisk and whereis)
 get_util_linux()
 {
     cd "${CURR_DIR}/build"
@@ -5250,11 +5250,12 @@ get_util_linux()
     # Skip if already compiled
     if [ -f "${DESTDIR}/usr/sbin/cfdisk" ] &&
        [ -f "${DESTDIR}/usr/sbin/fdisk" ] &&
+       [ -f "${DESTDIR}/usr/bin/findmnt" ] &&
        [ -f "${DESTDIR}/usr/bin/lscpu" ] &&
        [ -f "${DESTDIR}/usr/bin/partx" ] &&
        [ -f "${DESTDIR}/usr/sbin/sfdisk" ] &&
        [ -f "${DESTDIR}/usr/bin/whereis" ]; then
-        echo -e "${LIGHT_RED}cfdisk, fdisk, lscpu, partx, sfdisk and whereis from util-linux already compiled, skipping...${RESET}"
+        echo -e "${LIGHT_RED}cfdisk, fdisk, findmnt, lscpu, partx, sfdisk and whereis from util-linux already compiled, skipping...${RESET}"
         return
     fi
 
@@ -5306,6 +5307,10 @@ get_util_linux()
         LDFLAGS="-L${PREFIX}/lib -static" \
         PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
 
+    # Force findmnt to build
+    sed -i 's/^S\["BUILD_FINDMNT_TRUE"\]="#"/S["BUILD_FINDMNT_TRUE"]=""/; s/^S\["BUILD_FINDMNT_FALSE"\]=""/S["BUILD_FINDMNT_FALSE"]="#"/' config.status
+    ./config.status
+
     # In case "cannot find -ltinfo" error 
     for mf in Makefile libfdisk/Makefile disk-utils/Makefile misc-utils/Makefile libmount/Makefile libsmartcols/Makefile libuuid/Makefile libblkid/Makefile
     do
@@ -5318,7 +5323,7 @@ get_util_linux()
     sed -i 's/^LIBS = /LIBS = -lgpm /' Makefile
    
     make TINFO_LIBS="" -j"$JOBS"
-    for bin in lscpu partx whereis; do
+    for bin in findmnt lscpu partx whereis; do
         install -D -m 755 "${bin}" "${DESTDIR}/usr/bin/${bin}"
     done
     for bin in cfdisk fdisk sfdisk; do
