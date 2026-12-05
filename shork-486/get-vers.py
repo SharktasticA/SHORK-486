@@ -42,7 +42,9 @@ REPOS = [
     "telmich/gpm",
     "htop-dev/htop",
     "joe-editor/joe",
-    "legionus/kbd"
+    "legionus/kbd",
+    "unicode-org/icu",
+    "benhoyt/inih",
     "xiph/libao",
     "libb64/libb64",
     "libevent/libevent",

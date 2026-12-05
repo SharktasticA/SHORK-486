@@ -175,6 +175,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 |     Name     | Version | Purpose | Licences |P|D|W|T|O|
 |--------------|---------|---------|----------|-|-|-|-|-|
 | [BIND 9 DNS utilities](https://www.isc.org/bind/)<br>`arpaname`, `delv`, `dig`, `host`, `mdig`, `nslookup`\*, `nsupdate` | 9.20.29 | DNS query & update tools | MPL 2.0 |✓|||||
+| [btrfs-progs](https://www.kernel.org/pub/linux/kernel/people/kdave/btrfs-progs/)<br>e.g. `btrfs`, `btrfs-convert`, `btrfs-image`, `btrfstune`, `fsck.btrfs`, `mkfs.btrfs` | 7.3 | Btrfs filesystem utilities | GNU GPLv2 |✓|||||
 | [chrony](https://chrony-project.org/)<br>`chronyc`, `chronyd` | 4.9 | NTP daemon & interface | GNU GPLv2 |✓|**✓**||✓||
 | [Cscope](https://cscope.sourceforge.net/)<br>`cscope` | 15.9 | C/C++ code browser | BSD 3-Clause |✓|||||
 | [CTris](https://github.com/MitchelPaulin/CTris)<br>`ctris` | `4cf68a9` | Tetris clone | MIT |✓|**✓**|||✓|
@@ -240,6 +241,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [Universal Ctags](https://ctags.io/)<br>`ctags`, `readtags` | 6.2.1 | Source code object indexing | GNU GPLv2 |✓|||||
 | [util-linux](https://github.com/util-linux/util-linux)<br>`cfdisk`, `fdisk`\*, `findmnt`, `lscpu`, `partx`, `sfdisk`, `whereis` | 2.42.4 | Extra Linux utilities | GNU GPLv2 |✓|**✓**|||✓|
 | [Vim](https://www.vim.org/)†¶<br>`ex`, `view`, `rvim`, `rview`, `vim`, `vimdiff`, `vimtutor`, `xxd`\* | 9.2.1071 | Vi IMproved text editor | Vim |✓||✓|||
+| [xfsprogs](https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/)<br>e.g. `fsck.xfs`, `mkfs.xfs`, `xfs_admin`, `xfs_info`, `xfs_quota`, `xfs_repair` | 7.3.0 | XFS filesystem utilities | GNU GPLv2 |✓|||||
 | [x3270](https://github.com/pmattes/x3270)†¶<br>`c3270` | 4.5ga6 | 3270 terminal emulator | BSD 3-Clause |✓|||||
 
 * _\* Replaces a BusyBox version of the same utility_
@@ -264,12 +266,15 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [GnuTLS](https://www.gnutls.org/) | 3.8.13 | chrony | GNU LGPLv2.1 |
 | [IBM3161-font](https://github.com/wyatt8740/IBM3161-font) | 1.0 | Console fonts pack | Unifont GPLv2 |
 | [Inconsolata-psf](https://github.com/xeechou/Inconsolata-psf) | | Console fonts pack | SIL OFL 1.1 |
+| [inih](https://github.com/benhoyt/inih) | r63 | xfsprogs | BSD 3-Clause |
 | [libao](https://github.com/xiph/libao) | 1.2.2 | mpg321 | GNU GPLv2 |
 | [libassuan](https://www.gnupg.org/software/libassuan/index.html) | 3.0.2 | GnuPG | GNU GPLv3 |
-| libcom_err | 1.47.4 | e2fsprogs | MIT SIPB |
+| libcom_err | 1.47.4 | btrfs-progs, e2fsprogs | MIT SIPB |
 | [libb64](https://github.com/libb64/libb64) | 2.0.0.1 | dosemu2 | Public domain |
-| [libblkid](https://github.com/util-linux/util-linux) | 2.42.4 | exfatprogs | GNU LGPLv2.1 |
+| [libblkid](https://github.com/util-linux/util-linux) | 2.42.4 | btrfs-progs, exfatprogs, xfsprogs | GNU LGPLv2.1 |
+| [libedit](https://thrysoee.dk/editline) | 20260512-3.1 | xfsprogs | BSD 3-Clause |
 | [libevent](https://github.com/libevent/libevent) | 2.1.13 | tmux | BSD 3-Clause |
+| libext2fs | 1.47.4 | btrfs-progs | GNU LGPLv2 |
 | [libffi](https://github.com/libffi/libffi) | 3.8.0 | GLib | MIT |
 | [libgcrypt](https://www.gnupg.org/software/libgcrypt/index.html) | 1.12.4 | GnuPG, ntfsprogs-plus | GNU GPLv3 |
 | [libgpg-error](https://www.gnupg.org/software/libgpg-error/index.html) | 1.61 | GnuPG, ntfsprogs-plus | GNU GPLv3 |
@@ -287,8 +292,8 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [libt3widget](https://os.ghalkes.nl/t3/libt3widget.html) | 1.2.2 | Tilde | GNU GPLv3 |
 | [libt3window](https://os.ghalkes.nl/t3/libt3window.html) | 0.4.2 | Tilde | GNU GPLv3 |
 | [libtranscript](https://os.ghalkes.nl/libtranscript.html) | 0.3.4 | Tilde | GNU GPLv3 |
-| [liburcu](https://github.com/urcu/userspace-rcu) | 0.15.7 | BIND 9 | GNU LGPLv2.1 |
-| libuuid | | e2fsprogs, ntfsprogs-plus | BSD 3-Clause |
+| [liburcu](https://github.com/urcu/userspace-rcu) | 0.15.7 | BIND 9, xfsprogs | GNU LGPLv2.1 |
+| libuuid | | e2fsprogs, ntfsprogs-plus, xfsprogs | BSD 3-Clause |
 | [libuv](https://github.com/libuv/libuv) | 1.53.0 | BIND 9 | MIT |
 | [libxlsxwriter](https://github.com/jmcnamara/libxlsxwriter) | 1.2.4 | sc-im | BSD 2-Clause |
 | [libxml2](https://github.com/gnome/libxml2) | 2.15.4 | sc-im, Universal Ctags | MIT |
@@ -300,8 +305,8 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [OpenSSL](https://github.com/openssl/openssl) | 3.6.5 | cURL, Git, Lynx, Midnight Commander, tcpdump, tn5250 | Apache 2.0 |
 | [PCRE2](https://pcre2project.github.io/pcre2/) | 10.49 | GLib, Tilde | BSD 3-Clause w/<br>PCRE2 exception |
 | [S-Lang](https://www.jedsoft.org/slang/) | 2.3.3 | dosemu2 | GNU GPLv2 |
-| [zlib](https://github.com/madler/zlib) | 1.4 | Git, GLib, GnuPG, libzip | zlib |
-| [Zstandard](https://github.com/Facebook/zstd) | 1.5.7 | GnuTLS | BSD 3-Clause or<br>**GNU GPLv2** |
+| [zlib](https://github.com/madler/zlib) | 1.4 | btrfs-progs, Git, GLib, GnuPG, libzip | zlib |
+| [Zstandard](https://github.com/Facebook/zstd) | 1.5.7 | btrfs-progs, GnuTLS | BSD 3-Clause or<br>**GNU GPLv2** |
 
 ### SHORK Utilities (SHORKUTILS)
 
@@ -366,6 +371,7 @@ SHORK DISC is a specialised version of the SHORK 486 Operating System that can b
 
 ### Bundled software
 
+* [btrfs-progs](#bundled-software)
 * [dmidecode](#bundled-software)
 * [dosfstools](#bundled-software)
 * [e2fsprogs](#bundled-software)
@@ -385,6 +391,7 @@ SHORK DISC is a specialised version of the SHORK 486 Operating System that can b
 * [strace](#bundled-software)
 * [sysfstools](#bundled-software)
 * [util-linux](#bundled-software)
+* [xfsprogs](#bundled-software)
 
 ### SHORK Utilities (shorkutils)
 
@@ -580,7 +587,7 @@ Below are further explanations for options that could not fit into the configura
 
 #### Separate Boot Partition
 
-Selecting "Yes" here will add a separate 4MiB (EXTLINUX) or 16MiB (GRUB) boot partition to the start of the resulting disk drive image, which is where the bootloader and the Linux kernel image will be installed to instead of into the root partition. Some BIOSes before the mid-1990s do not support reading beyond 1024 cylinders via their INT13h calls, which when given 16 heads and 63 sectors, results in a ~504MiB (~528MB) maximum readable disk size. The boot process relies on such calls to read the bootloader and kernel image from the disk, thus, it is important that both components are within the first 1024 cylinders in order to be read. When given just one large root partition, these components could be physically stored anywhere on the disk, including outside this boundary. Once loaded, Linux is not bound by the same limitation, as it uses its own disk drivers rather than BIOS calls. As such, if your target disk image is 505MiB or larger, it is recommended to say "yes" here.
+Selecting "Yes" here will add a separate 6MiB (EXTLINUX) or 18MiB (GRUB) boot partition to the start of the resulting disk drive image, which is where the bootloader and the Linux kernel image will be installed to instead of into the root partition. Some BIOSes before the mid-1990s do not support reading beyond 1024 cylinders via their INT13h calls, which when given 16 heads and 63 sectors, results in a ~504MiB (~528MB) maximum readable disk size. The boot process relies on such calls to read the bootloader and kernel image from the disk, thus, it is important that both components are within the first 1024 cylinders in order to be read. When given just one large root partition, these components could be physically stored anywhere on the disk, including outside this boundary. Once loaded, Linux is not bound by the same limitation, as it uses its own disk drivers rather than BIOS calls. As such, if your target disk image is 505MiB or larger, it is recommended to say "yes" here.
 
 
 
@@ -641,7 +648,7 @@ EXTLINUX (SHORK 486/586), ISOLINUX (SHORK DISC) and SYSLINUX (SHORK DISKETTE) ar
 
 * **file**: Adds the `file` command, which can identify a file's type by checking its contents against a database of possible magic signatures. Due to the size of said database, 16MiB RAM is required for it to work correctly.
 
-* **gcc**: Adds the GCC's C, C++ and Fortran compiler, musl C standard library and GNU Bintuils. Using `g++` requires more system memory than usual, hence it is not included by default. Memory requirements are ideally 32MiB system memory if no swap partition, 24MiB with 8MiB swap or 16MiB with 16MiB swap.
+* **gcc**: Adds the GCC's C, C++ and Fortran compiler, musl C standard library and GNU Bintuils. Using `g++` requires more system memory than usual, hence it is not included by default. Memory requirements are ideally 32MiB system memory if no swap, 24MiB with 8MiB swap or 16MiB with 16MiB swap.
     * **Note:** If included, BusyBox's `ar` and `strings` implementations will be disabled in favour of GNU Binutils'.
 
 * **midnight-cmdr**: Adds the GNU Midnight Commander file manager. It presently has a hard dependency on networking, but making this optional is planned. Memory requirements are ideally 16MiB with 4MiB swap.
@@ -659,16 +666,20 @@ EXTLINUX (SHORK 486/586), ISOLINUX (SHORK DISC) and SYSLINUX (SHORK DISKETTE) ar
 
 * **shorktainment**: Includes the SHORK Entertainment programs bundle: shorklocomotive, shorkmatrix, shorkmines, and shorksay.
 
-* **vim**: Adds the Vi IMproved (Vim) text editor. Some of its features like syntax highlighting seem be memory-intensive for 486-era levels of RAM, so memory requirements are ideally 32MiB system memory if no swap partition, 24MiB with 8MiB swap or 16MiB with 16MiB swap.
+* **vim**: Adds the Vi IMproved (Vim) text editor. Some of its features like syntax highlighting seem be memory-intensive for 486-era levels of RAM, so memory requirements are ideally 32MiB system memory if no swap, 24MiB with 8MiB swap or 16MiB with 16MiB swap.
     * **Note:** If included, BusyBox's `xxd` implementation will be disabled in favour of Vim's.
 
 #### Options
 
 * **fb**: Adds vesafb and vga16fb framebuffer support and enables BusyBox's `fbset` and `fbsplash` implementations. This allows a framebuffer device to be created when supported hardware is present, which in turn allows an X server to run, and gives applications per-pixel read/write capabilities. `shorkset` will also be able to offer VBE-style resolutions for vesafb, and other framebuffer-specific settings.
 
+* **fs-btrfs**: Adds kernel-level Btrfs filesystem support. Its inclusion notably increasing the kernel image size by about ~630KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
+
+* **fs-xfs**: Adds kernel-level XFS filesystem support. Its inclusion notably increasing the kernel image size by about ~400KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
+
 * **grub**: Uses a GRUB 2.x bootloader instead of EXTLINUX. GRUB may be more familiar to modern Linux users, but it requires approximately 12MiB more space than EXTLINUX. The build script overrides this option if you said "Yes" to using SHORK's patched fork of EXTLINUX.
 
-* **highmem**: Adds kernel-level high memory support and declares that non-reserved physical memory starts at 16MiB instead of 1MiB. In general, this is provided in case someone wanted to try SHORK 486/586 on a more modern system with more than 875MiB RAM. **It is not needed for most '90s hardware**. Its RAM requirements are 24MiB with no swap partition or 16MiB with 8MiB swap.
+* **highmem**: Adds kernel-level high memory support and declares that non-reserved physical memory starts at 16MiB instead of 1MiB. In general, this is provided in case someone wanted to try SHORK 486/586 on a more modern system with more than 875MiB RAM. **It is not needed for most '90s hardware**. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 
 * **no-vdso32**: Adds `vdso32=0` to the Linux kernel command line to disable 32-bit vDSO and its SEP-based (SYSENTER/SYSEXIT) syscall path in favour of the universal `int $0x80`. This is enabled by default as it does not affect 486/586 performance but prevents a kernel panic with Intel Pentium Pro and Socket 8 Pentium II OverDrive processors that report SEP via CPUID but in fact do not work with it. If you plan to use SHORK 486/586 on 'real' Intel Pentium II or newer processors, you can disable this for a marginal performance gain.
 
@@ -676,13 +687,13 @@ EXTLINUX (SHORK 486/586), ISOLINUX (SHORK DISC) and SYSLINUX (SHORK DISKETTE) ar
 
 * **pcmcia**: Adds kernel-level CardBus/PCMCIA/PC Card support. It is primarily needed to support PCMCIA-based network controllers for laptops or unique desktop PCs like the IBM PS/2 E. For most desktop PCs, it is safe to exclude it.
 
-* **sata**: Adds kernel-level SATA AHCI support. This is provided in case someone wanted to try SHORK 486/586 on a more modern system with SATA devices, or has installed a PCI-based SATA controller in a '90s system. **It is not needed for most '90s hardware**. Its RAM requirements are 24MiB with no swap partition or 16MiB with 8MiB swap.
+* **sata**: Adds kernel-level SATA AHCI support. This is provided in case someone wanted to try SHORK 486/586 on a more modern system with SATA devices, or has installed a PCI-based SATA controller in a '90s system. **It is not needed for most '90s hardware**. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 
 * **usb**: Adds kernel-level USB and HID support and enables BusyBox's `lsusb` implementation. This is provided in case someone wanted to try SHORK 486/586 on a system with USB peripherals and/or mass storage devices.
 
 ### Build automation
 
-These build script parameters are provided to help automate its use, especially for successive runs. It is useful if you want to rebuild SHORK when the only differences are changes to sysfiles or the target disk image and swap partition sizes, and not to the kernel, selected bundled programs or features. It is **not recommended** to use the "skip BusyBox" or "skip kernel" parameters when making a build after running the build configurator or pulling any updates from the SHORK 486 GitHub repository, as it results in using stale compilations that do not reflect configuration or repository changes.
+These build script parameters are provided to help automate its use, especially for successive runs. It is useful if you want to rebuild SHORK when the only differences are changes to sysfiles or the target disk image and swap sizes, and not to the kernel, selected bundled programs or features. It is **not recommended** to use the "skip BusyBox" or "skip kernel" parameters when making a build after running the build configurator or pulling any updates from the SHORK 486 GitHub repository, as it results in using stale compilations that do not reflect configuration or repository changes.
 
 * **Always (re)build** (`--always-build`): Used to ensure the kernel is always (re)built. This will skip the prompt that appears if the kernel is already downloaded and built, acting like the user selected the "Reset & clean" option.
     * This does nothing if the "skip kernel" parameter is also used.

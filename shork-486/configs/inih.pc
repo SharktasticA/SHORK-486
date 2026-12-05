@@ -1,0 +1,9 @@
+prefix=@SYSROOT@/usr
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: inih
+Description: Simple .INI file parser
+Version: @VER@
+Libs: -L${libdir} -linih
+Cflags: -I${includedir}

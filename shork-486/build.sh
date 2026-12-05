@@ -69,8 +69,8 @@ echo -e "${BLUE}========================${RESET}"
 
 # General global vars
 ARCH="i486"
-BOOT_PART_SIZE=4
-BOOT_PART_GRUB_MULTI=4
+BOOT_PART_SIZE=6
+BOOT_PART_GRUB_MULTI=3
 BOOTLDR_USED=""
 BOUNDARY_ALIGN=2
 BUILD_PKGS=false
@@ -110,6 +110,7 @@ VERSION_CODENAME="$(cat "${CURR_DIR}"/branding/VERSION_CODENAME | tr -d '\n')"
 VERSION_ID="$(cat "${CURR_DIR}"/branding/VERSION_ID | tr -d '\n')"
 
 # Common compiler/compiler-related locations
+HOST_CC="$(command -v gcc || command -v cc)"
 CARGO_HOME="${CURR_DIR}/build/cargo"
 CROSS_ARCH="i486"
 CROSS="${CROSS_ARCH}-linux-musl-cross"
@@ -214,6 +215,9 @@ BINUTILS_VER="2.37"
 BROTLI_SRC="https://github.com/google/brotli.git"
 BROTLI_VER="1.2.1"
 
+BTRFS_PROGS_SRC="https://www.kernel.org/pub/linux/kernel/people/kdave/btrfs-progs"
+BTRFS_PROGS_VER="7.3"
+
 C3270_SRC="https://github.com/pmattes/x3270.git"
 C3270_VER="4.5ga6"
 
@@ -309,6 +313,9 @@ HTOP_VER="3.5.3"
 HWINFO_SRC="https://github.com/opensuse/hwinfo.git"
 HWINFO_VER="25.5"
 
+ICU_SRC="https://github.com/unicode-org/icu/releases/download"
+ICU_VER="79.1"
+
 IBM3161_FONT_SRC="https://github.com/wyatt8740/IBM3161-font.git"
 IBM3161_FONT_VER="1.0"
 
@@ -316,6 +323,9 @@ INCONSOLATA_SRC="https://github.com/xeechou/Inconsolata-psf.git"
 
 INDENT_SRC="https://ftp.gnu.org/gnu/indent"
 INDENT_VER="2.2.13"
+
+INIH_SRC="https://github.com/benhoyt/inih.git"
+INIH_VER="r63"
 
 ISAPNPTOOLS_SRC="https://github.com/retroprom/isapnptools.git"
 ISAPNPTOOLS_VER="1.27"
@@ -342,6 +352,9 @@ LIBB64_VER="2.0.0.1"
 
 LIBCAP_SRC="https://git.kernel.org/pub/scm/libs/libcap/libcap.git"
 LIBCAP_VER="1.2.78"
+
+LIBEDIT_SRC="https://thrysoee.dk/editline"
+LIBEDIT_VER="20260512-3.1"
 
 LIBEVENT_SRC="https://github.com/libevent/libevent.git"
 LIBEVENT_VER="release-2.1.13-stable"
@@ -575,6 +588,9 @@ WIRESHARK_VER="4.7.4"
 X86EMU_SRC="https://github.com/wfeldt/libx86emu.git"
 X86EMU_VER="3.7"
 
+XFSPROGS_SRC="https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs"
+XFSPROGS_VER="7.3.0"
+
 XXHASH_SRC="https://github.com/Cyan4973/xxHash.git"
 XXHASH_VER="0.8.4"
 
@@ -610,6 +626,7 @@ ENABLE_BOOT_PART=false
 TARGET_SWAP=$DEFAULT_TARGET_SWAP
 USE_TORVALDS=false
 
+ENABLE_BTRFS=false
 ENABLE_CDROM=false
 ENABLE_EPOLL=false
 ENABLE_EVDEV=false
@@ -639,11 +656,13 @@ ENABLE_SYSVIPC=false
 ENABLE_TASKSTATS=false
 ENABLE_USB=false
 ENABLE_VM86=false
+ENABLE_XFS=false
 ENABLE_ZSWAP=false
 
 INCLUDE_AUTOCONF=false
 INCLUDE_AUTOMAKE=false
 INCLUDE_BIND9_DNSUTILS=false
+INCLUDE_BTRFS_PROGS=false
 INCLUDE_C3270=false
 INCLUDE_CHRONY=false
 INCLUDE_CON_FONTS=false
@@ -721,6 +740,7 @@ INCLUDE_TNFTP=false
 INCLUDE_TSHARK=false
 INCLUDE_UTIL_LINUX=false
 INCLUDE_VIM=false
+INCLUDE_XFSPROGS=false
 
 USE_GRUB=false
 
@@ -848,6 +868,7 @@ fi
 if [ "$INCLUDE_DOSEMU2" = false ] && [ "$INCLUDE_FREEDOS" = true ]; then
     INCLUDE_FREEDOS=false
 fi
+
 # Ensure MODULES, SOUND and SYSVIPC are enabled with MPG321
 if [ "$INCLUDE_MPG321" = true ]; then
     ENABLE_MODULES=true
@@ -888,13 +909,19 @@ if [ "$INCLUDE_DOSEMU2" = true ]; then
     ENABLE_VM86=true
 fi
 
-# Ensure NET_BASE is enabled with DOSEMU2, GNUPG, GPM, HTOP, NET_ETH,
-# SHORKGUI, SUDO or TMUX
-if [ "$INCLUDE_DOSEMU2" = true ] || [ "$INCLUDE_GNUPG" = true ] || 
-    [ "$INCLUDE_GPM" = true ] || [ "$INCLUDE_HTOP" = true ] ||
-    [ "$INCLUDE_SHORKGUI" = true ] || [ "$INCLUDE_SUDO" = true ] ||
-    [ "$INCLUDE_TMUX" = true ] || [ "$ENABLE_NET_ETH" = true ]; then
+# Ensure NET_BASE is enabled with BTRFS_PROGS, DOSEMU2, GNUPG, GPM, HTOP,
+# NET_ETH, SHORKGUI, SUDO or TMUX
+if [ "$INCLUDE_BTRFS_PROGS" = true ] || [ "$INCLUDE_DOSEMU2" = true ] ||
+    [ "$INCLUDE_GNUPG" = true ] || [ "$INCLUDE_GPM" = true ] ||
+    [ "$INCLUDE_HTOP" = true ] || [ "$INCLUDE_SHORKGUI" = true ] ||
+    [ "$INCLUDE_SUDO" = true ] || [ "$INCLUDE_TMUX" = true ] ||
+    [ "$ENABLE_NET_ETH" = true ]; then
     ENABLE_NET_BASE=true
+fi
+
+# Ensure SCSI_EXT is enabled with MT_ST
+if [ "$INCLUDE_MT_ST" = true ]; then
+    ENABLE_SCSI_EXP=true
 fi
 
 # Ensure PERL is included with AUTOMAKE
@@ -902,9 +929,9 @@ if [ "$INCLUDE_AUTOMAKE" = true ]; then
     INCLUDE_PERL=true
 fi
 
-# Ensure SCSI_EXT is enabled with MT_ST
-if [ "$INCLUDE_MT_ST" = true ]; then
-    ENABLE_SCSI_EXP=true
+# Ensure UTIL_LINUX is included with XFSPROGS
+if [ "$INCLUDE_XFSPROGS" = true ]; then
+    INCLUDE_UTIL_LINUX=true
 fi
 
 # Ensure USE_GRUB is disabled with FIX_EXTLINUX
@@ -974,14 +1001,14 @@ PKGS_ARCH="autoconf base-devel bc bison bzip2 ca-certificates cdrtools \
     pkgconf python qemu-img syslinux systemd texinfo unzip util-linux wget \
     xorg-bdftopcf xorg-font-util xorg-mkfontscale xz"
 PKGS_DEB="autoconf autopoint bc bison bzip2 cmake e2fsprogs extlinux fdisk \
-    flex fontconfig genisoimage gettext gettext-base git gperf \
+    flex fontconfig gawk genisoimage gettext gettext-base git gperf \
     isolinux kpartx libffi-dev libncurses-dev libtool libtool-bin \
     libxcb1-dev make meson nasm ninja-build pciutils pkg-config \
     python-is-python3 python3 qemu-utils syslinux texinfo unzip uuid-dev \
     wget xfonts-utils xz-utils"
 PKGS_RPM="autoconf automake bc bdftopcf bison byacc cmake dialog \
-    docbook-utils-pdf docbook2X dosfstools e2fsprogs flex fontconfig gcc \
-    genisoimage gettext git gperf kpartx \
+    docbook-utils-pdf docbook2X dosfstools e2fsprogs flex fontconfig gawk \
+    gcc genisoimage gettext git gperf kpartx \
     libffi-devel libtool libuuid-devel make meson mkfontscale nasm \
     ncurses-devel ninja-build patch perl pciutils python3 qemu-img sudo \
     syslinux-extlinux syslinux-nonlinux texinfo util-linux \
@@ -998,12 +1025,16 @@ NEED_GLIB=false
 NEED_GMP=false
 NEED_GNUTLS=false
 NEED_KRB5=false
+NEED_ICU=false
+NEED_INIH=false
 NEED_LIBAO=false
 NEED_LIBASSUAN=false
 NEED_LIBB64=false
 NEED_LIBBLKID=false
 NEED_LIBCAP=false
+NEED_LIBEDIT=false
 NEED_LIBEVENT=false
+NEED_LIBEXT2FS_LIBCOM_ERR=false
 NEED_LIBFFI=false
 NEED_LIBGCRYPT=false
 NEED_LIBGPG_ERROR=false
@@ -1052,11 +1083,6 @@ NEED_XXHASH=false
 NEED_ZLIB=false
 NEED_ZSTD=false
 
-# NOT NEEDED YET
-#if $ENABLE_FB; then
-#    NEED_X86EMU=true
-#fi
-
 if $INCLUDE_BIND9_DNSUTILS; then
     NEED_LIBCAP=true
     NEED_LIBIDN2=true
@@ -1064,6 +1090,13 @@ if $INCLUDE_BIND9_DNSUTILS; then
     NEED_LIBUV=true
     NEED_OPENSSL=true
     NEED_ZLIB=true
+fi
+
+if $INCLUDE_BTRFS_PROGS; then
+    NEED_LIBBLKID=true
+    NEED_LIBEXT2FS_LIBCOM_ERR=true
+    NEED_ZLIB=true
+    NEED_ZSTD=true
 fi
 
 if $INCLUDE_CHRONY; then
@@ -1203,6 +1236,14 @@ if $INCLUDE_TSHARK; then
     NEED_LIBLUA=true
     NEED_LIBNL=true
     NEED_LIBCAP=true
+fi
+
+if $INCLUDE_XFSPROGS; then
+    NEED_INIH=true
+    NEED_LIBBLKID=true
+    NEED_LIBEDIT=true
+    NEED_LIBURCU=true
+    NEED_LIBUUID=true
 fi
 
 if [ -n "$USED_WM" ]; then
@@ -1410,6 +1451,7 @@ copy_config()
     # Input parameters
     SRC="$1"
     DST="$2"
+    VER="$3"
 
     # Ensure source exists
     [ -f "$SRC" ] || return 1
@@ -1427,6 +1469,11 @@ copy_config()
         -e "s|@SYSROOT@|$SYSROOT|g" \
         -e "s|@STRIP@|$STRIP|g" \
         "$DST"
+
+    # Replace @VER@ only if a version was provided
+    if [ -n "$VER" ]; then
+        sed -i -e "s|@VER@|$VER|g" "$DST"
+    fi
 }
 
 # Copies a sysfile to a destination and makes sure any @ARCH@,
@@ -2396,6 +2443,16 @@ get_kbd()
 {
     cd "${CURR_DIR}"/build
 
+    # Look for SYSROOT path stamp to see if this project has changed
+    # directories and thus kbd needs recompiling
+    if [ -d "kbd" ]; then
+        if [ ! -f "kbd/.sysroot-path" ] ||
+            [ "$(cat "kbd/.sysroot-path")" != "${SYSROOT}" ]; then
+            echo -e "${YELLOW}WARNING: existing kbd was configured for a different path - rebuilding...${RESET}"
+            rm -rf "kbd"
+        fi
+    fi
+
     # Skip if already compiled
     if [ -f "${CURR_DIR}/build/kbd/src/loadkeys" ]; then
         echo -e "${LIGHT_RED}loadkeys already compiled, skipping...${RESET}"
@@ -2407,6 +2464,7 @@ get_kbd()
         echo -e "${GREEN}Downloading kbd...${RESET}"
         git clone --branch "v$KBD_VER" "$KBD_SRC"
         git config --global --add safe.directory "${CURR_DIR}/build/kbd"
+        echo "${SYSROOT}" > "kbd/.sysroot-path"
     fi
     cd "kbd"
 
@@ -2465,6 +2523,115 @@ get_krb5()
     make install
 
     sed -i '/# linking, we would output "-lkrb5support \$LIBS \$DL_LIB" here\./a\    lib_flags="$lib_flags -lkrb5support $LIBS $DL_LIB"' "${SYSROOT}/usr/bin/krb5-config"
+}
+
+# Download and compile ICU
+get_icu()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${SYSROOT}/usr/lib/libicuuc.a" ] &&
+       [ -f "${SYSROOT}/usr/lib/libicui18n.a" ] &&
+       [ -f "${SYSROOT}/usr/lib/libicudata.a" ]; then
+        echo -e "${LIGHT_RED}ICU already compiled, skipping...${RESET}"
+        return
+    fi
+
+    echo -e "${GREEN}Downloading ICU...${RESET}"
+    ARC="icu4c-${ICU_VER}-sources.tgz"
+    URI="${ICU_SRC}/release-${ICU_VER}/${ARC}"
+
+    # Download source
+    wget_download "" "$URI"
+
+    # Extract source
+    if [ -d icu ]; then
+        echo -e "${YELLOW}ICU's source archive is already present, re-extracting before proceeding...${RESET}"
+        rm -rf icu
+    fi
+    tar xf $ARC
+    cd icu/source
+
+    # Compile and install native version
+    NATIVE_DIR="${CURR_DIR}/build/icu-${ICU_VER}-native"
+    if [ ! -x "${NATIVE_DIR}/bin/icupkg" ]; then
+        mkdir -p "$NATIVE_DIR"
+        (
+            cd "$NATIVE_DIR"
+            echo -e "${GREEN}Compiling ICU (native)...${RESET}"
+            env CC=gcc CXX=g++ CFLAGS= CXXFLAGS= CPPFLAGS= LDFLAGS= LIBS= \
+            "${CURR_DIR}/build/icu/source/configure" \
+                --disable-tests \
+                --disable-samples \
+                --disable-extras
+            make -j"$JOBS"
+        )
+    fi
+
+    # Compile and install $ARCH version
+    echo -e "${GREEN}Compiling ICU ($ARCH)...${RESET}"
+    mkdir -p cross
+    cd cross
+    ../configure \
+        --build="$(gcc -dumpmachine)" \
+        --host="$HOST" \
+        --prefix="${SYSROOT}/usr" \
+        --with-cross-build="$NATIVE_DIR" \
+        --enable-static \
+        --disable-shared \
+        --with-data-packaging=static \
+        --disable-tools \
+        --disable-extras \
+        --disable-icuio \
+        --disable-tests \
+        --disable-samples \
+        CC="$CC_STATIC" \
+        CXX="$CXX_STATIC" \
+        AR="$AR" \
+        RANLIB="$RANLIB" \
+        CFLAGS="${CFLAGS_NOPIE} -ffunction-sections -fdata-sections" \
+        CXXFLAGS="${CFLAGS_NOPIE} -ffunction-sections -fdata-sections" \
+        LDFLAGS="-static -L${SYSROOT}/usr/lib"
+    make -j"$JOBS"
+    make install
+}
+
+# Download and compile inih
+get_inih()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${SYSROOT}/usr/lib/libinih.a" ]; then
+        echo -e "${LIGHT_RED}inih already compiled, skipping...${RESET}"
+        return
+    fi
+
+    # Download source
+    if [ -d inih ]; then
+        echo -e "${YELLOW}inih source already present, resetting...${RESET}"
+        cd inih
+        git config --global --add safe.directory "${CURR_DIR}"/build/inih
+        git reset --hard
+        git clean -fdx
+    else
+        echo -e "${GREEN}Downloading inih...${RESET}"
+        git clone --depth=1 --branch "$INIH_VER" "$INIH_SRC"
+        cd inih
+    fi
+
+    # Compile and install
+    echo -e "${GREEN}Compiling inih...${RESET}"
+    $CC_STATIC \
+        $CFLAGS_NOPIE -ffunction-sections -fdata-sections -c ini.c -o ini.o
+    $AR rcs libinih.a ini.o
+    $RANLIB libinih.a
+    mkdir -p "${SYSROOT}/usr/lib/pkgconfig" "${SYSROOT}/usr/include"
+    cp libinih.a "${SYSROOT}/usr/lib/"
+    cp ini.h "${SYSROOT}/usr/include/"
+    copy_config "${CURR_DIR}/configs/inih.pc" \
+        "${SYSROOT}/usr/lib/pkgconfig/inih.pc" "$INIH_VER"
 }
 
 # Download and compile libao
@@ -2703,6 +2870,51 @@ get_libcap()
         install
 }
 
+# Download and compile libedit
+get_libedit()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${SYSROOT}/usr/lib/libedit.a" ]; then
+        echo -e "${LIGHT_RED}libedit already compiled, skipping...${RESET}"
+        return
+    fi
+
+    echo -e "${GREEN}Downloading libedit...${RESET}"
+    DIR="libedit-${LIBEDIT_VER}"
+    ARC="${DIR}.tar.gz"
+
+    # Download source
+    wget_download "" "${LIBEDIT_SRC}/${ARC}"
+
+    # Extract source
+    if [ -d $DIR ]; then
+        echo -e "${YELLOW}libedit's source archive is already present, re-extracting before proceeding...${RESET}"
+        rm -rf $DIR
+    fi
+    tar xf $ARC
+    cd $DIR
+
+    # Compile and install
+    echo -e "${GREEN}Compiling libedit...${RESET}"
+    ./configure \
+        --host="$HOST" \
+        --prefix="${SYSROOT}/usr" \
+        --enable-static \
+        --disable-shared \
+        --disable-examples \
+        CC="$CC_STATIC" \
+        AR="$AR" \
+        RANLIB="$RANLIB" \
+        CFLAGS="${CFLAGS_NOPIE} -ffunction-sections -fdata-sections" \
+        CPPFLAGS="-I${PREFIX}/include -I${PREFIX}/include/ncursesw" \
+        LDFLAGS="-static -L${PREFIX}/lib -L${SYSROOT}/usr/lib" \
+        LIBS="-lncursesw"
+    make -j"$JOBS"
+    make install
+}
+
 # Download and compile libevent
 get_libevent()
 {
@@ -2733,6 +2945,60 @@ get_libevent()
     ./configure --host="${HOST}" --prefix="${PREFIX}" --disable-shared  --enable-static --disable-samples --disable-openssl CC="${CC}"
     make -j"$JOBS"
     make install
+}
+
+# Download and compile libext2fs and libcom_err
+get_libext2fs_libcom_err()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${SYSROOT}/usr/lib/libext2fs.a" ] &&
+       [ -f "${SYSROOT}/usr/lib/libcom_err.a" ]; then
+        echo -e "${LIGHT_RED}libext2fs and libcom_err libraries already compiled, skipping...${RESET}"
+        return
+    fi
+
+    echo -e "${GREEN}Downloading e2fsprogs...${RESET}"
+
+    # Download source
+    DIR="e2fsprogs-${E2FSPROGS_VER}"
+    ARC="${DIR}.tar.xz"
+    wget_download "" "${E2FSPROGS_SRC}/v${E2FSPROGS_VER}/${ARC}"
+
+    # Extract source
+    if [ -d $DIR ]; then
+        echo -e "${YELLOW}e2fsprogs' source archive is already present, re-extracting before proceeding...${RESET}"
+        rm -rf $DIR
+    fi
+    tar xf $ARC
+    cd $DIR
+
+    # Compile and install
+    echo -e "${GREEN}Compiling libext2fs and libcom_err...${RESET}"
+    ./configure \
+        --build="$("${HOST_CC}" -dumpmachine)" \
+        --host="$HOST" \
+        --prefix="${SYSROOT}/usr" \
+        --disable-nls \
+        --disable-libuuid \
+        --disable-libblkid \
+        --disable-fuse2fs \
+        --disable-uuidd \
+        --disable-debugfs \
+        --disable-imager \
+        --disable-resizer \
+        --disable-defrag \
+        BUILD_CC="${HOST_CC}" \
+        BUILD_CFLAGS=-O2 \
+        BUILD_LDFLAGS= \
+        CC="$CC_STATIC" \
+        AR="$AR" \
+        RANLIB="$RANLIB" \
+        CFLAGS="${CFLAGS_NOPIE} -ffunction-sections -fdata-sections" \
+        LDFLAGS="-static -L${SYSROOT}/usr/lib"
+    make -j"$JOBS" libs
+    make install-libs
 }
 
 # Download and compile libffi
@@ -5392,6 +5658,11 @@ configure_kernel()
     fi
 
     if [ "$BUILD_TYPE" != "micro" ]; then
+        if $ENABLE_BTRFS; then
+            echo -e "${GREEN}Enabling kernel-level Btrfs filesystem support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.btrfs.frag "
+        fi
+
         if $ENABLE_CDROM; then
             if [[ "$ID" == "shork-"*86 ]] || [ "$ID" == "shork-disc" ]; then
                 echo -e "${GREEN}Enabling kernel-level CD-ROM & DVD-ROM support...${RESET}"
@@ -5463,7 +5734,7 @@ configure_kernel()
         fi
 
         if $ENABLE_NFS; then
-            echo -e "${GREEN}Enabling kernel-level kernel NFS support...${RESET}"
+            echo -e "${GREEN}Enabling kernel-level NFS support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.nfs.frag "
         fi
 
@@ -5515,6 +5786,11 @@ configure_kernel()
         if $ENABLE_VM86; then
             echo -e "${GREEN}Enabling kernel-level VM86 support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.vm86.frag "
+        fi
+
+        if $ENABLE_XFS; then
+            echo -e "${GREEN}Enabling kernel-level XFS filesystem support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.xfs.frag "
         fi
 
         if $ENABLE_ZSWAP; then
@@ -10691,6 +10967,20 @@ trim_fat()
         "${DESTDIR}/usr/share/info" \
         "${DESTDIR}/usr/share/man"
 
+    if $INCLUDE_BTRFS_PROGS && ! $INCLUDE_GCC; then
+        sudo rm -rf "${DESTDIR}/usr/include/btrfs/ctree.h"
+        sudo rm -rf "${DESTDIR}/usr/include/btrfs/ioctl.h"
+        sudo rm -rf "${DESTDIR}/usr/include/btrfs/kerncompat.h"
+        sudo rm -rf "${DESTDIR}/usr/include/btrfs/rbtree_types.h"
+        sudo rm -rf "${DESTDIR}/usr/include/btrfs/send.h"
+        sudo rm -rf "${DESTDIR}/usr/include/btrfs/send-stream.h"
+        sudo rm -rf "${DESTDIR}/usr/include/btrfs/send-utils.h"
+        sudo rm -rf "${DESTDIR}/usr/include/btrfsutil.h"
+        sudo rm -rf "${DESTDIR}/usr/include/btrfs/version.h"
+        sudo rm -rf "${DESTDIR}/usr/lib/libbtrfs.a"
+        sudo rm -rf "${DESTDIR}/usr/lib/libbtrfsutil.a"
+    fi
+
     if $INCLUDE_DIALOG; then
         # TODO: consider skipping if GCC is included
         sudo rm -rf "${DESTDIR}/usr/lib/libdialog.a"
@@ -11050,7 +11340,7 @@ copy_licences()
     cd "${CURR_DIR}/build"
 
     if [ "$ID" == "shork-diskette" ]; then
-        cp "${CURR_DIR}/sysfiles/diskette/LICENCES.txt" "${DESTDIR}" || true
+        cp "${CURR_DIR}/sysfiles/diskette/LICENCES.txt" "${DESTDIR}"
         return
     fi
 
@@ -11059,17 +11349,17 @@ copy_licences()
     CSV="Name,Type,File"
 
     if [ -f "../../COPYING" ]; then
-        cp "../../COPYING" "${DESTDIR}/LICENCES/shork.txt" || true
+        cp "../../COPYING" "${DESTDIR}/LICENCES/shork.txt"
         CSV+="\nSHORK,GNU GPLv3,shork.txt"
     fi
 
     if [ -f "${CURR_DIR}/build/linux/COPYING" ]; then
-        cp "${CURR_DIR}/build/linux/COPYING" "${DESTDIR}/LICENCES/linux.txt" || true
+        cp "${CURR_DIR}/build/linux/COPYING" "${DESTDIR}/LICENCES/linux.txt"
         CSV+="\nLinux,GNU GPLv2,linux.txt"
     fi
 
     if [ -f "${CURR_DIR}/build/busybox-$BUSYBOX_VER/LICENSE" ]; then
-        cp "${CURR_DIR}/build/busybox-$BUSYBOX_VER/LICENSE" "${DESTDIR}/LICENCES/busybox.txt" || true
+        cp "${CURR_DIR}/build/busybox-$BUSYBOX_VER/LICENSE" "${DESTDIR}/LICENCES/busybox.txt"
         CSV+="\nBusyBox,GNU GPLv2,busybox.txt"
     fi
 
@@ -11079,115 +11369,129 @@ copy_licences()
         CSV+="\nBSD queue.h,BSD 3-Clause,bsd-queue.txt"
     fi
 
+    if $INCLUDE_BIND9_DNSUTILS && 
+        [ -f "${CURR_DIR}/build/bind-${BIND9_DNSUTILS_VER}/COPYING" ]; then
+        cp "${CURR_DIR}/build/bind-${BIND9_DNSUTILS_VER}/COPYING" \
+            "${DESTDIR}/LICENCES/bind9_dnsutils.txt"
+        CSV+="\nBIND 9 DNS utilities,MPL 2.0,bind9_dnsutils.txt"
+    fi
+
     if $NEED_BROTLI && 
         [ -f "${CURR_DIR}/build/brotli/LICENSE" ]; then
-        cp "${CURR_DIR}/build/brotli/LICENSE" "${DESTDIR}/LICENCES/brotli.txt" || true
+        cp "${CURR_DIR}/build/brotli/LICENSE" "${DESTDIR}/LICENCES/brotli.txt"
         CSV+="\nBrotli,MIT,brotli.txt"
+    fi
+
+    if $INCLUDE_BTRFS_PROGS && 
+        [ -f "${CURR_DIR}/build/btrfs-progs-v${BTRFS_PROGS_VER}/COPYING" ]; then
+        cp "${CURR_DIR}/build/btrfs-progs-v${BTRFS_PROGS_VER}/COPYING" \
+            "${DESTDIR}/LICENCES/btrfs-progs.txt"
+        CSV+="\nbtrfs-progs,GNU GPLv2,btrfs-progs.txt"
     fi
 
     if $INCLUDE_C3270 && 
         [ -f "${CURR_DIR}/build/x3270/LICENSE.md" ]; then
-        cp "${CURR_DIR}/build/x3270/LICENSE.md" "${DESTDIR}/LICENCES/c3270.txt" || true
+        cp "${CURR_DIR}/build/x3270/LICENSE.md" "${DESTDIR}/LICENCES/c3270.txt"
         CSV+="\nc3270,BSD 3-Clause,c3270.txt"
     fi
 
     if $INCLUDE_CHRONY &&
         [ -f "${CURR_DIR}/build/chrony-${CHRONY_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/chrony-${CHRONY_VER}/COPYING" "${DESTDIR}/LICENCES/chrony.txt" || true
+        cp "${CURR_DIR}/build/chrony-${CHRONY_VER}/COPYING" "${DESTDIR}/LICENCES/chrony.txt"
         CSV+="\nchrony,GNU GPLv2,chrony.txt"
     fi
 
     if $NEED_LIBSOFTFP && 
         [ -f "${CURR_DIR}/build/libsoftfp/llvm-project/LICENSE.TXT" ]; then
-        cp "${CURR_DIR}/build/libsoftfp/llvm-project/LICENSE.TXT" "${DESTDIR}/LICENCES/compiler-rt.txt" || true
+        cp "${CURR_DIR}/build/libsoftfp/llvm-project/LICENSE.TXT" "${DESTDIR}/LICENCES/compiler-rt.txt"
         CSV+="\nCompiler-RT,Apache 2.0 w/ LLVM Exceptions,compiler-rt.txt"
     fi
 
     if $INCLUDE_KEYMAPS &&
         [ -f "${CURR_DIR}/build/kbd/LICENSE" ]; then
-        cp "${CURR_DIR}/build/kbd/LICENSE" "${DESTDIR}/LICENCES/kbd.txt" || true
+        cp "${CURR_DIR}/build/kbd/LICENSE" "${DESTDIR}/LICENCES/kbd.txt"
         CSV+="\nconsole-data & KBD keymaps pack,GNU GPLv2,kbd.txt"
     fi
 
     if $INCLUDE_CSCOPE && 
         [ -f "${CURR_DIR}/build/cscope-cscope/COPYING" ]; then
-        cp "${CURR_DIR}/build/cscope-cscope/COPYING" "${DESTDIR}/LICENCES/cscope.txt" || true
+        cp "${CURR_DIR}/build/cscope-cscope/COPYING" "${DESTDIR}/LICENCES/cscope.txt"
         CSV+="\nCscope,BSD 3-Clause,cscope.txt"
     fi
 
     if $INCLUDE_CTRIS && 
         [ -f "${CURR_DIR}/build/CTris/LICENSE" ]; then
-        cp "${CURR_DIR}/build/CTris/LICENSE" "${DESTDIR}/LICENCES/ctris.txt" || true
+        cp "${CURR_DIR}/build/CTris/LICENSE" "${DESTDIR}/LICENCES/ctris.txt"
         CSV+="\nCTris,MIT,ctris.txt"
     fi
 
     if $NEED_CURL && 
         [ -f "${CURR_DIR}/build/curl-${CURL_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/curl-${CURL_VER}/COPYING" "${DESTDIR}/LICENCES/curl.txt" || true
+        cp "${CURR_DIR}/build/curl-${CURL_VER}/COPYING" "${DESTDIR}/LICENCES/curl.txt"
         CSV+="\ncurl,MIT,curl.txt"
     fi
 
     if $INCLUDE_DIALOG && 
         [ -f "${CURR_DIR}/build/dialog-${DIALOG_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/dialog-${DIALOG_VER}/COPYING" "${DESTDIR}/LICENCES/dialog.txt" || true
+        cp "${CURR_DIR}/build/dialog-${DIALOG_VER}/COPYING" "${DESTDIR}/LICENCES/dialog.txt"
         CSV+="\ndialog,GNU LGPLv2.1,dialog.txt"
     fi
 
     if $INCLUDE_DMIDECODE && 
         [ -f "${CURR_DIR}/build/dmidecode-${DMIDECODE_VER}/LICENSE" ]; then
         cp "${CURR_DIR}/build/dmidecode-${DMIDECODE_VER}/LICENSE" \
-            "${DESTDIR}/LICENCES/dmidecode.txt" || true
+            "${DESTDIR}/LICENCES/dmidecode.txt"
         CSV+="\ndmidecode,GNU GPLv2,dmidecode.txt"
     fi
 
     if $INCLUDE_DOSEMU2 && 
         [ -f "${CURR_DIR}/build/dosemu2-dosemu2-${DOSEMU2_VER}/COPYING.DOSEMU" ]; then
-        cp "${CURR_DIR}/build/dosemu2-dosemu2-${DOSEMU2_VER}/COPYING.DOSEMU" "${DESTDIR}/LICENCES/dosemu2.txt" || true
+        cp "${CURR_DIR}/build/dosemu2-dosemu2-${DOSEMU2_VER}/COPYING.DOSEMU" "${DESTDIR}/LICENCES/dosemu2.txt"
         CSV+="\ndosemu2,GNU GPLv2,dosemu2.txt"
     fi
 
     if $INCLUDE_DOSFSTOOLS && 
         [ -f "${CURR_DIR}/build/dosfstools/COPYING" ]; then
-        cp "${CURR_DIR}/build/dosfstools/COPYING" "${DESTDIR}/LICENCES/dosfstools.txt" || true
+        cp "${CURR_DIR}/build/dosfstools/COPYING" "${DESTDIR}/LICENCES/dosfstools.txt"
         CSV+="\ndosfstools,GNU GPLv3,dosfstools.txt"
     fi
 
     if $INCLUDE_DROPBEAR && 
         [ -f "${CURR_DIR}/build/dropbear/LICENSE" ]; then
-        cp "${CURR_DIR}/build/dropbear/LICENSE" "${DESTDIR}/LICENCES/dropbear.txt" || true
+        cp "${CURR_DIR}/build/dropbear/LICENSE" "${DESTDIR}/LICENCES/dropbear.txt"
         CSV+="\nDropbear,MIT + BSD 2-Clause,dropbear.txt"
     fi
 
     if $INCLUDE_E2FSPROGS && 
         [ -f "${CURR_DIR}/build/e2fsprogs-$E2FSPROGS_VER/NOTICE" ]; then
-        cp "${CURR_DIR}/build/e2fsprogs-$E2FSPROGS_VER/NOTICE" "${DESTDIR}/LICENCES/e2fsprogs.txt" || true
+        cp "${CURR_DIR}/build/e2fsprogs-$E2FSPROGS_VER/NOTICE" "${DESTDIR}/LICENCES/e2fsprogs.txt"
         CSV+="\ne2fsprogs,GNU GPLv2 & LGPLv2,e2fsprogs.txt"
     fi
 
     if $INCLUDE_EXFATPROGS && 
         [ -f "${CURR_DIR}/build/exfatprogs/COPYING" ]; then
         cp "${CURR_DIR}/build/exfatprogs/COPYING" \
-            "${DESTDIR}/LICENCES/exfatprogs.txt" || true
+            "${DESTDIR}/LICENCES/exfatprogs.txt"
         CSV+="\nexfatprogs,GNU GPLv2,exfatprogs.txt"
     fi
 
     if [[ "$ID" == "shork-"*86 ]] &&
        $FIX_EXTLINUX &&
         [ -f "${CURR_DIR}/build/syslinux/COPYING" ]; then
-        cp "${CURR_DIR}/build/syslinux/COPYING" "${DESTDIR}/LICENCES/extlinux.txt" || true
+        cp "${CURR_DIR}/build/syslinux/COPYING" "${DESTDIR}/LICENCES/extlinux.txt"
         CSV+="\nEXTLINUX,GNU GPLv2,extlinux.txt"
     fi
 
     if $INCLUDE_FDUTILS &&
         [ -f "${CURR_DIR}/build/fdutils-${FDUTILS_VER}/COPYING" ]; then
         cp "${CURR_DIR}/build/fdutils-${FDUTILS_VER}/COPYING" \
-            "${DESTDIR}/LICENCES/fdutils.txt" || true
+            "${DESTDIR}/LICENCES/fdutils.txt"
         CSV+="\nfdutils,GNU GPLv2,fdutils.txt"
     fi
 
     if $INCLUDE_FILE && 
         [ -f "${CURR_DIR}/build/file/COPYING" ]; then
-        cp "${CURR_DIR}/build/file/COPYING" "${DESTDIR}/LICENCES/file.txt" || true
+        cp "${CURR_DIR}/build/file/COPYING" "${DESTDIR}/LICENCES/file.txt"
         CSV+="\nfile,BSD 2-Clause,file.txt"
     fi
 
@@ -11199,7 +11503,7 @@ copy_licences()
 
     if $INCLUDE_GCC &&
         [ -f "../../COPYING" ]; then
-        cp "../../COPYING" "${DESTDIR}/LICENCES/gcc.txt" || true
+        cp "../../COPYING" "${DESTDIR}/LICENCES/gcc.txt"
         wget_download "${DESTDIR}/LICENCES/gcc-exception.txt" \
             "https://raw.githubusercontent.com/gcc-mirror/gcc/master/COPYING.RUNTIME"
         CSV+="\nGCC,GNU GPLv3,gcc.txt"
@@ -11208,265 +11512,288 @@ copy_licences()
 
     if $INCLUDE_GIT && 
         [ -f "${CURR_DIR}/build/git/COPYING" ]; then
-        cp "${CURR_DIR}/build/git/COPYING" "${DESTDIR}/LICENCES/git.txt" || true
+        cp "${CURR_DIR}/build/git/COPYING" "${DESTDIR}/LICENCES/git.txt"
         CSV+="\nGit,GNU GPLv2,git.txt"
     fi
 
     if $NEED_GLIB && 
         [ -f "${CURR_DIR}/build/glib-${GLIB_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/glib-${GLIB_VER}/COPYING" "${DESTDIR}/LICENCES/glib.txt" || true
+        cp "${CURR_DIR}/build/glib-${GLIB_VER}/COPYING" "${DESTDIR}/LICENCES/glib.txt"
         CSV+="\nGLib,GNU LGPLv2.1,glib.txt"
     fi
 
     if $INCLUDE_AUTOCONF && 
         [ -f "${CURR_DIR}/build/autoconf-${AUTOCONF_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/autoconf-${AUTOCONF_VER}/COPYING" "${DESTDIR}/LICENCES/autoconf.txt" || true
+        cp "${CURR_DIR}/build/autoconf-${AUTOCONF_VER}/COPYING" "${DESTDIR}/LICENCES/autoconf.txt"
         CSV+="\nGNU Autoconf,GNU GPLv2,autoconf.txt"
     fi
 
     if $INCLUDE_AUTOMAKE && 
         [ -f "${CURR_DIR}/build/automake-${AUTOMAKE_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/automake-${AUTOMAKE_VER}/COPYING" "${DESTDIR}/LICENCES/automake.txt" || true
+        cp "${CURR_DIR}/build/automake-${AUTOMAKE_VER}/COPYING" "${DESTDIR}/LICENCES/automake.txt"
         CSV+="\nGNU Automake,GNU GPLv2,automake.txt"
     fi
 
     if $INCLUDE_INDENT && 
         [ -f "${CURR_DIR}/build/indent-${INDENT_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/indent-${INDENT_VER}/COPYING" "${DESTDIR}/LICENCES/indent.txt" || true
+        cp "${CURR_DIR}/build/indent-${INDENT_VER}/COPYING" "${DESTDIR}/LICENCES/indent.txt"
         CSV+="\nGNU Indent,GNU GPLv3,indent.txt"
     fi
 
     if $NEED_LIBTASN1 && 
         [ -f "${CURR_DIR}/build/libtasn1-${LIBTASN1_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/libtasn1-${LIBTASN1_VER}/COPYING" "${DESTDIR}/LICENCES/libtasn1.txt" || true
+        cp "${CURR_DIR}/build/libtasn1-${LIBTASN1_VER}/COPYING" "${DESTDIR}/LICENCES/libtasn1.txt"
         CSV+="\nGNU Libtasn1,GNU GPLv3,libtasn1.txt"
     fi
 
     if $INCLUDE_LIBTOOL && 
         [ -f "${CURR_DIR}/build/libtool-${LIBTOOL_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/libtool-${LIBTOOL_VER}/COPYING" "${DESTDIR}/LICENCES/libtool.txt" || true
+        cp "${CURR_DIR}/build/libtool-${LIBTOOL_VER}/COPYING" "${DESTDIR}/LICENCES/libtool.txt"
         CSV+="\nGNU Libtool,GNU GPLv2,libtool.txt"
     fi
 
     if $NEED_LIBUNISTRING && 
         [ -f "${CURR_DIR}/build/libunistring-${LIBUNISTRING_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/libunistring-${LIBUNISTRING_VER}/COPYING" "${DESTDIR}/LICENCES/libunistring.txt" || true
+        cp "${CURR_DIR}/build/libunistring-${LIBUNISTRING_VER}/COPYING" "${DESTDIR}/LICENCES/libunistring.txt"
         CSV+="\nGNU libunistring,GNU GPLv3,libunistring.txt"
     fi
 
     if $INCLUDE_M4 && 
         [ -f "${CURR_DIR}/build/m4-${M4_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/m4-${M4_VER}/COPYING" "${DESTDIR}/LICENCES/m4.txt" || true
+        cp "${CURR_DIR}/build/m4-${M4_VER}/COPYING" "${DESTDIR}/LICENCES/m4.txt"
         CSV+="\nGNU m4,GNU GPLv3,m4.txt"
     fi
 
     if $INCLUDE_MAKE && 
         [ -f "${CURR_DIR}/build/make-${MAKE_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/make-${MAKE_VER}/COPYING" "${DESTDIR}/LICENCES/make.txt" || true
+        cp "${CURR_DIR}/build/make-${MAKE_VER}/COPYING" "${DESTDIR}/LICENCES/make.txt"
         CSV+="\nGNU Make,GNU GPLv3,make.txt"
     fi
 
     if $INCLUDE_MIDNIGHT_CMDR &&
         [ -f "${CURR_DIR}/build/mc/doc/COPYING" ]; then
-        cp "${CURR_DIR}/build/mc/doc/COPYING" "${DESTDIR}/LICENCES/mc.txt" || true
+        cp "${CURR_DIR}/build/mc/doc/COPYING" "${DESTDIR}/LICENCES/mc.txt"
         CSV+="\nGNU Midnight Commander,GNU GPLv3,mc.txt"
     fi
 
     if $NEED_GMP &&
         [ -f "${CURR_DIR}/build/gmp-${GMP_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/gmp-${GMP_VER}/COPYING" "${DESTDIR}/LICENCES/gmp.txt" || true
+        cp "${CURR_DIR}/build/gmp-${GMP_VER}/COPYING" "${DESTDIR}/LICENCES/gmp.txt"
         CSV+="\nGNU MP,GNU GPLv3,gmp.txt"
     fi
 
     if $INCLUDE_MTOOLS && 
         [ -f "${CURR_DIR}/build/mtools-${MTOOLS_VER}/COPYING" ]; then
         cp "${CURR_DIR}/build/mtools-${MTOOLS_VER}/COPYING" \
-            "${DESTDIR}/LICENCES/mtools.txt" || true
+            "${DESTDIR}/LICENCES/mtools.txt"
         CSV+="\nGNU Mtools,GNU GPLv3,mtools.txt"
     fi
 
     if $INCLUDE_NANO &&
         [ -f "${CURR_DIR}/build/nano-$NANO_VER/COPYING" ]; then
-        cp "${CURR_DIR}/build/nano-$NANO_VER/COPYING" "${DESTDIR}/LICENCES/nano.txt" || true
+        cp "${CURR_DIR}/build/nano-$NANO_VER/COPYING" "${DESTDIR}/LICENCES/nano.txt"
         CSV+="\nGNU nano,GNU GPLv3,nano.txt"
     fi
 
     if $NEED_NETTLE && 
         [ -f "${CURR_DIR}/build/nettle-$NETTLE_VER/COPYINGv2" ]; then
-        cp "${CURR_DIR}/build/nettle-$NETTLE_VER/COPYINGv2" "${DESTDIR}/LICENCES/nettle.txt" || true
+        cp "${CURR_DIR}/build/nettle-$NETTLE_VER/COPYINGv2" "${DESTDIR}/LICENCES/nettle.txt"
         CSV+="\nGNU Nettle,GNU GPLv2,nettle.txt"
     fi
 
     if $INCLUDE_GNUPG && 
         [ -f "${CURR_DIR}/build/gnupg-$GNUPG_VER/COPYING" ]; then
-        cp "${CURR_DIR}/build/gnupg-$GNUPG_VER/COPYING" "${DESTDIR}/LICENCES/gnupg.txt" || true
+        cp "${CURR_DIR}/build/gnupg-$GNUPG_VER/COPYING" "${DESTDIR}/LICENCES/gnupg.txt"
         CSV+="\nGnuPG & pinentry,GNU GPLv3,gnupg.txt"
     fi
 
     if $NEED_GNUTLS && 
         [ -f "${CURR_DIR}/build/gnutls-$GNUTLS_VER/COPYING.LESSERv2" ]; then
-        cp "${CURR_DIR}/build/gnutls-$GNUTLS_VER/COPYING.LESSERv2" "${DESTDIR}/LICENCES/gnutls.txt" || true
+        cp "${CURR_DIR}/build/gnutls-$GNUTLS_VER/COPYING.LESSERv2" "${DESTDIR}/LICENCES/gnutls.txt"
         CSV+="\nGnuTLS,GNU LGPLv2.1,gnutls.txt"
     fi
 
     if $INCLUDE_GPM && 
         [ -f "${CURR_DIR}/build/gpm/COPYING" ]; then
-        cp "${CURR_DIR}/build/gpm/COPYING" "${DESTDIR}/LICENCES/gpm.txt" || true
+        cp "${CURR_DIR}/build/gpm/COPYING" "${DESTDIR}/LICENCES/gpm.txt"
         CSV+="\ngpm,GNU GPLv2,gpm.txt"
     fi
 
     if $INCLUDE_HDPARM && 
         [ -f "${CURR_DIR}/build/hdparm-${HDPARM_VER}/LICENSE.TXT" ]; then
         cp "${CURR_DIR}/build/hdparm-${HDPARM_VER}/LICENSE.TXT" \
-            "${DESTDIR}/LICENCES/hdparm.txt" || true
+            "${DESTDIR}/LICENCES/hdparm.txt"
         CSV+="\nhdparm,BSD-style,hdparm.txt"
     fi
 
     if $INCLUDE_HTOP && 
         [ -f "${CURR_DIR}/build/htop/COPYING" ]; then
-        cp "${CURR_DIR}/build/htop/COPYING" "${DESTDIR}/LICENCES/htop.txt" || true
+        cp "${CURR_DIR}/build/htop/COPYING" "${DESTDIR}/LICENCES/htop.txt"
         CSV+="\nhtop,GNU GPLv2,htop.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/share/fonts/opentype/ibm-plex-mono/IBMPlexMono-Regular.otf" ] && 
         [ -f "${CURR_DIR}/build/plex/LICENSE.txt" ]; then
-        cp "${CURR_DIR}/build/plex/LICENSE.txt" "${DESTDIR}/LICENCES/ibm-plex.txt" || true
+        cp "${CURR_DIR}/build/plex/LICENSE.txt" "${DESTDIR}/LICENCES/ibm-plex.txt"
         CSV+="\nIBM Plex,SIL OFL 1.1,ibm-plex.txt"
     fi
 
     if $INCLUDE_CON_FONTS && 
         [ -f "${CURR_DIR}/build/IBM3161-font/LICENSE.txt" ]; then
-        cp "${CURR_DIR}/build/IBM3161-font/LICENSE.txt" "${DESTDIR}/LICENCES/ibm3161-font.txt" || true
+        cp "${CURR_DIR}/build/IBM3161-font/LICENSE.txt" "${DESTDIR}/LICENCES/ibm3161-font.txt"
         CSV+="\nIBM3161-font,GNU Unifont GPLv2,ibm3161-font.txt"
     fi
 
     if $INCLUDE_CON_FONTS && 
         [ -f "${CURR_DIR}/build/Inconsolata-psf/OFL.txt" ]; then
-        cp "${CURR_DIR}/build/Inconsolata-psf/OFL.txt" "${DESTDIR}/LICENCES/inconsolata.txt" || true
+        cp "${CURR_DIR}/build/Inconsolata-psf/OFL.txt" "${DESTDIR}/LICENCES/inconsolata.txt"
         CSV+="\nInconsolata,SIL OFL 1.1,inconsolata.txt"
+    fi
+
+    if $NEED_INIH && 
+        [ -f "${CURR_DIR}/build/inih/LICENSE.txt" ]; then
+        cp "${CURR_DIR}/build/inih/LICENSE.txt" \
+            "${DESTDIR}/LICENCES/inih.txt"
+        CSV+="\ninih,BSD 3-Clause,inih.txt"
     fi
 
     if $INCLUDE_ISAPNPTOOLS &&
         [ -f "${CURR_DIR}/build/isapnptools/COPYING" ]; then
         cp "${CURR_DIR}/build/isapnptools/COPYING" \
-            "${DESTDIR}/LICENCES/isapnptools.txt" || true
+            "${DESTDIR}/LICENCES/isapnptools.txt"
         CSV+="\nisapnptools,GNU GPLv2,isapnptools.txt"
     fi
 
     if [ "$ID" == "shork-disc" ] &&
        $FIX_EXTLINUX &&
         [ -f "${CURR_DIR}/build/syslinux/COPYING" ]; then
-        cp "${CURR_DIR}/build/syslinux/COPYING" "${DESTDIR}/LICENCES/isolinux.txt" || true
+        cp "${CURR_DIR}/build/syslinux/COPYING" "${DESTDIR}/LICENCES/isolinux.txt"
         CSV+="\nISOLINUX,GNU GPLv2,isolinux.txt"
     fi
 
     if $INCLUDE_JOE &&
         [ -f "${CURR_DIR}/build/joe/COPYING" ]; then
-        cp "${CURR_DIR}/build/joe/COPYING" "${DESTDIR}/LICENCES/joe.txt" || true
+        cp "${CURR_DIR}/build/joe/COPYING" "${DESTDIR}/LICENCES/joe.txt"
         CSV+="\nJoe's Own Editor,GNU GPLv2,joe.txt"
     fi
 
     if $INCLUDE_JQ &&
         [ -f "${CURR_DIR}/build/jq/COPYING" ]; then
-        cp "${CURR_DIR}/build/jq/COPYING" "${DESTDIR}/LICENCES/jq.txt" || true
+        cp "${CURR_DIR}/build/jq/COPYING" "${DESTDIR}/LICENCES/jq.txt"
         CSV+="\njq,MIT + CC BY 3.0 + ICU,jq.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/local/bin/lapifetch" ] && 
         [ -f "${CURR_DIR}/build/lapifetch/LICENSE" ]; then
-        cp "${CURR_DIR}/build/lapifetch/LICENSE" "${DESTDIR}/LICENCES/lapifetch.txt" || true
+        cp "${CURR_DIR}/build/lapifetch/LICENSE" "${DESTDIR}/LICENCES/lapifetch.txt"
         CSV+="\nlapitfetch,MIT,lapifetch.txt"
     fi
 
     if $NEED_LIBASSUAN && 
         [ -f "${CURR_DIR}/build/libassuan-${LIBASSUAN_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/libassuan-${LIBASSUAN_VER}/COPYING" "${DESTDIR}/LICENCES/libassuan.txt" || true
+        cp "${CURR_DIR}/build/libassuan-${LIBASSUAN_VER}/COPYING" "${DESTDIR}/LICENCES/libassuan.txt"
         CSV+="\nlibassuan,GNU GPLv3,libassuan.txt"
     fi
 
     if $NEED_LIBAO && 
         [ -f "${CURR_DIR}/build/libao/COPYING" ]; then
-        cp "${CURR_DIR}/build/libao/COPYING" "${DESTDIR}/LICENCES/libao.txt" || true
+        cp "${CURR_DIR}/build/libao/COPYING" "${DESTDIR}/LICENCES/libao.txt"
         CSV+="\nlibao,GNU GPLv2,libao.txt"
     fi
 
     if $NEED_LIBB64 && 
         [ -f "${CURR_DIR}/build/libb64/LICENSE.md" ]; then
         cp "${CURR_DIR}/build/libb64/LICENSE.md" \
-            "${DESTDIR}/LICENCES/libb64.txt" || true
+            "${DESTDIR}/LICENCES/libb64.txt"
         CSV+="\nlibb64,public domain,libb64.txt"
     fi
 
     if $NEED_LIBBLKID && 
         [ -f "${CURR_DIR}/build/libblkid/util-linux/COPYING" ]; then
         cp "${CURR_DIR}/build/libblkid/util-linux/COPYING" \
-            "${DESTDIR}/LICENCES/libblkid.txt" || true
-        CSV+="\nlibblkid,GNU GPLv2,libblkid.txt"
+            "${DESTDIR}/LICENCES/libblkid.txt"
+        CSV+="\nlibblkid,GNU LGPLv2.1,libblkid.txt"
     fi
 
-    if $INCLUDE_E2FSPROGS &&
+    if [ "$INCLUDE_E2FSPROGS" = true -o "$NEED_LIBEXT2FS_LIBCOM_ERR" = true ] &&
         [ -f "${CURR_DIR}/build/e2fsprogs-$E2FSPROGS_VER/lib/et/com_err.c" ]; then
-        sed -n '/^ \* Copyright/,/warranty\.$/p' "${CURR_DIR}/build/e2fsprogs-$E2FSPROGS_VER/lib/et/com_err.c" | sed 's/^ \* \{0,1\}//' > "${DESTDIR}/LICENCES/libcom_err.txt"
+        sed -n '/^ \* Copyright/,/warranty\.$/p' \
+            "${CURR_DIR}/build/e2fsprogs-$E2FSPROGS_VER/lib/et/com_err.c" | \
+            sed 's/^ \* \{0,1\}//' > "${DESTDIR}/LICENCES/libcom_err.txt"
         CSV+="\nlibcom_err,MIT SIPB,libcom_err.txt"
+    fi
+
+    if $NEED_LIBEDIT && 
+        [ -f "${CURR_DIR}/build/libedit-${LIBEDIT_VER}/COPYING" ]; then
+        cp "${CURR_DIR}/build/libedit-${LIBEDIT_VER}/COPYING" \
+            "${DESTDIR}/LICENCES/libedit.txt"
+        CSV+="\nlibedit,BSD 3-Clause,libedit.txt"
     fi
 
     if $NEED_LIBEVENT && 
         [ -f "${CURR_DIR}/build/libevent/LICENSE" ]; then
-        cp "${CURR_DIR}/build/libevent/LICENSE" "${DESTDIR}/LICENCES/libevent.txt" || true
+        cp "${CURR_DIR}/build/libevent/LICENSE" "${DESTDIR}/LICENCES/libevent.txt"
         CSV+="\nlibevent,BSD 3-Clause,libevent.txt"
+    fi
+
+    if $NEED_LIBEXT2FS_LIBCOM_ERR; then
+        wget_download "${DESTDIR}/LICENCES/libext2fs.txt" \
+            "https://www.gnu.org/licenses/old-licenses/lgpl-2.0.txt" \
+            "https://raw.githubusercontent.com/spdx/license-list-data/refs/heads/main/text/LGPL-2.0-only.txt"
+        CSV+="\nlibext2fs,GNU LGPLv2,libext2fs.txt"
     fi
 
     if $NEED_LIBFFI && 
         [ -f "${CURR_DIR}/build/libffi/LICENSE" ]; then
-        cp "${CURR_DIR}/build/libffi/LICENSE" "${DESTDIR}/LICENCES/libffi.txt" || true
+        cp "${CURR_DIR}/build/libffi/LICENSE" "${DESTDIR}/LICENCES/libffi.txt"
         CSV+="\nlibffi,MIT,libffi.txt"
     fi
 
     if $NEED_LIBGCRYPT && 
         [ -f "${CURR_DIR}/build/libgcrypt-${LIBGCRYPT_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/libgcrypt-${LIBGCRYPT_VER}/COPYING" "${DESTDIR}/LICENCES/libgcrypt.txt" || true
+        cp "${CURR_DIR}/build/libgcrypt-${LIBGCRYPT_VER}/COPYING" "${DESTDIR}/LICENCES/libgcrypt.txt"
         CSV+="\nlibgcrypt,GNU GPLv3,libgcrypt.txt"
     fi
 
     if $NEED_LIBGPG_ERROR && 
         [ -f "${CURR_DIR}/build/libgpg-error-${LIBGPG_ERROR_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/libgpg-error-${LIBGPG_ERROR_VER}/COPYING" "${DESTDIR}/LICENCES/libgpg-error.txt" || true
+        cp "${CURR_DIR}/build/libgpg-error-${LIBGPG_ERROR_VER}/COPYING" "${DESTDIR}/LICENCES/libgpg-error.txt"
         CSV+="\nlibgpg-error,GNU GPLv3,libgpg-error.txt"
     fi
 
     if $NEED_LIBID3TAG && 
         [ -f "${CURR_DIR}/build/libid3tag/COPYING" ]; then
-        cp "${CURR_DIR}/build/libid3tag/COPYING" "${DESTDIR}/LICENCES/libid3tag.txt" || true
+        cp "${CURR_DIR}/build/libid3tag/COPYING" "${DESTDIR}/LICENCES/libid3tag.txt"
         CSV+="\nlibid3tag,GNU GPLv2,libid3tag.txt"
     fi
 
     if $NEED_LIBIDN2 && 
         [ -f "${CURR_DIR}/build/libidn2-${LIBIDN2_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/libidn2-${LIBIDN2_VER}/COPYING" "${DESTDIR}/LICENCES/libidn2.txt" || true
+        cp "${CURR_DIR}/build/libidn2-${LIBIDN2_VER}/COPYING" "${DESTDIR}/LICENCES/libidn2.txt"
         CSV+="\nlibidn2,GNU GPLv3,libidn2.txt"
     fi
 
     if $NEED_LIBKSBA && 
         [ -f "${CURR_DIR}/build/libksba-${LIBKSBA_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/libksba-${LIBKSBA_VER}/COPYING" "${DESTDIR}/LICENCES/libksba.txt" || true
+        cp "${CURR_DIR}/build/libksba-${LIBKSBA_VER}/COPYING" "${DESTDIR}/LICENCES/libksba.txt"
         CSV+="\nlibksba,GNU GPLv3,libksba.txt"
     fi
 
     if $NEED_LIBMAD && 
         [ -f "${CURR_DIR}/build/libmad/COPYING" ]; then
-        cp "${CURR_DIR}/build/libmad/COPYING" "${DESTDIR}/LICENCES/libmad.txt" || true
+        cp "${CURR_DIR}/build/libmad/COPYING" "${DESTDIR}/LICENCES/libmad.txt"
         CSV+="\nlibmad,GNU GPLv2,libmad.txt"
     fi
 
     if $NEED_LIBPCAP && 
         [ -f "${CURR_DIR}/build/libpcap-${LIBPCAP_VER}/LICENSE" ]; then
-        cp "${CURR_DIR}/build/libpcap-${LIBPCAP_VER}/LICENSE" "${DESTDIR}/LICENCES/libpcap.txt" || true
+        cp "${CURR_DIR}/build/libpcap-${LIBPCAP_VER}/LICENSE" "${DESTDIR}/LICENCES/libpcap.txt"
         CSV+="\nlibpcap,BSD 3-Clause,libpcap.txt"
     fi
 
     if $NEED_LIBSMI && 
         [ -f "${CURR_DIR}/build/libsmi/COPYING" ]; then
-        cp "${CURR_DIR}/build/libsmi/COPYING" "${DESTDIR}/LICENCES/libsmi.txt" || true
+        cp "${CURR_DIR}/build/libsmi/COPYING" "${DESTDIR}/LICENCES/libsmi.txt"
         CSV+="\nlibsmi,BSD-like + Beerware,libsmi.txt"
     fi
 
@@ -11478,67 +11805,67 @@ copy_licences()
 
     if $NEED_LIBSSH2 && 
         [ -f "${CURR_DIR}/build/libssh2/COPYING" ]; then
-        cp "${CURR_DIR}/build/libssh2/COPYING" "${DESTDIR}/LICENCES/libssh2.txt" || true
+        cp "${CURR_DIR}/build/libssh2/COPYING" "${DESTDIR}/LICENCES/libssh2.txt"
         CSV+="\nlibssh2,BSD 3-Clause,libssh2.txt"
     fi
 
     if $NEED_LIBSYSFS && 
         [ -f "${CURR_DIR}/build/sysfsutils/lib/LGPL" ]; then
-        cp "${CURR_DIR}/build/sysfsutils/lib/LGPL" "${DESTDIR}/LICENCES/libsysfs.txt" || true
+        cp "${CURR_DIR}/build/sysfsutils/lib/LGPL" "${DESTDIR}/LICENCES/libsysfs.txt"
         CSV+="\nlibsysfs,GNU LGPLv2.1,libsysfs.txt"
     fi
 
     if $NEED_LIBURCU && 
         [ -f "${CURR_DIR}/build/userspace-rcu/LICENSES/LGPL-2.1-or-later.txt" ]; then
-        cp "${CURR_DIR}/build/userspace-rcu/LICENSES/LGPL-2.1-or-later.txt" "${DESTDIR}/LICENCES/liburcu.txt" || true
+        cp "${CURR_DIR}/build/userspace-rcu/LICENSES/LGPL-2.1-or-later.txt" "${DESTDIR}/LICENCES/liburcu.txt"
         CSV+="\nliburcu,GNU LGPLv2.1,liburcu.txt"
     fi
 
     if $INCLUDE_E2FSPROGS &&
         [ -f "${CURR_DIR}/build/e2fsprogs-$E2FSPROGS_VER/lib/uuid/COPYING" ]; then
         cp "${CURR_DIR}/build/e2fsprogs-$E2FSPROGS_VER/lib/uuid/COPYING" \
-            "${DESTDIR}/LICENCES/libuuid.txt" || true
+            "${DESTDIR}/LICENCES/libuuid.txt"
         CSV+="\nlibuuid,BSD 3-Clause,libuuid.txt"
     elif $NEED_LIBUUID &&
         [ -f "${CURR_DIR}/build/libuuid/util-linux/Documentation/licenses/COPYING.BSD-3-Clause" ]; then
         cp "${CURR_DIR}/build/libuuid/util-linux/Documentation/licenses/COPYING.BSD-3-Clause" \
-            "${DESTDIR}/LICENCES/libuuid.txt" || true
+            "${DESTDIR}/LICENCES/libuuid.txt"
         CSV+="\nlibuuid,BSD 3-Clause,libuuid.txt"
     fi
 
     if $NEED_LIBUV && 
         [ -f "${CURR_DIR}/build/libuv/LICENSE" ]; then
-        cp "${CURR_DIR}/build/libuv/LICENSE" "${DESTDIR}/LICENCES/libuv.txt" || true
+        cp "${CURR_DIR}/build/libuv/LICENSE" "${DESTDIR}/LICENCES/libuv.txt"
         CSV+="\nlibuv,MIT,libuv.txt"
     fi
 
     if $NEED_LIBXLSXWRITER && 
         [ -f "${CURR_DIR}/build/libxlsxwriter/License.txt" ]; then
-        cp "${CURR_DIR}/build/libxlsxwriter/License.txt" "${DESTDIR}/LICENCES/libxlsxwriter.txt" || true
+        cp "${CURR_DIR}/build/libxlsxwriter/License.txt" "${DESTDIR}/LICENCES/libxlsxwriter.txt"
         CSV+="\nlibxlsxwriter,BSD 2-Clause,libxlsxwriter.txt"
     fi
 
     if $NEED_LIBXML2 && 
         [ -f "${CURR_DIR}/build/libxml2/Copyright" ]; then
-        cp "${CURR_DIR}/build/libxml2/Copyright" "${DESTDIR}/LICENCES/libxml2.txt" || true
+        cp "${CURR_DIR}/build/libxml2/Copyright" "${DESTDIR}/LICENCES/libxml2.txt"
         CSV+="\nlibxml2,MIT,libxml2.txt"
     fi
 
     if $NEED_LIBZIP && 
         [ -f "${CURR_DIR}/build/libzip/LICENSE" ]; then
-        cp "${CURR_DIR}/build/libzip/LICENSE" "${DESTDIR}/LICENCES/libzip.txt" || true
+        cp "${CURR_DIR}/build/libzip/LICENSE" "${DESTDIR}/LICENCES/libzip.txt"
         CSV+="\nlibzip,BSD 3-Clause,libzip.txt"
     fi
 
     if $INCLUDE_LSB_RELEASE_MIN && 
         [ -f "${CURR_DIR}/build/lsb-release-minimal/LICENSE.txt" ]; then
-        cp "${CURR_DIR}/build/lsb-release-minimal/LICENSE.txt" "${DESTDIR}/LICENCES/lsb-release-minimal.txt" || true
+        cp "${CURR_DIR}/build/lsb-release-minimal/LICENSE.txt" "${DESTDIR}/LICENCES/lsb-release-minimal.txt"
         CSV+="\nlsb-release-minimal,ISC,lsb-release-minimal.txt"
     fi
 
     if $INCLUDE_LSHW && 
         [ -f "${CURR_DIR}/build/lshw/COPYING" ]; then
-        cp "${CURR_DIR}/build/lshw/COPYING" "${DESTDIR}/LICENCES/lshw.txt" || true
+        cp "${CURR_DIR}/build/lshw/COPYING" "${DESTDIR}/LICENCES/lshw.txt"
         CSV+="\nlshw,GNU GPLv2,lshw.txt"
     fi
 
@@ -11550,13 +11877,13 @@ copy_licences()
 
     if $INCLUDE_LYNX && 
         [ -f "${CURR_DIR}/build/lynx-snapshots/COPYING" ]; then
-        cp "${CURR_DIR}/build/lynx-snapshots/COPYING" "${DESTDIR}/LICENCES/lynx.txt" || true
+        cp "${CURR_DIR}/build/lynx-snapshots/COPYING" "${DESTDIR}/LICENCES/lynx.txt"
         CSV+="\nLynx,GNU GPLv2,lynx.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/local/musl/lib/libc.so" ] &&
         [ -f "${CURR_DIR}/build/musl-$MUSL_VER/COPYRIGHT" ]; then
-        cp "${CURR_DIR}/build/musl-$MUSL_VER/COPYRIGHT" "${DESTDIR}/LICENCES/musl.txt" || true
+        cp "${CURR_DIR}/build/musl-$MUSL_VER/COPYRIGHT" "${DESTDIR}/LICENCES/musl.txt"
         CSV+="\nmusl,MIT,musl.txt"
     elif $INCLUDE_GCC; then
         wget_download "${DESTDIR}/LICENCES/musl.txt" \
@@ -11566,80 +11893,80 @@ copy_licences()
 
     if $INCLUDE_MEMTESTER && 
         [ -f "${CURR_DIR}/build/memtester-${MEMTESTER_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/memtester-${MEMTESTER_VER}/COPYING" "${DESTDIR}/LICENCES/memtester.txt" || true
+        cp "${CURR_DIR}/build/memtester-${MEMTESTER_VER}/COPYING" "${DESTDIR}/LICENCES/memtester.txt"
         CSV+="\nmemtester,GNU GPLv2,memtester.txt"
     fi
 
     if $INCLUDE_MG && 
         [ -f "${CURR_DIR}/build/mg/UNLICENSE" ]; then
-        cp "${CURR_DIR}/build/mg/UNLICENSE" "${DESTDIR}/LICENCES/mg.txt" || true
+        cp "${CURR_DIR}/build/mg/UNLICENSE" "${DESTDIR}/LICENCES/mg.txt"
         CSV+="\nMg,unlicense,mg.txt"
     fi
 
     if $INCLUDE_MICROPYTHON && 
         [ -f "${CURR_DIR}/build/micropython/LICENSE" ]; then
-        cp "${CURR_DIR}/build/micropython/LICENSE" "${DESTDIR}/LICENCES/micropython.txt" || true
+        cp "${CURR_DIR}/build/micropython/LICENSE" "${DESTDIR}/LICENCES/micropython.txt"
         CSV+="\nMicroPython,MIT,micropython.txt"
     fi
 
     if $INCLUDE_MPG321 && 
         [ -f "${CURR_DIR}/build/mpg321/COPYING" ]; then
-        cp "${CURR_DIR}/build/mpg321/COPYING" "${DESTDIR}/LICENCES/mpg321.txt" || true
+        cp "${CURR_DIR}/build/mpg321/COPYING" "${DESTDIR}/LICENCES/mpg321.txt"
         CSV+="\nmpg321,GNU GPLv2,mpg321.txt"
     fi
 
     if $INCLUDE_MT_ST && 
         [ -f "${CURR_DIR}/build/mt-st/COPYING" ]; then
-        cp "${CURR_DIR}/build/mt-st/COPYING" "${DESTDIR}/LICENCES/mt-st.txt" || true
+        cp "${CURR_DIR}/build/mt-st/COPYING" "${DESTDIR}/LICENCES/mt-st.txt"
         CSV+="\nmt-st,GNU GPLv2,mt-st.txt"
     fi
 
     if $INCLUDE_NASM && 
         [ -f "${CURR_DIR}/build/nasm/LICENSE" ]; then
-        cp "${CURR_DIR}/build/nasm/LICENSE" "${DESTDIR}/LICENCES/nasm.txt" || true
+        cp "${CURR_DIR}/build/nasm/LICENSE" "${DESTDIR}/LICENCES/nasm.txt"
         CSV+="\nNASM,BSD 2-Clause,nasm.txt"
     fi
 
     if $INCLUDE_NCDU && 
         [ -f "${CURR_DIR}/build/ncdu-$NCDU_VER/COPYING" ]; then
-        cp "${CURR_DIR}/build/ncdu-$NCDU_VER/COPYING" "${DESTDIR}/LICENCES/ncdu.txt" || true
+        cp "${CURR_DIR}/build/ncdu-$NCDU_VER/COPYING" "${DESTDIR}/LICENCES/ncdu.txt"
         CSV+="\nNcdu,MIT,ncdu.txt"
     fi
 
     if $INCLUDE_NETHACK && 
         [ -f "${CURR_DIR}/build/NetHack/dat/license" ]; then
-        cp "${CURR_DIR}/build/NetHack/dat/license" "${DESTDIR}/LICENCES/nethack.txt" || true
+        cp "${CURR_DIR}/build/NetHack/dat/license" "${DESTDIR}/LICENCES/nethack.txt"
         CSV+="\nNetHack,NetHack GPL,nethack.txt"
     fi
 
     if $INCLUDE_NBSDGAMES && 
         [ -f "${CURR_DIR}/build/nbsdgames/LICENSE" ]; then
-        cp "${CURR_DIR}/build/nbsdgames/LICENSE" "${DESTDIR}/LICENCES/nbsdgames.txt" || true
+        cp "${CURR_DIR}/build/nbsdgames/LICENSE" "${DESTDIR}/LICENCES/nbsdgames.txt"
         CSV+="\nNew BSD Games,CC0 1.0 Universal,nbsdgames.txt"
     fi
 
     if [ -f "${PREFIX}/lib/libncursesw.a" ] && 
         [ -f "${CURR_DIR}/build/ncurses-${NCURSES_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/ncurses-${NCURSES_VER}/COPYING" "${DESTDIR}/LICENCES/ncurses.txt" || true
+        cp "${CURR_DIR}/build/ncurses-${NCURSES_VER}/COPYING" "${DESTDIR}/LICENCES/ncurses.txt"
         CSV+="\nncurses,MIT,ncurses.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/bin/nedit" ] && 
         [ -f "${CURR_DIR}/build/nedit/COPYRIGHT" ]; then
-        cp "${CURR_DIR}/build/nedit/COPYRIGHT" "${DESTDIR}/LICENCES/nedit.txt" || true
+        cp "${CURR_DIR}/build/nedit/COPYRIGHT" "${DESTDIR}/LICENCES/nedit.txt"
         CSV+="\nNEdit,GNU GPLv2,nedit.txt"
     fi
 
     if $NEED_NPTH && 
         [ -f "${CURR_DIR}/build/npth-${NPTH_VER}/COPYING.LIB" ]; then
-        cp "${CURR_DIR}/build/npth-${NPTH_VER}/COPYING.LIB" "${DESTDIR}/LICENCES/npth.txt" || true
+        cp "${CURR_DIR}/build/npth-${NPTH_VER}/COPYING.LIB" "${DESTDIR}/LICENCES/npth.txt"
         CSV+="\nnPth,GNU LGPLv2.1,npth.txt"
     fi
 
     if $INCLUDE_NTFSPROGS_PLUS && 
         [ -f "${CURR_DIR}/build/ntfsprogs-plus/COPYING" ]; then
         cp "${CURR_DIR}/build/ntfsprogs-plus/COPYING" \
-            "${DESTDIR}/LICENCES/ntfsprogs-plus.txt" || true
+            "${DESTDIR}/LICENCES/ntfsprogs-plus.txt"
         CSV+="\nntfsprogs-plus,GNU GPLv2,ntfsprogs-plus.txt"
     fi
 
@@ -11650,13 +11977,13 @@ copy_licences()
 
     if $NEED_CURL || $NEED_OPENSSL && 
         [ -f "${CURR_DIR}/build/openssl/LICENSE.txt" ]; then
-        cp "${CURR_DIR}/build/openssl/LICENSE.txt" "${DESTDIR}/LICENCES/openssl.txt" || true
+        cp "${CURR_DIR}/build/openssl/LICENSE.txt" "${DESTDIR}/LICENCES/openssl.txt"
         CSV+="\nOpenSSL,Apache 2.0,openssl.txt"
     fi
 
     if $INCLUDE_PATCHELF && 
         [ -f "${CURR_DIR}/build/patchelf-$PATCHELF_VER/COPYING" ]; then
-        cp "${CURR_DIR}/build/patchelf-$PATCHELF_VER/COPYING" "${DESTDIR}/LICENCES/patchelf.txt" || true
+        cp "${CURR_DIR}/build/patchelf-$PATCHELF_VER/COPYING" "${DESTDIR}/LICENCES/patchelf.txt"
         CSV+="\nPatchELF,GNU GPLv3,patchelf.txt"
     fi
 
@@ -11665,47 +11992,47 @@ copy_licences()
         {
             printf "The pci.ids file is distributed with SHORK under the GNU General Public License\nv3. The PCI ID database is a compilation of factual data, and as such the\ncopyright only covers the aggregation and formatting. The copyright is held by\nMartin Mares and Albert Pool.\n\n--------------------------------------------------------------------------------\n\n"
             cat "../../COPYING"
-        } > "${DESTDIR}/LICENCES/pci-ids.txt" || true
+        } > "${DESTDIR}/LICENCES/pci-ids.txt"
         CSV+="\npci.ids,GNU GPLv3,pci-ids.txt"
     fi
 
     if $INCLUDE_PCIUTILS &&
         [ -f "${CURR_DIR}/build/pciutils/COPYING" ]; then
         cp "${CURR_DIR}/build/pciutils/COPYING" \
-            "${DESTDIR}/LICENCES/pciutils.txt" || true
+            "${DESTDIR}/LICENCES/pciutils.txt"
         CSV+="\npciutils,GNU GPLv2,pciutils.txt"
     fi
 
     if $INCLUDE_PCMCIAUTILS &&
         [ -f "${CURR_DIR}/build/pcmciautils-${PCMCIAUTILS_VER}/COPYING" ]; then
         cp "${CURR_DIR}/build/pcmciautils-${PCMCIAUTILS_VER}/COPYING" \
-            "${DESTDIR}/LICENCES/pcmciautils.txt" || true
+            "${DESTDIR}/LICENCES/pcmciautils.txt"
         CSV+="\npcmciautils,GNU GPLv2,pcmciautils.txt"
     fi
 
     if $INCLUDE_PERL && 
         [ -f "${CURR_DIR}/build/perl-${PERL_VER}/Copying" ]; then
-        cp "${CURR_DIR}/build/perl-${PERL_VER}/Copying" "${DESTDIR}/LICENCES/perl.txt" || true
+        cp "${CURR_DIR}/build/perl-${PERL_VER}/Copying" "${DESTDIR}/LICENCES/perl.txt"
         CSV+="\nPerl & perl-cross,GNU GPLv1,perl.txt"
     fi
 
     if $NEED_SLANG && 
         [ -f "${CURR_DIR}/build/slang-${SLANG_VER}/COPYING" ]; then
         cp "${CURR_DIR}/build/slang-${SLANG_VER}/COPYING" \
-            "${DESTDIR}/LICENCES/slang.txt" || true
+            "${DESTDIR}/LICENCES/slang.txt"
         CSV+="\nS-Lang,GNU GPLv2,slang.txt"
     fi
 
     if $INCLUDE_SC_IM && \
         [ -f "${CURR_DIR}/build/sc-im/LICENSE" ]; then
-        cp "${CURR_DIR}/build/sc-im/LICENSE" "${DESTDIR}/LICENCES/sc-im.txt" || true
+        cp "${CURR_DIR}/build/sc-im/LICENSE" "${DESTDIR}/LICENCES/sc-im.txt"
         CSV+="\nsc-im,BSD 4-Clause,sc-im.txt"
     fi
 
     if $INCLUDE_SDPARM && 
         [ -f "${CURR_DIR}/build/sdparm-${SDPARM_VER}/COPYING" ]; then
         cp "${CURR_DIR}/build/sdparm-${SDPARM_VER}/COPYING" \
-            "${DESTDIR}/LICENCES/sdparm.txt" || true
+            "${DESTDIR}/LICENCES/sdparm.txt"
         CSV+="\nsdparm,BSD 3-Clause,sdparm.txt"
     fi
 
@@ -11718,37 +12045,37 @@ copy_licences()
 
     if $INCLUDE_SHORKTAINMENT &&
         [ -f "${CURR_DIR}/build/shorkmines/LICENSE" ]; then
-        cp "${CURR_DIR}/build/shorkmines/LICENSE" "${DESTDIR}/LICENCES/shorkmines.txt" || true
+        cp "${CURR_DIR}/build/shorkmines/LICENSE" "${DESTDIR}/LICENCES/shorkmines.txt"
         CSV+="\nSHORKMINES,MIT,shorkmines.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/bin/st" ] && 
         [ -f "${CURR_DIR}/build/st/LICENSE" ]; then
-        cp "${CURR_DIR}/build/st/LICENSE" "${DESTDIR}/LICENCES/st.txt" || true
+        cp "${CURR_DIR}/build/st/LICENSE" "${DESTDIR}/LICENCES/st.txt"
         CSV+="\nst,MIT,st.txt"
     fi
 
     if $INCLUDE_STRACE && 
         [ -f "${CURR_DIR}/build/strace/COPYING" ]; then
-        cp "${CURR_DIR}/build/strace/COPYING" "${DESTDIR}/LICENCES/strace.txt" || true
+        cp "${CURR_DIR}/build/strace/COPYING" "${DESTDIR}/LICENCES/strace.txt"
         CSV+="\nstrace,GNU LGPLv2.1,strace.txt"
     fi
 
     if $INCLUDE_SUDO && 
         [ -f "${CURR_DIR}/build/sudo-$SUDO_VER/LICENSE.md" ]; then
-        cp "${CURR_DIR}/build/sudo-$SUDO_VER/LICENSE.md" "${DESTDIR}/LICENCES/sudo.txt" || true
+        cp "${CURR_DIR}/build/sudo-$SUDO_VER/LICENSE.md" "${DESTDIR}/LICENCES/sudo.txt"
         CSV+="\nsudo,ISC + BSD 2-Clause + BSD 3-Clause + zlib,sudo.txt"
     fi
 
     if $INCLUDE_SYSFSUTILS && 
         [ -f "${CURR_DIR}/build/sysfsutils/cmd/GPL" ]; then
-        cp "${CURR_DIR}/build/sysfsutils/cmd/GPL" "${DESTDIR}/LICENCES/sysfsutils.txt" || true
+        cp "${CURR_DIR}/build/sysfsutils/cmd/GPL" "${DESTDIR}/LICENCES/sysfsutils.txt"
         CSV+="\nsysfsutils,GNU GPLv2,sysfsutils.txt"
     fi
 
     if $INCLUDE_TCPDUMP && 
         [ -f "${CURR_DIR}/build/tcpdump-${TCPDUMP_VER}/LICENSE" ]; then
-        cp "${CURR_DIR}/build/tcpdump-${TCPDUMP_VER}/LICENSE" "${DESTDIR}/LICENCES/tcpdump.txt" || true
+        cp "${CURR_DIR}/build/tcpdump-${TCPDUMP_VER}/LICENSE" "${DESTDIR}/LICENCES/tcpdump.txt"
         CSV+="\ntcpdump,BSD 3-Clause,tcpdump.txt"
     fi
 
@@ -11760,99 +12087,106 @@ copy_licences()
 
     if [ -f "${DESTDIR}/usr/bin/tic" ] && 
         [ -f "${CURR_DIR}/build/ncurses-${NCURSES_VER}/COPYING" ]; then
-        cp "${CURR_DIR}/build/ncurses-${NCURSES_VER}/COPYING" "${DESTDIR}/LICENCES/ncurses.txt" || true
+        cp "${CURR_DIR}/build/ncurses-${NCURSES_VER}/COPYING" "${DESTDIR}/LICENCES/ncurses.txt"
         CSV+="\ntic,MIT,ncurses.txt"
     fi
 
     if $INCLUDE_TILDE && 
         [ -f "${CURR_DIR}/build/tilde-$TILDE_VER/COPYING" ]; then
-        cp "${CURR_DIR}/build/tilde-$TILDE_VER/COPYING" "${DESTDIR}/LICENCES/tilde.txt" || true
+        cp "${CURR_DIR}/build/tilde-$TILDE_VER/COPYING" "${DESTDIR}/LICENCES/tilde.txt"
         CSV+="\nTilde,GNU GPLv3,tilde.txt"
     fi
 
     if $INCLUDE_TCC && 
         [ -f "${CURR_DIR}/build/tinycc-mirror-repository/COPYING" ]; then
-        cp "${CURR_DIR}/build/tinycc-mirror-repository/COPYING" "${DESTDIR}/LICENCES/tcc.txt" || true
+        cp "${CURR_DIR}/build/tinycc-mirror-repository/COPYING" "${DESTDIR}/LICENCES/tcc.txt"
         CSV+="\nTiny C Compiler,GNU LGPLv2.1,tcc.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/bin/Xfbdev" ] &&
         [ -f "${CURR_DIR}/build/tinyx/COPYING" ]; then
-        cp "${CURR_DIR}/build/tinyx/COPYING" "${DESTDIR}/LICENCES/tinyx.txt" || true
+        cp "${CURR_DIR}/build/tinyx/COPYING" "${DESTDIR}/LICENCES/tinyx.txt"
         CSV+="\nTinyX,GNU GPLv3,tinyx.txt"
     fi
 
     if $INCLUDE_TMUX && 
         [ -f "${CURR_DIR}/build/tmux/COPYING" ]; then
-        cp "${CURR_DIR}/build/tmux/COPYING" "${DESTDIR}/LICENCES/tmux.txt" || true
+        cp "${CURR_DIR}/build/tmux/COPYING" "${DESTDIR}/LICENCES/tmux.txt"
         CSV+="\ntmux,ISC,tmux.txt"
     fi
 
     if $INCLUDE_TN5250 && 
         [ -f "${CURR_DIR}/build/tn5250/COPYING" ]; then
-        cp "${CURR_DIR}/build/tn5250/COPYING" "${DESTDIR}/LICENCES/tn5250.txt" || true
+        cp "${CURR_DIR}/build/tn5250/COPYING" "${DESTDIR}/LICENCES/tn5250.txt"
         CSV+="\ntn5250,GNU LGPLv2.1,tn5250.txt"
     fi
 
     if $INCLUDE_TNFTP && 
         [ -f "${CURR_DIR}/build/tnftp-$TNFTP_VER/COPYING" ]; then
-        cp "${CURR_DIR}/build/tnftp-$TNFTP_VER/COPYING" "${DESTDIR}/LICENCES/tnftp.txt" || true
+        cp "${CURR_DIR}/build/tnftp-$TNFTP_VER/COPYING" "${DESTDIR}/LICENCES/tnftp.txt"
         CSV+="\ntnftp,BSD 2-Clause,tnftp.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/bin/twm" ] && 
         [ -f "${CURR_DIR}/build/twm/COPYING" ]; then
-        cp "${CURR_DIR}/build/twm/COPYING" "${DESTDIR}/LICENCES/twm.txt" || true
+        cp "${CURR_DIR}/build/twm/COPYING" "${DESTDIR}/LICENCES/twm.txt"
         CSV+="\nTWM,MIT,twm.txt"
     fi
 
     if $INCLUDE_CTAGS && 
         [ -f "${CURR_DIR}/build/ctags/COPYING" ]; then
-        cp "${CURR_DIR}/build/ctags/COPYING" "${DESTDIR}/LICENCES/ctags.txt" || true
+        cp "${CURR_DIR}/build/ctags/COPYING" "${DESTDIR}/LICENCES/ctags.txt"
         CSV+="\nUniversal Ctags,GPLv2,ctags.txt"
     fi
 
     if $INCLUDE_UTIL_LINUX && 
         [ -f "${CURR_DIR}/build/util-linux/COPYING" ]; then
-        cp "${CURR_DIR}/build/util-linux/COPYING" "${DESTDIR}/LICENCES/util-linux.txt" || true
+        cp "${CURR_DIR}/build/util-linux/COPYING" "${DESTDIR}/LICENCES/util-linux.txt"
         CSV+="\nutil-linux,GNU GPLv2,util-linux.txt"
     fi
 
     if $INCLUDE_VIM && 
         [ -f "${CURR_DIR}/build/vim/LICENSE" ]; then
-        cp "${CURR_DIR}/build/vim/LICENSE" "${DESTDIR}/LICENCES/vim.txt" || true
+        cp "${CURR_DIR}/build/vim/LICENSE" "${DESTDIR}/LICENCES/vim.txt"
         CSV+="\nVim,Vim License,vim.txt"
     fi
 
     # TODO: $NEED_X86EMU
 
+    if $INCLUDE_XFSPROGS && 
+        [ -f "${CURR_DIR}/build/xfsprogs-${XFSPROGS_VER}/LICENSES/GPL-2.0" ]; then
+        cp "${CURR_DIR}/build/xfsprogs-${XFSPROGS_VER}/LICENSES/GPL-2.0" \
+            "${DESTDIR}/LICENCES/xfsprogs.txt"
+        CSV+="\nxfsprogs,GNU GPLv2,xfsprogs.txt"
+    fi
+
     if [ -f "${DESTDIR}/usr/bin/xli" ] && 
         [ -f "${CURR_DIR}/build/xli/LICENSE" ]; then
-        cp "${CURR_DIR}/build/xli/LICENSE" "${DESTDIR}/LICENCES/xli.txt" || true
+        cp "${CURR_DIR}/build/xli/LICENSE" "${DESTDIR}/LICENCES/xli.txt"
         CSV+="\nxli,MIT,xli.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/bin/xload" ] && 
         [ -f "${CURR_DIR}/build/xload-1.2.0/COPYING" ]; then
-        cp "${CURR_DIR}/build/xload-1.2.0/COPYING" "${DESTDIR}/LICENCES/xload.txt" || true
+        cp "${CURR_DIR}/build/xload-1.2.0/COPYING" "${DESTDIR}/LICENCES/xload.txt"
         CSV+="\nxload,MIT,xload.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/bin/xset" ] && 
         [ -f "${CURR_DIR}/build/xset-1.2.5/COPYING" ]; then
-        cp "${CURR_DIR}/build/xset-1.2.5/COPYING" "${DESTDIR}/LICENCES/xset.txt" || true
+        cp "${CURR_DIR}/build/xset-1.2.5/COPYING" "${DESTDIR}/LICENCES/xset.txt"
         CSV+="\nxset,MIT,xset.txt"
     fi
 
     if $NEED_ZLIB && 
         [ -f "${CURR_DIR}/build/zlib/LICENSE" ]; then
-        cp "${CURR_DIR}/build/zlib/LICENSE" "${DESTDIR}/LICENCES/zlib.txt" || true
+        cp "${CURR_DIR}/build/zlib/LICENSE" "${DESTDIR}/LICENCES/zlib.txt"
         CSV+="\nzlib,zlib,zlib.txt"
     fi
 
     if $NEED_ZSTD && 
         [ -f "${CURR_DIR}/build/zstd/COPYING" ]; then
-        cp "${CURR_DIR}/build/zstd/COPYING" "${DESTDIR}/LICENCES/zstd.txt" || true
+        cp "${CURR_DIR}/build/zstd/COPYING" "${DESTDIR}/LICENCES/zstd.txt"
         CSV+="\nZstandard,GNU GPLv2,zstd.txt"
     fi
 
@@ -13189,6 +13523,12 @@ get_installed_progs_feats()
 {
     # Kernel features
     if [[ "$ID" == "shork-"*86 ]]; then
+        if $ENABLE_BTRFS; then
+            INCLUDED_FEATURES+=("kernel-level Btrfs filesystem support")
+        else
+            EXCLUDED_FEATURES+=("kernel-level Btrfs filesystem support")
+        fi
+
         if $ENABLE_CDROM; then
             INCLUDED_FEATURES+=("kernel-level CD-ROM & DVD-ROM support")
         else
@@ -13325,6 +13665,12 @@ get_installed_progs_feats()
             INCLUDED_FEATURES+=("kernel-level VM86 support")
         else
             EXCLUDED_FEATURES+=("kernel-level VM86 support")
+        fi
+
+        if $ENABLE_XFS; then
+            INCLUDED_FEATURES+=("kernel-level XFS filesystem support")
+        else
+            EXCLUDED_FEATURES+=("kernel-level XFS filesystem support")
         fi
 
         if $ENABLE_ZSWAP; then
@@ -13475,6 +13821,8 @@ get_installed_progs_feats()
         check_installed_file "exfatprogs ${EXFATPROGS_VER}" "/usr/sbin/mkfs.exfat"
         check_installed_file "ntfsprogs-plus ${NTFSPROGS_PLUS_VER}" "/usr/sbin/mkntfs"
         check_installed_file "fdutils ${FDUTILS_VER}" "/usr/bin/superformat"
+        check_installed_file "xfsprogs ${XFSPROGS_VER}" "/usr/sbin/mkfs.xfs"
+        check_installed_file "btrfs-progs ${BTRFS_PROGS_VER}" "/usr/bin/mkfs.btrfs"
     fi
 
     if [[ ${#INCLUDED_FEATURES[@]} -gt 0 ]]; then
@@ -13925,6 +14273,18 @@ fi
 if $NEED_SQLITE; then
     get_sqlite
 fi
+if $NEED_ICU; then
+    get_icu
+fi
+if $NEED_INIH; then
+    get_inih
+fi
+if $NEED_LIBEDIT; then
+    get_libedit
+fi
+if $NEED_LIBEXT2FS_LIBCOM_ERR; then
+    get_libext2fs_libcom_err
+fi
 
 # Compile SHORKGUI
 if $INCLUDE_SHORKGUI; then
@@ -13996,6 +14356,26 @@ if $INCLUDE_AUTOMAKE; then
 fi
 if $INCLUDE_BIND9_DNSUTILS; then
     get_bind9_dnsutils
+fi
+if $INCLUDE_BTRFS_PROGS; then
+    get_prog_tar \
+        "usr/bin" \
+        "mkfs.btrfs" \
+        "btrfs-progs" \
+        "${BTRFS_PROGS_VER}" \
+        "btrfs-progs-v${BTRFS_PROGS_VER}" \
+        ".tar.xz" \
+        "${BTRFS_PROGS_SRC}" \
+        "xf" \
+        false \
+        false \
+        "/usr" \
+        "--build=$("${HOST_CC}" -dumpmachine) --disable-shared --disable-documentation --disable-python --disable-zoned --disable-libudev --disable-backtrace --disable-lzo --with-convert=ext2 PKG_CONFIG='pkg-config --static'" \
+        "" \
+        "-I${SYSROOT}/usr/include" \
+        "-L${SYSROOT}/usr/lib" \
+        "-lpthread -Wl,--end-group"
+    init_dyn_swap "${DESTDIR}/usr/bin/btrfs" 32
 fi
 if $INCLUDE_C3270; then
     get_prog_git \
@@ -14136,7 +14516,7 @@ if $INCLUDE_DOSEMU2; then
         -e '/if \[ -f "\$LOG_FILE" -a -x "\/usr\/bin\/dpkg-query" \]; then/,/^fi$/d' \
         "${DESTDIR}/usr/bin/dosemu"
 
-    init_dyn_swap "${DESTDIR}/usr/bin/dosemu.bin" 4
+    init_dyn_swap "${DESTDIR}/usr/bin/dosemu.bin" 8
     cp "${CURR_DIR}/sysfiles/dos" "${DESTDIR}"/usr/bin/dos
     chmod +x "${DESTDIR}"/usr/bin/dos
 
@@ -14670,6 +15050,25 @@ fi
 if $INCLUDE_VIM; then
     get_vim
     init_dyn_swap "${DESTDIR}/usr/bin/vim" 16
+fi
+if $INCLUDE_XFSPROGS; then
+    get_prog_tar \
+        "usr/sbin" \
+        "mkfs.xfs" \
+        "xfsprogs" \
+        "${XFSPROGS_VER}" \
+        "xfsprogs-${XFSPROGS_VER}" \
+        ".tar.xz" \
+        "${XFSPROGS_SRC}" \
+        "xf" \
+        false \
+        false \
+        "/usr" \
+        "--build=$("${HOST_CC}" -dumpmachine) --disable-shared --disable-scrub --enable-editline=yes --disable-gettext --disable-healer --with-systemd-unit-dir=no --with-crond-dir=no --with-udev-rule-dir=no BUILD_CC=${HOST_CC} BUILD_CFLAGS=-O2 CXX='${CXX_STATIC}' CXXFLAGS='${CFLAGS_NOPIE} -ffunction-sections -fdata-sections'" \
+        "-Dhist_init=xfs_hist_init" \
+        "" \
+        "-lncursesw -lpthread -Wl,--end-group"
+    init_dyn_swap "${DESTDIR}/usr/sbin/xfs_repair" 32
 fi
 if $INCLUDE_GCC; then
     get_gcc

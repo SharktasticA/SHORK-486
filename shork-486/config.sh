@@ -73,6 +73,7 @@ SERIAL_CON_PORT="ttyS0"
 INCLUDE_AUTOCONF=false
 INCLUDE_AUTOMAKE=false
 INCLUDE_BIND9_DNSUTILS=false
+INCLUDE_BTRFS_PROGS=false
 INCLUDE_C3270=false
 INCLUDE_CHRONY=false
 INCLUDE_CSCOPE=false
@@ -138,6 +139,8 @@ INCLUDE_TNFTP=false
 INCLUDE_TMUX=false
 INCLUDE_UTIL_LINUX=false
 INCLUDE_VIM=false
+INCLUDE_XFSPROGS=false
+ENABLE_BTRFS=false
 INCLUDE_CON_FONTS=false
 ENABLE_EXFAT=false
 ENABLE_FB=false
@@ -157,6 +160,7 @@ ENABLE_SATA=false
 ENABLE_SCSI_EXP=false
 ENABLE_SOUND=false
 ENABLE_USB=false
+ENABLE_XFS=false
 ENABLE_ZSWAP=false
 
 get_est_min_ram()
@@ -316,6 +320,7 @@ save_env()
         echo "INCLUDE_AUTOCONF=$INCLUDE_AUTOCONF"
         echo "INCLUDE_AUTOMAKE=$INCLUDE_AUTOMAKE"
         echo "INCLUDE_BIND9_DNSUTILS=$INCLUDE_BIND9_DNSUTILS"
+        echo "INCLUDE_BTRFS_PROGS=$INCLUDE_BTRFS_PROGS"
         echo "INCLUDE_C3270=$INCLUDE_C3270"
         echo "INCLUDE_CHRONY=$INCLUDE_CHRONY"
         echo "INCLUDE_CSCOPE=$INCLUDE_CSCOPE"
@@ -382,6 +387,8 @@ save_env()
         echo "INCLUDE_TMUX=$INCLUDE_TMUX"
         echo "INCLUDE_UTIL_LINUX=$INCLUDE_UTIL_LINUX"
         echo "INCLUDE_VIM=$INCLUDE_VIM"
+        echo "INCLUDE_XFSPROGS=$INCLUDE_XFSPROGS"
+        echo "ENABLE_BTRFS=$ENABLE_BTRFS"
         echo "INCLUDE_CON_FONTS=$INCLUDE_CON_FONTS"
         echo "ENABLE_EXFAT=$ENABLE_EXFAT"
         echo "ENABLE_FB=$ENABLE_FB"
@@ -401,6 +408,7 @@ save_env()
         echo "ENABLE_SCSI_EXP=$ENABLE_SCSI_EXP"
         echo "ENABLE_SOUND=$ENABLE_SOUND"
         echo "ENABLE_USB=$ENABLE_USB"
+        echo "ENABLE_XFS=$ENABLE_XFS"
         echo "ENABLE_ZSWAP=$ENABLE_ZSWAP"
     } > .env
 
@@ -451,6 +459,7 @@ set_mini_vars()
     INCLUDE_AUTOCONF=false
     INCLUDE_AUTOMAKE=false
     INCLUDE_BIND9_DNSUTILS=false
+    INCLUDE_BTRFS_PROGS=false
     INCLUDE_C3270=false
     INCLUDE_CHRONY=false
     INCLUDE_CSCOPE=false
@@ -517,7 +526,9 @@ set_mini_vars()
     INCLUDE_TMUX=false
     INCLUDE_UTIL_LINUX=false
     INCLUDE_VIM=false
+    INCLUDE_XFSPROGS=false
 
+    ENABLE_BTRFS=false
     ENABLE_CDROM=false
     INCLUDE_CON_FONTS=false
     ENABLE_EXFAT=false
@@ -537,6 +548,7 @@ set_mini_vars()
     ENABLE_SCSI_EXP=false
     ENABLE_SOUND=false
     ENABLE_USB=false
+    ENABLE_XFS=false
     ENABLE_ZSWAP=false
 }
 
@@ -701,6 +713,7 @@ set_plus_vars()
     INCLUDE_AUTOCONF=true
     INCLUDE_AUTOMAKE=true
     INCLUDE_BIND9_DNSUTILS=true
+    INCLUDE_BTRFS_PROGS=true
     INCLUDE_C3270=true
     INCLUDE_CSCOPE=true
     INCLUDE_CTAGS=true
@@ -726,8 +739,11 @@ set_plus_vars()
     INCLUDE_TILDE=true
     INCLUDE_TN5250=true
     INCLUDE_VIM=true
+    INCLUDE_XFSPROGS=true
 
+    ENABLE_BTRFS=true
     ENABLE_SOUND=true
+    ENABLE_XFS=true
 }
 
 set_max_vars()
@@ -754,6 +770,7 @@ set_disc_vars()
 
     ENABLE_CDROM=true
 
+    INCLUDE_BTRFS_PROGS=true
     INCLUDE_DMIDECODE=true
     INCLUDE_DOSFSTOOLS=true
     INCLUDE_E2FSPROGS=true
@@ -774,10 +791,13 @@ set_disc_vars()
     INCLUDE_STRACE=true
     INCLUDE_SYSFSUTILS=true
     INCLUDE_UTIL_LINUX=true
+    INCLUDE_XFSPROGS=true
 
+    ENABLE_BTRFS=true
     ENABLE_EXFAT=true
     INCLUDE_PCI_IDS=true
     ENABLE_NTFS=true
+    ENABLE_XFS=true
 }
 
 set_diskette_vars()
@@ -806,6 +826,16 @@ BUNDLED_SOFTWARE=(
         "20MiB (ideal)/16MiB + 4MiB swap"
         "INCLUDE_BIND9_DNSUTILS"
         "true"
+        "always"
+
+    "btrfs-progs"
+        "Btrfs filesystem utilities"
+        "6.3MiB"
+        "(e.g.) btrfs, btrfs-convert, btrfs-image, btrfstune, fsck.btrfs, mkfs.btrfs"
+        ""
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "INCLUDE_BTRFS_PROGS"
+        "false"
         "always"
 
     "c3270"
@@ -1475,6 +1505,16 @@ BUNDLED_SOFTWARE=(
         "This feature requires further optimisation. It should be usable for now, but perhaps not running as well as it could be. Including this will replace BusyBox's xxd implementation."
         "32MiB (ideal)/24MiB + 8MiB swap/16MiB + 16MiB swap"
         "INCLUDE_VIM"
+        "false"
+        "always"
+
+    "xfsprogs"
+        "XFS filesystem utilities"
+        "5.7MiB"
+        "(e.g.) fsck.xfs, mkfs.xfs, xfs_admin, xfs_info, xfs_quota, xfs_repair"
+        ""
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "INCLUDE_XFSPROGS"
         "false"
         "always"
 )
@@ -2446,8 +2486,11 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         --checklist "Select what other options to include. Some of these are benign, some may increase the RAM and disk space requirement considerably.\n* This option would be included in a \"default\" build\n† This option has specific memory requirements (check GitHub repository's README)" $HEIGHT $WIDTH 9 \
         "cdrom"         "*Kernel-level CD-ROM & DVD-ROM support"                    $(val $ENABLE_CDROM) \
         "con-fonts"     "*Console fonts pack (0.6MiB)"                              $(val $INCLUDE_CON_FONTS) \
-        "exfat"         "*Kernel-level exFAT filesystem support"                    $(val $ENABLE_EXFAT) \
         "fb"            "*†vesafb & vga16fb framebuffer support"                    $(val $ENABLE_FB) \
+        "fs-btrfs"      "†Kernel-level Btrfs filesystem support"                    $(val $ENABLE_BTRFS) \
+        "fs-exfat"      "*Kernel-level exFAT filesystem support"                    $(val $ENABLE_EXFAT) \
+        "fs-ntfs"       "*Kernel-level NTFS filesystem support"                     $(val $ENABLE_NTFS) \
+        "fs-xfs"        "†Kernel-level XFS filesystem support"                      $(val $ENABLE_XFS) \
         "grub"          "GRUB 2.x instead of EXTLINUX (4MiB)"                       $(val $USE_GRUB) \
         "help-verbose"  "*BusyBox verbose --help"                                   $(val $ENABLE_HELP_VERBOSE) \
         "highmem"       "†Kernel-level high memory support"                         $(val $ENABLE_HIGHMEM) \
@@ -2455,7 +2498,6 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         "menu"          "*Menu-based bootloader (0.5MiB)"                           $(val $ENABLE_MENU) \
         "mouse"         "*Kernel-level mouse support"                               $(val $ENABLE_MOUSE) \
         "no-vdso32"     "*Disable 32-bit vDSO & SEP usage"                          $(val $ENABLE_NO_VDS032) \
-        "ntfs"          "*Kernel-level NTFS filesystem support"                     $(val $ENABLE_NTFS) \
         "pci.ids"       "*PCI IDs database ($PCIIDS_SIZE)"                          $(val $INCLUDE_PCI_IDS) \
         "pcmcia"        "*Kernel-level PCMCIA support"                              $(val $ENABLE_PCMCIA) \
         "sata"          "†Kernel-level SATA support"                                $(val $ENABLE_SATA) \
@@ -2464,21 +2506,21 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         "usb"           "Kernel-level USB & HID support & lsusb (0.2MiB)"           $(val $ENABLE_USB) \
         "zswap"         "*Kernel-level zswap support"                               $(val $ENABLE_ZSWAP) \
         2>&1 >/dev/tty)
-        #"keymaps"   "Keymaps (0.06MiB)"             $(val $INCLUDE_KEYMAPS) \
 
     if [[ $OPTIONS =~ "cdrom" ]];           then ENABLE_CDROM=true;         else ENABLE_CDROM=false;            fi
     if [[ $OPTIONS =~ "con-fonts" ]];       then INCLUDE_CON_FONTS=true;    else INCLUDE_CON_FONTS=false;       fi
-    if [[ $OPTIONS =~ "exfat" ]];           then ENABLE_EXFAT=true;         else ENABLE_EXFAT=false;            fi
     if [[ $OPTIONS =~ "fb" ]];              then ENABLE_FB=true;            else ENABLE_FB=false;               fi
+    if [[ $OPTIONS =~ "fs-btrfs" ]];        then ENABLE_BTRFS=true;         else ENABLE_BTRFS=false;            fi
+    if [[ $OPTIONS =~ "fs-exfat" ]];        then ENABLE_EXFAT=true;         else ENABLE_EXFAT=false;            fi
+    if [[ $OPTIONS =~ "fs-ntfs" ]];         then ENABLE_NTFS=true;          else ENABLE_NTFS=false;             fi
+    if [[ $OPTIONS =~ "fs-xfs" ]];          then ENABLE_XFS=true;           else ENABLE_XFS=false;              fi
     if [[ $OPTIONS =~ "grub" ]];            then USE_GRUB=true;             else USE_GRUB=false;                fi
     if [[ $OPTIONS =~ "help-verbose" ]];    then ENABLE_HELP_VERBOSE=true;  else ENABLE_HELP_VERBOSE=false;     fi
     if [[ $OPTIONS =~ "highmem" ]];         then ENABLE_HIGHMEM=true;       else ENABLE_HIGHMEM=false;          fi
     if [[ $OPTIONS =~ "loop" ]];            then ENABLE_LOOP=true;          else ENABLE_LOOP=false;             fi
-    #if [[ $OPTIONS =~ "keymaps" ]];         then $INCLUDE_KEYMAPS=true;     else $INCLUDE_KEYMAPS=false;        fi
     if [[ $OPTIONS =~ "menu" ]];            then ENABLE_MENU=true;          else ENABLE_MENU=false;             fi
     if [[ $OPTIONS =~ "mouse" ]];           then ENABLE_MOUSE=true;         else ENABLE_MOUSE=false;            fi
     if [[ $OPTIONS =~ "no-vdso32" ]];       then ENABLE_NO_VDS032=true;     else ENABLE_NO_VDS032=false;        fi
-    if [[ $OPTIONS =~ "ntfs" ]];            then ENABLE_NTFS=true;          else ENABLE_NTFS=false;             fi
     if [[ $OPTIONS =~ "pci.ids" ]];         then INCLUDE_PCI_IDS=true;      else INCLUDE_PCI_IDS=false;         fi
     if [[ $OPTIONS =~ "pcmcia" ]];          then ENABLE_PCMCIA=true;        else ENABLE_PCMCIA=false;           fi
     if [[ $OPTIONS =~ "sata" ]];            then ENABLE_SATA=true;          else ENABLE_SATA=false;             fi
@@ -2531,6 +2573,25 @@ if [ "$INCLUDE_AUTOCONF" = true ] && [ "$INCLUDE_AUTOMAKE" = false ]; then
 
     if [[ $CHOICE -eq 0 ]]; then
         INCLUDE_AUTOMAKE=true
+    elif [[ $CHOICE -eq 1 ]]; then
+        :
+    fi
+fi
+
+# Advisory - +INCLUDE_BTRFS_PROGS/-ENABLE_BTRFS
+if [ "$INCLUDE_BTRFS_PROGS" = true ] && [ "$ENABLE_BTRFS" = false ]; then
+    dialog --clear \
+        --backtitle "SHORK 486 Build Configurator" \
+        --title "Advisory - +INCLUDE_BTRFS_PROGS/-ENABLE_BTRFS" \
+        --yes-label "Include kernel support" \
+        --no-label "Ignore" \
+        --yesno "You have chosen to include btrfs-progs but exclude kernel-level Btrfs filesystem support. You will be able to create, format and repair Btrfs volumes, but the system will not be able to mount them." \
+        7 "$WIDTH"
+
+    CHOICE=$?
+
+    if [[ $CHOICE -eq 0 ]]; then
+        ENABLE_BTRFS=true
     elif [[ $CHOICE -eq 1 ]]; then
         :
     fi
@@ -2607,6 +2668,25 @@ if [ "$INCLUDE_NTFSPROGS_PLUS" = true ] && [ "$ENABLE_NTFS" = false ]; then
 
     if [[ $CHOICE -eq 0 ]]; then
         ENABLE_NTFS=true
+    elif [[ $CHOICE -eq 1 ]]; then
+        :
+    fi
+fi
+
+# Advisory - +INCLUDE_XFSPROGS/-ENABLE_XFS
+if [ "$INCLUDE_XFSPROGS" = true ] && [ "$ENABLE_XFS" = false ]; then
+    dialog --clear \
+        --backtitle "SHORK 486 Build Configurator" \
+        --title "Advisory - +INCLUDE_XFSPROGS/-ENABLE_XFS" \
+        --yes-label "Include kernel support" \
+        --no-label "Ignore" \
+        --yesno "You have chosen to include xfsprogs but exclude kernel-level XFS filesystem support. You will be able to create, format and repair XFS volumes, but the system will not be able to mount them." \
+        7 "$WIDTH"
+
+    CHOICE=$?
+
+    if [[ $CHOICE -eq 0 ]]; then
+        ENABLE_XFS=true
     elif [[ $CHOICE -eq 1 ]]; then
         :
     fi
@@ -2729,25 +2809,6 @@ if [ "$INCLUDE_GPM" = true ] && [ "$ENABLE_MOUSE" = false ]; then
     fi
 fi
 
-# Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_MOUSE
-if [ "$INCLUDE_SHORKGUI" = true ] && [ "$ENABLE_MOUSE" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_MOUSE" \
-        --yes-label "Enable support" \
-        --no-label "Exclude SHORKGUI" \
-        --yesno "You have chosen to enable SHORKGUI but disable kernel-level mouse support. Kernel-level support is required for SHORKGUI to work correctly. Do you wish to enable the required support, or exclude SHORKGUI?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_MOUSE=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_SHORKGUI=false
-    fi
-fi
-
 # Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_FB
 if [ "$INCLUDE_SHORKGUI" = true ] && [ "$ENABLE_FB" = false ]; then
     dialog --clear \
@@ -2762,6 +2823,25 @@ if [ "$INCLUDE_SHORKGUI" = true ] && [ "$ENABLE_FB" = false ]; then
 
     if [[ $CHOICE -eq 0 ]]; then
         ENABLE_FB=true
+    elif [[ $CHOICE -eq 1 ]]; then
+        INCLUDE_SHORKGUI=false
+    fi
+fi
+
+# Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_MOUSE
+if [ "$INCLUDE_SHORKGUI" = true ] && [ "$ENABLE_MOUSE" = false ]; then
+    dialog --clear \
+        --backtitle "SHORK 486 Build Configurator" \
+        --title "Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_MOUSE" \
+        --yes-label "Enable support" \
+        --no-label "Exclude SHORKGUI" \
+        --yesno "You have chosen to enable SHORKGUI but disable kernel-level mouse support. Kernel-level support is required for SHORKGUI to work correctly. Do you wish to enable the required support, or exclude SHORKGUI?" \
+        7 "$WIDTH"
+
+    CHOICE=$?
+
+    if [[ $CHOICE -eq 0 ]]; then
+        ENABLE_MOUSE=true
     elif [[ $CHOICE -eq 1 ]]; then
         INCLUDE_SHORKGUI=false
     fi
@@ -2821,5 +2901,24 @@ if [ "$INCLUDE_PCMCIAUTILS" = true ] && [ "$ENABLE_PCMCIA" = false ]; then
         ENABLE_PCMCIA=true
     elif [[ $CHOICE -eq 1 ]]; then
         INCLUDE_PCMCIAUTILS=false
+    fi
+fi
+
+# Conflict Resolution - +INCLUDE_XFSPROGS/-INCLUDE_UTIL_LINUX
+if [ "$INCLUDE_XFSPROGS" = true ] && [ "$INCLUDE_UTIL_LINUX" = false ]; then
+    dialog --clear \
+        --backtitle "SHORK 486 Build Configurator" \
+        --title "Conflict Resolution - +INCLUDE_XFSPROGS/-INCLUDE_UTIL_LINUX" \
+        --yes-label "Include util-linux" \
+        --no-label "Exclude xfsprogs" \
+        --yesno "You have chosen to include xfsprogs but exclude util-linux. util-linux's findmnt is required by some xfsprogs' programs to correctly function." \
+        6 "$WIDTH"
+
+    CHOICE=$?
+
+    if [[ $CHOICE -eq 0 ]]; then
+        INCLUDE_UTIL_LINUX=true
+    elif [[ $CHOICE -eq 1 ]]; then
+        INCLUDE_XFSPROGS=false
     fi
 fi
