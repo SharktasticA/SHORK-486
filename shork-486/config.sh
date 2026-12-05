@@ -661,7 +661,9 @@ set_default_vars()
     INCLUDE_MT_ST=true
     INCLUDE_MTOOLS=true
     INCLUDE_NANO=true
+    INCLUDE_NBSDGAMES=true
     INCLUDE_NCDU=true
+    INCLUDE_NETHACK=true
     INCLUDE_NTFSPROGS_PLUS=true
     INCLUDE_PCIUTILS=true
     INCLUDE_PCMCIAUTILS=true
@@ -731,8 +733,6 @@ set_plus_vars()
     INCLUDE_MIDNIGHT_CMDR=true
     INCLUDE_MPG321=true
     INCLUDE_NASM=true
-    INCLUDE_NBSDGAMES=true
-    INCLUDE_NETHACK=true
     INCLUDE_PATCHELF=true
     INCLUDE_PERL=true
     INCLUDE_TCPDUMP=true
