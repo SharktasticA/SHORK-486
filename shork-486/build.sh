@@ -10667,7 +10667,11 @@ get_shorkhelp()
 
     # Skip if already compiled
     if [ "$SHORKUTILS_RECLONE" != "true" ] && [ -f "${DESTDIR}/usr/bin/shorkhelp" ]; then
-        echo -e "${LIGHT_RED}shorkhelp already compiled, skipping...${RESET}"
+        echo -e "${LIGHT_RED}shorkhelp already compiled, installing only...${RESET}"
+        if [ -d shorkhelp ]; then
+            cd shorkhelp
+            make DESTDIR="$DESTDIR" install
+        fi
         return
     fi
 
