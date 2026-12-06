@@ -2,7 +2,7 @@ FROM debian:trixie-slim
 
 RUN apt-get update \
     && apt-get install -y autoconf autopoint bc bison bzip2 cmake cpio \
-    curl dosfstools e2fsprogs extlinux fdisk flex fontconfig gawk \
+    curl dosfstools e2fsprogs extlinux fdisk file flex fontconfig gawk \
     genisoimage gettext gettext-base git gperf grub-common grub-pc kpartx \
     isolinux libffi-dev libncurses-dev libtool libtool-bin make meson nasm \
     ninja-build pciutils pkg-config python3 python-is-python3 qemu-utils \

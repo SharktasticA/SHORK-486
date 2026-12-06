@@ -396,7 +396,8 @@ LIBSSH_VER="0.12.2"
 LIBSSH2_SRC="https://github.com/libssh2/libssh2.git"
 LIBSSH2_VER="1.11.1"
 
-LIBT3_SRC="https://os.ghalkes.nl/dist"
+LIBT3_SRC_1="https://os.ghalkes.nl/dist"
+LIBT3_SRC_2="https://sources.voidlinux.org"
 LIBT3CONFIG_VER="1.0.0"
 LIBT3HIGHLIGHT_VER="0.5.0"
 LIBT3KEY_VER="0.2.11"
@@ -996,19 +997,19 @@ fi
 
 # Host prerequisite packages
 PKGS_ARCH="autoconf base-devel bc bison bzip2 ca-certificates cdrtools \
-    cmake cpio dosfstools e2fsprogs flex fontconfig gettext git gperf \
-    libffi libtool make meson multipath-tools nasm ncurses ninja pciutils \
-    pkgconf python qemu-img syslinux systemd texinfo unzip util-linux wget \
-    xorg-bdftopcf xorg-font-util xorg-mkfontscale xz"
+    cmake cpio dosfstools e2fsprogs file flex fontconfig gettext git gperf \
+    grub libffi libtool make meson multipath-tools nasm ncurses ninja \
+    pciutils pkgconf python qemu-img syslinux systemd texinfo unzip \
+    util-linux wget xorg-bdftopcf xorg-font-util xorg-mkfontscale xz"
 PKGS_DEB="autoconf autopoint bc bison bzip2 cmake e2fsprogs extlinux fdisk \
-    flex fontconfig gawk genisoimage gettext gettext-base git gperf \
+    file flex fontconfig gawk genisoimage gettext gettext-base git gperf \
     isolinux kpartx libffi-dev libncurses-dev libtool libtool-bin \
     libxcb1-dev make meson nasm ninja-build pciutils pkg-config \
     python-is-python3 python3 qemu-utils syslinux texinfo unzip uuid-dev \
     wget xfonts-utils xz-utils"
 PKGS_RPM="autoconf automake bc bdftopcf bison byacc cmake dialog \
-    docbook-utils-pdf docbook2X dosfstools e2fsprogs flex fontconfig gawk \
-    gcc genisoimage gettext git gperf kpartx \
+    docbook-utils-pdf docbook2X dosfstools e2fsprogs file flex fontconfig \
+    gawk gcc genisoimage gettext git gperf kpartx \
     libffi-devel libtool libuuid-devel make meson mkfontscale nasm \
     ncurses-devel ninja-build patch perl pciutils python3 qemu-img sudo \
     syslinux-extlinux syslinux-nonlinux texinfo util-linux \
@@ -1386,6 +1387,51 @@ random_ua()
     printf '%s\n' "${UAS[RANDOM % ${#UAS[@]}]}"
 }
 
+# Validates if a given downloaded file's MIME type matches what its
+# extension suggests.
+# $1 - file to check
+# Returns: 1 if valid; 0 if not
+validate_download()
+{
+    local FILE="$1"
+    local MIME="$(file -b --mime-type "$FILE" 2>/dev/null)"
+    local VALID=0
+
+    case "$FILE" in
+        *.tar.bz2|*.tbz2|*.tbz)
+            if [ "$MIME" = "application/x-bzip2" ]; then
+                VALID=1
+            fi
+            ;;
+        *.tar.gz|*.tgz)
+            if [ "$MIME" = "application/gzip" ] ||
+               [ "$MIME" = "application/x-gzip" ]; then
+                VALID=1
+            fi
+            ;;
+        *.tar.xz|*.txz)
+            if [ "$MIME" = "application/x-xz" ]; then
+                VALID=1
+            fi
+            ;;
+        *.html|*.htm)
+            VALID=1
+            ;;
+        *)
+            # If file isn't HTML but contains HTML, likely a bot challenge
+            # or landing page
+            if [ "$MIME" != "text/html" ]; then
+                VALID=1;
+            fi
+            ;;
+    esac
+
+    if [ "$VALID" -eq 1 ]; then
+        return 1
+    fi
+    return 0
+}
+
 # Download something with wget if not already present. It will use a random
 # user-agent string and retry up to 3 times.
 # $1 - output file; "" to use filename from first URL
@@ -1428,7 +1474,11 @@ wget_download()
         fi
 
         if wget --timeout=10 --tries=1 -U "$UA" -O "$OUT" "$URL"; then
-            return 0
+            if validate_download "$OUT"; then
+                echo -e "${LIGHT_RED}WARNING: downloaded file is invalid${RESET}" >&2
+            else
+                return 0
+            fi
         fi
         rm -f "$OUT"
     done
@@ -3741,10 +3791,9 @@ get_libt3config()
     echo -e "${GREEN}Downloading libt3config...${RESET}"
     DIR="libt3config-${LIBT3CONFIG_VER}"
     ARC="${DIR}.tar.bz2"
-    URI="${LIBT3_SRC}/${ARC}"
 
     # Download source
-    wget_download "" "$URI"
+    wget_download "" "${LIBT3_SRC_1}/${ARC}" "${LIBT3_SRC_2}/${DIR}/${ARC}"
 
     # Extract source
     if [ -d $DIR ]; then
@@ -3807,10 +3856,9 @@ get_libt3highlight()
     echo -e "${GREEN}Downloading libt3highlight...${RESET}"
     DIR="libt3highlight-${LIBT3HIGHLIGHT_VER}"
     ARC="${DIR}.tar.bz2"
-    URI="${LIBT3_SRC}/${ARC}"
 
     # Download source
-    wget_download "" "$URI"
+    wget_download "" "${LIBT3_SRC_1}/${ARC}" "${LIBT3_SRC_2}/${DIR}/${ARC}"
 
     # Extract source
     if [ -d $DIR ]; then
@@ -3863,10 +3911,9 @@ get_libt3key()
     echo -e "${GREEN}Downloading libt3key...${RESET}"
     DIR="libt3key-${LIBT3KEY_VER}"
     ARC="${DIR}.tar.bz2"
-    URI="${LIBT3_SRC}/${ARC}"
 
     # Download source
-    wget_download "" "$URI"
+    wget_download "" "${LIBT3_SRC_1}/${ARC}" "${LIBT3_SRC_2}/${DIR}/${ARC}"
 
     # Extract source
     if [ -d $DIR ]; then
@@ -3955,10 +4002,9 @@ get_libt3widget()
     echo -e "${GREEN}Downloading libt3widget...${RESET}"
     DIR="libt3widget-${LIBT3WIDGET_VER}"
     ARC="${DIR}.tar.bz2"
-    URI="${LIBT3_SRC}/${ARC}"
 
     # Download source
-    wget_download "" "$URI"
+    wget_download "" "${LIBT3_SRC_1}/${ARC}" "${LIBT3_SRC_2}/${DIR}/${ARC}"
 
     # Extract source
     if [ -d $DIR ]; then
@@ -4018,10 +4064,9 @@ get_libt3window()
     echo -e "${GREEN}Downloading libt3window...${RESET}"
     DIR="libt3window-${LIBT3WINDOW_VER}"
     ARC="${DIR}.tar.bz2"
-    URI="${LIBT3_SRC}/${ARC}"
 
     # Download source
-    wget_download "" "$URI"
+    wget_download "" "${LIBT3_SRC_1}/${ARC}" "${LIBT3_SRC_2}/${DIR}/${ARC}"
 
     # Extract source
     if [ -d $DIR ]; then
@@ -4218,10 +4263,10 @@ get_libtranscript()
         echo -e "${GREEN}Downloading libtranscript...${RESET}"
         DIR="libtranscript-${LIBTRANSCRIPT_VER}"
         ARC="${DIR}.tar.bz2"
-        URI="${LIBT3_SRC}/${ARC}"
 
         # Download source
-        wget_download "" "$URI"
+        wget_download "" "${LIBT3_SRC_1}/${ARC}" \
+            "${LIBT3_SRC_2}/${DIR}/${ARC}"
 
         # Extract source
         if [ -d $DIR ]; then
@@ -10100,10 +10145,9 @@ get_tilde()
     echo -e "${GREEN}Downloading tilde...${RESET}"
     DIR="tilde-${TILDE_VER}"
     ARC="${DIR}.tar.bz2"
-    URI="${LIBT3_SRC}/${ARC}"
 
     # Download source
-    wget_download "" "$URI"
+    wget_download "" "${LIBT3_SRC_1}/${ARC}" "${LIBT3_SRC_2}/${DIR}/${ARC}"
 
     # Extract source
     if [ -d $DIR ]; then
