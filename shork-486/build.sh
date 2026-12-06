@@ -353,7 +353,9 @@ LIBB64_VER="2.0.0.1"
 LIBCAP_SRC="https://git.kernel.org/pub/scm/libs/libcap/libcap.git"
 LIBCAP_VER="1.2.78"
 
-LIBEDIT_SRC="https://thrysoee.dk/editline"
+LIBEDIT_SRC_1="https://thrysoee.dk/editline"
+LIBEDIT_SRC_2="https://sources.voidlinux.org"
+LIBEDIT_DIST="20260512.3.1"
 LIBEDIT_VER="20260512-3.1"
 
 LIBEVENT_SRC="https://github.com/libevent/libevent.git"
@@ -2936,7 +2938,8 @@ get_libedit()
     ARC="${DIR}.tar.gz"
 
     # Download source
-    wget_download "" "${LIBEDIT_SRC}/${ARC}"
+    wget_download "" "${LIBEDIT_SRC_1}/${ARC}" \
+        "${LIBEDIT_SRC_2}/libedit-${LIBEDIT_DIST}/${ARC}"
 
     # Extract source
     if [ -d $DIR ]; then
