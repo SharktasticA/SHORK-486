@@ -211,9 +211,9 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [lsb-release-minimal](https://github.com/deepin-community/lsb-release-minimal)<br>`lsb_release` | 12.0-2 | Linux Standard Base/distribution info reporter | ISC |✓|**✓**|✓|✓|✓|
 | [lshw](https://github.com/lyonel/lshw)<br>`lshw` | B.02.20 | Hardware configuration reporter | GNU GPLv2 |✓|||||
 | [Lua](https://www.lua.org/)<br>`lua` | 5.5.1 | Embedded scripting & extensions language | MIT |✓|**✓**|||✓|
-| [Lynx](https://github.com/ThomasDickey/lynx-snapshots)¶<br>`lynx` | 2-9-3f | Terminal web browser | GNU GPLv2 |✓|**✓**|||||
+| [Lynx](https://github.com/ThomasDickey/lynx-snapshots)¶<br>`lynx` | 2-9-3g | Terminal web browser | GNU GPLv2 |✓|**✓**|||||
 | [memtester](https://pyropus.ca./software/memtester/)<br>`memtester` | 4.7.1 | Userspace memory subsystem fault tester | GNU GPLv2 |✓|**✓**|✓|✓|✓|
-| [Mg](https://github.com/troglobit/mg)<br>`mg` | 4.7 | Emacs-style text editor | Unlicense |✓|**✓**|✓||✓|
+| [Mg](https://github.com/troglobit/mg)<br>`mg` | 4.8 | Emacs-style text editor | Unlicense |✓|**✓**|✓||✓|
 | [MicroPython](https://github.com/micropython/micropython)<br>`micropython` | 1.29.0 | Python 3.4-syntax intepreter | MIT |✓|**✓**|||✓|
 | [mpg321](https://mpg321.sourceforge.net/)†<br>`mpg321` | 0.3.2-1 | MP3 player | GNU GPLv2 |✓|||||
 | [mt-st](https://github.com/iustin/mt-st)<br>`mt`, `stinit` | 1.8 | Tape drive tools | GNU GPLv2 |✓|**✓**|||✓|
@@ -275,7 +275,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [libedit](https://thrysoee.dk/editline) | 20260512-3.1 | xfsprogs | BSD 3-Clause |
 | [libevent](https://github.com/libevent/libevent) | 2.1.13 | tmux | BSD 3-Clause |
 | libext2fs | 1.47.4 | btrfs-progs | GNU LGPLv2 |
-| [libffi](https://github.com/libffi/libffi) | 3.8.0 | GLib | MIT |
+| [libffi](https://github.com/libffi/libffi) | 3.8.3 | GLib | MIT |
 | [libgcrypt](https://www.gnupg.org/software/libgcrypt/index.html) | 1.12.4 | GnuPG, ntfsprogs-plus | GNU GPLv3 |
 | [libgpg-error](https://www.gnupg.org/software/libgpg-error/index.html) | 1.61 | GnuPG, ntfsprogs-plus | GNU GPLv3 |
 | [libid3tag](https://github.com/markjeee/libid3tag) | 0.15.1b | mpg321 | GNU GPLv2 |
@@ -295,7 +295,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [liburcu](https://github.com/urcu/userspace-rcu) | 0.15.7 | BIND 9, xfsprogs | GNU LGPLv2.1 |
 | libuuid | | e2fsprogs, ntfsprogs-plus, xfsprogs | BSD 3-Clause |
 | [libuv](https://github.com/libuv/libuv) | 1.53.0 | BIND 9 | MIT |
-| [libxlsxwriter](https://github.com/jmcnamara/libxlsxwriter) | 1.2.4 | sc-im | BSD 2-Clause |
+| [libxlsxwriter](https://github.com/jmcnamara/libxlsxwriter) | 1.2.5 | sc-im | BSD 2-Clause |
 | [libxml2](https://github.com/gnome/libxml2) | 2.15.4 | sc-im, Universal Ctags | MIT |
 | [libzip](https://github.com/nih-at/libzip) | 1.12.1 | Midnight Commander, sc-im | BSD 3-Clause |
 | [musl](somethhttps://musl.libc.org/) | 1.2.6 | GCC, Tiny C Compiler | MIT |
@@ -306,7 +306,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [PCRE2](https://pcre2project.github.io/pcre2/) | 10.49 | GLib, Tilde | BSD 3-Clause w/<br>PCRE2 exception |
 | [S-Lang](https://www.jedsoft.org/slang/) | 2.3.3 | dosemu2 | GNU GPLv2 |
 | [zlib](https://github.com/madler/zlib) | 1.4 | btrfs-progs, Git, GLib, GnuPG, libzip | zlib |
-| [Zstandard](https://github.com/Facebook/zstd) | 1.5.7 | btrfs-progs, GnuTLS | BSD 3-Clause or<br>**GNU GPLv2** |
+| [Zstandard](https://github.com/Facebook/zstd) | 1.6.0 | btrfs-progs, GnuTLS | BSD 3-Clause or<br>**GNU GPLv2** |
 
 ### SHORK Utilities (SHORKUTILS)
 
