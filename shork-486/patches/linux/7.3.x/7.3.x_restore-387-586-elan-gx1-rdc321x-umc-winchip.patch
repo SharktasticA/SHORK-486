@@ -136,7 +136,7 @@ index bdad90f21..0d53a3462 100644
  	depends on PCI
  	depends on PCI_GOANY
  	depends on X86_IO_APIC
-@@ -693,6 +697,17 @@ config X86_INTEL_QUARK
+@@ -693,6 +697,16 @@ config X86_INTEL_QUARK
  	  Say Y here if you have a Quark based system such as the Arduino
  	  compatible Intel Galileo.
  
@@ -144,7 +144,6 @@ index bdad90f21..0d53a3462 100644
 +	bool "RDC R-321x SoC"
 +	depends on X86_32
 +	depends on X86_EXTENDED_PLATFORM
-+	select M486
 +	select X86_REBOOTFIXUPS
 +	help
 +	  This option is needed for RDC R-321x system-on-chip, also known
