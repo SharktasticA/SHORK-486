@@ -7,11 +7,11 @@ Size: 9944KiB
 Difference: 6400KiB
 Files: 442
 Files added:
-  lib/modules/7.3.7-shork/kernel/fs/lockd/lockd.ko.gz
-  lib/modules/7.3.7-shork/kernel/fs/nfs_common/grace.ko.gz
-  lib/modules/7.3.7-shork/kernel/fs/nfs/nfs.ko.gz
-  lib/modules/7.3.7-shork/kernel/fs/nfs/nfsv3.ko.gz
-  lib/modules/7.3.7-shork/kernel/net/sunrpc/sunrpc.ko.gz
+  lib/modules/7.3.8-shork/kernel/fs/lockd/lockd.ko.gz
+  lib/modules/7.3.8-shork/kernel/fs/nfs_common/grace.ko.gz
+  lib/modules/7.3.8-shork/kernel/fs/nfs/nfs.ko.gz
+  lib/modules/7.3.8-shork/kernel/fs/nfs/nfsv3.ko.gz
+  lib/modules/7.3.8-shork/kernel/net/sunrpc/sunrpc.ko.gz
   LICENCES/bsd-queue.txt
   LICENCES/libblkid.txt
   LICENCES/libevent.txt
