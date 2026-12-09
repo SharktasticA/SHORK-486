@@ -609,6 +609,7 @@ MBR_BIN=""
 # Build parameters/arguments
 ALWAYS_BUILD=false
 ENABLE_DYN_SWAP=false
+ENABLE_VMDK=false
 FIX_EXTLINUX=false
 IS_ARCH=false
 IS_DEBIAN=false
@@ -13119,16 +13120,6 @@ copy_report()
     sudo fsck.ext4 -f -p "$root_part"
 }
 
-# Converts the disk image to VMware virtual machine disk format for testing
-# (SHORK 486/586)
-convert_disk_img()
-{
-    cd "${CURR_DIR}"/images/
-
-    echo -e "${GREEN}Creating VMware virtual machine disk from raw disk image...${RESET}"
-    qemu-img convert -f raw -O vmdk "${ID}.img" "${ID}.vmdk"
-}
-
 # Build an optical disc image containing our system (SHORK DISC)
 build_disc_img()
 {
@@ -13243,6 +13234,16 @@ build_diskette_img()
     echo -e "${GREEN}Unmounting diskette image...${RESET}"
     sudo umount "/mnt/${ID}"
     sudo losetup -d "$LOOP"
+}
+
+# Converts the disk image to VMware virtual machine disk format
+# (SHORK 486/586)
+make_vmdk()
+{
+    cd "${CURR_DIR}"/images/
+
+    echo -e "${GREEN}Creating VMware virtual machine disk from raw disk image...${RESET}"
+    qemu-img convert -f raw -O vmdk "${ID}.img" "${ID}.vmdk"
 }
 
 
@@ -15222,7 +15223,9 @@ get_installed_progs_feats
 generate_report
 if [[ "$ID" == "shork-"*86 ]]; then
     copy_report
-    convert_disk_img
+    if $ENABLE_VMDK; then
+        make_vmdk
+    fi
 fi
 fix_perms
 clean_stale_mounts

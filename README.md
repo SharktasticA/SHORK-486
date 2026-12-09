@@ -512,7 +512,7 @@ The following outlines what the build script will typically do.
 * If SHORK 486/586 and using EXTLINUX, the right MBR binary is found in the host's filesystem.
 * The result disk (SHORK 486/586), disc (SHORK DISC) or diskette (SHORK DISKETTE) image is created, and the kernel, root filesystem and bootloader are installed to it.
 * An after-build report is generated and (if SHORK 486/586) copied to the result image.
-* If SHORK 486/586, qemu-img is used to produce a VMware virtual machine disk based on the result image.
+* If SHORK 486/586 and desired, qemu-img is used to produce a VMware virtual machine disk based on the result image.
 * The same permission checks and fixes from the start are run again to ensure no root-only permissions are left behind.
 * Any stale mounts and block device mappings left by image builds are cleaned up.
 
@@ -521,7 +521,7 @@ The following outlines what the build script will typically do.
 Once built, one or more disk images and an after-build report (`report.txt`) should be present in the `images` folder. The possible images are as follows:
 
 * `shork-486.img`/`shork-586.img`: Can be used as-is with PC emulation software like 86Box or written to a real disk using (e.g.) `dd`.
-* `shork-486.vmdk`/`shork-586.vmdk`: Can be used as-is with VMware Workstation/Player or VirtualBox.
+* `shork-486.vmdk`/`shork-586.vmdk` (if enabled): Can be used as-is with VMware Workstation/Player or VirtualBox.
 * `shork-disc.iso` Can be used as-is as an inserted optical disc on most PC emulation and virtualisation software or burned to a real disc.
 * `shork-diskette.img` Can be used as-is as an inserted floppy diskette on most PC emulation and virtualisation software or written to a real diskette using (e.g.) `dd`.
 
@@ -550,6 +550,7 @@ When running the SHORK 486 Build Configurator, you will be prompted to select th
     * Target disk size (size in MiB, max 102400MiB)
     * __If target disk size is more than or equal to 20MiB:__
         * Separate boot partition (yes/no)
+    * VMware virtual machine disk image (yes/no)
     * Swap partition size (size in MiB, max 64MiB)
     * __If not "Micro" or "Mini" build type selected:__
         * Dynamic swap (yes/no)

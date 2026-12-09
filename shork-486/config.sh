@@ -53,6 +53,7 @@ IS_DEBIAN=true
 BUILD_TYPE=""
 TARGET_DISK=8
 ENABLE_BOOT_PART=false
+ENABLE_VMDK=false
 TARGET_SWAP=0
 ENABLE_DYN_SWAP=false
 SETUP_DYN_SWAP=false
@@ -300,6 +301,7 @@ save_env()
         printf 'BUILD_TYPE=%s\n' "$(printf '"%s"' "$BUILD_TYPE")"
         echo "TARGET_DISK=$TARGET_DISK"
         echo "ENABLE_BOOT_PART=$ENABLE_BOOT_PART"
+        echo "ENABLE_VMDK=$ENABLE_VMDK"
         echo "TARGET_SWAP=$TARGET_SWAP"
         echo "ENABLE_DYN_SWAP=$ENABLE_DYN_SWAP"
         echo "SETUP_DYN_SWAP=$SETUP_DYN_SWAP"
@@ -1877,6 +1879,29 @@ if [[ "$ID" == "shork-"*86 ]]; then
 
 
 
+    # Get VMDK choice (486/586)
+    DEFAULT_FLAG=""
+    if ! $ENABLE_VMDK; then
+        DEFAULT_FLAG="--defaultno"
+    fi
+
+    dialog --clear \
+        --backtitle "SHORK 486 Build Configurator" \
+        --title "VMware Virtual Machine Disk Image" \
+        $DEFAULT_FLAG \
+        --yesno "In addition to the raw disk image (.img), do you also want to assemble a VMware virtual machine disk image (.vmdk)? If you wish to test SHORK in VMware Workstation/Player or VirtualBox, this image can be used with them as-is." \
+        7 $WIDTH
+
+    CHOICE=$?
+
+    if [[ $CHOICE -eq 0 ]]; then
+        ENABLE_VMDK=true
+    else
+        ENABLE_VMDK=false
+    fi
+
+
+
     # Get swap partition size (486/586)
     while true; do
         TARGET_SWAP_TMP=$(dialog --clear \
@@ -2343,9 +2368,8 @@ fi
 
 
 
-# Get serial console mode choice (486/586) and serial console port
-# (ENABLE_SERIAL_CON=true)
 if [[ "$ID" == "shork-"*86 ]]; then
+    # Get serial console mode choice (486/586)
     DEFAULT_FLAG=""
     if ! $ENABLE_SERIAL_CON; then
         DEFAULT_FLAG="--defaultno"
@@ -2368,6 +2392,7 @@ if [[ "$ID" == "shork-"*86 ]]; then
         SERIAL_CON_PORT="ttyS0"
     fi
 
+    # Get serial console port (ENABLE_SERIAL_CON=true)
     if [ "$ENABLE_SERIAL_CON" == true ]; then
         while true; do
             SERIAL_CON_PORT_TMP=$(dialog --clear \
