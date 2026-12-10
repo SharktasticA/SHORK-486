@@ -12873,6 +12873,9 @@ install_syslinux_bootloader()
         BOOTLDR_USED="patched SYSLINUX"
     fi 
     sudo chmod 666 "${CURR_DIR}/images/${ID}.img"
+    for i in $(seq 0 31); do
+        [ -e /dev/loop$i ] || sudo mknod -m 660 /dev/loop$i b 7 $i
+    done
     sudo "$SYSLINUX_BIN" --install "${CURR_DIR}/images/${ID}.img"
 }
 
