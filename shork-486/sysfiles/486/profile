@@ -31,7 +31,7 @@ export PATH
 
 
 
-# Makes sure min_free_kbytes is at least 1024 and swappiness is 100 so that
+# Makes sure min_free_kbytes is at least 512 and swappiness is 100 so that
 # burst memory allocations from dynamic-swapped programs are more likely to
 # make it to swap and don't overwhelm the kernel to trigger superfluous OOM 
 _mfk_set()
@@ -42,8 +42,8 @@ _mfk_set()
         echo "$CURR" | $SUDO_BIN tee /var/tmp/.dsf_mfk_orig >/dev/null
     fi
     $SUDO_BIN touch "/var/tmp/.dsf_mfk.$$"
-    if [ "$CURR" -lt 1024 ]; then
-        echo 1024 | $SUDO_BIN tee /proc/sys/vm/min_free_kbytes >/dev/null
+    if [ "$CURR" -lt 512 ]; then
+        echo 512 | $SUDO_BIN tee /proc/sys/vm/min_free_kbytes >/dev/null
         echo 100 | $SUDO_BIN tee /proc/sys/vm/swappiness >/dev/null
     fi
 }
@@ -207,19 +207,12 @@ shorkset()
 
 # Show first-boot welcome tip
 if [ ! -f /etc/.past_first_boot ] && [ "$(tty)" = "/dev/tty1" ]; then
-    TERM_WIDTH=$(stty size 2>/dev/null | cut -d' ' -f2)
-
-    # Base message
-    TIP="Welcome! Please check out shorkhelp to learn more about SHORK and get started."
+    printf "Welcome! Please check out \033[32mshorkhelp\033[0m to learn more about SHORK and get started.\n"
 
     # Public Test build disclaimer
     if grep -q "PT" /etc/issue 2>/dev/null; then
-        TIP="${TIP} This is a pre-release build for testing purposes only. See shorkhelp's \"Public Test 1\" guide for more information."
+        printf "This is a pre-release build for testing purposes only. See \033[32mshorkhelp\033[0m's \"Public Test 1\" guide for more information.\n"
     fi
-
-    ESC=$(printf '\033')
-    TIP_FOLDED=$(printf "%s\n" "$TIP" | fold -s -w "$TERM_WIDTH" | sed "s/shorkhelp/${ESC}[32mshorkhelp${ESC}[0m/g")
-    printf "%s\n" "$TIP_FOLDED"
 
     # Padding specific for single-user use
     if [ ! -d /home ]; then
