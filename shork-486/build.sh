@@ -283,6 +283,9 @@ GIT_SRC="https://github.com/git/git.git"
 GIT_VER="2.56.0"
 GIT_VER_DATE="2026-06-29"
 
+GPTFDISK_SRC="https://sourceforge.net/projects/gptfdisk/files/gptfdisk"
+GPTFDISK_VER="1.0.10"
+
 GLIB_SRC="https://download.gnome.org/sources/glib"
 GLIB_DIST="2.90"
 GLIB_VER="2.90.1"
@@ -388,6 +391,9 @@ LIBNL_VER="3.12.0"
 
 LIBPCAP_SRC="https://www.tcpdump.org/release"
 LIBPCAP_VER="1.11.0"
+
+LIBPOPT_SRC="https://github.com/rpm-software-management/popt"
+LIBPOPT_VER="1.19"
 
 LIBSMI_SRC="https://github.com/gitzone83/libsmi.git"
 LIBSMI_VER="import/0.4.8+dfsg2-16.1build1"
@@ -689,6 +695,7 @@ INCLUDE_GCC=false
 INCLUDE_GIT=false
 INCLUDE_GNUPG=false
 INCLUDE_GPM=false
+INCLUDE_GPTFDISK=false
 INCLUDE_HDPARM=false
 INCLUDE_HTOP=false
 INCLUDE_HWINFO=false
@@ -1050,6 +1057,7 @@ NEED_LIBMAD=false
 NEED_LIBMOUNT=false
 NEED_LIBNL=false
 NEED_LIBPCAP=false
+NEED_LIBPOPT=false
 NEED_LIBSMI=false
 NEED_LIBSOFTFP=false
 NEED_LIBSSH=false
@@ -1139,6 +1147,11 @@ if $INCLUDE_GNUPG; then
     NEED_LIBGCRYPT=true
     NEED_LIBASSUAN=true
     NEED_LIBKSBA=true
+fi
+
+if $INCLUDE_GPTFDISK; then
+    NEED_LIBPOPT=true
+    NEED_LIBUUID=true
 fi
 
 if $INCLUDE_HWINFO; then
@@ -3551,6 +3564,51 @@ get_libpcap()
     make install
 }
 
+# Download and compile libpopt
+get_libpopt()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${SYSROOT}/usr/lib/libpopt.a" ]; then
+        echo -e "${LIGHT_RED}libpopt already compiled, skipping...${RESET}"
+        return
+    fi
+
+    echo -e "${GREEN}Downloading libpopt...${RESET}"
+    DIR="popt-popt-${LIBPOPT_VER}-release"
+    ARC="popt-${LIBPOPT_VER}-release.tar.gz"
+
+    # Download source
+    wget_download "$ARC" "${LIBPOPT_SRC}/archive/refs/tags/${ARC}"
+
+    # Extract source
+    if [ -d $DIR ]; then
+        echo -e "${YELLOW}libpopt's source archive is already present, re-extracting before proceeding...${RESET}"
+        rm -rf $DIR
+    fi
+    tar xzf $ARC
+    cd $DIR
+
+    # Compile and install
+    echo -e "${GREEN}Compiling libpopt...${RESET}"
+    ./autogen.sh
+    ./configure \
+        --host="$HOST" \
+        --prefix="${SYSROOT}/usr" \
+        --enable-static \
+        --disable-shared \
+        --disable-nls \
+        --disable-rpath \
+        CC="$CC_STATIC" \
+        AR="$AR" \
+        RANLIB="$RANLIB" \
+        CFLAGS="${CFLAGS_NOPIE} -ffunction-sections -fdata-sections" \
+        LDFLAGS="-static -L${SYSROOT}/usr/lib"
+    make -j"$JOBS"
+    make install
+}
+
 # Download and compile libsmi
 get_libsmi()
 {
@@ -5638,11 +5696,11 @@ get_util_linux()
     sed -i 's/^LIBS = /LIBS = -lgpm /' Makefile
    
     make TINFO_LIBS="" -j"$JOBS"
-    for bin in findmnt lscpu partx whereis; do
-        install -D -m 755 "${bin}" "${DESTDIR}/usr/bin/${bin}"
+    for BIN in findmnt lscpu partx whereis; do
+        install -D -m 755 "${BIN}" "${DESTDIR}/usr/bin/${BIN}"
     done
-    for bin in cfdisk fdisk sfdisk; do
-        install -D -m 755 "${bin}" "${DESTDIR}/usr/sbin/${bin}"
+    for BIN in cfdisk fdisk sfdisk; do
+        install -D -m 755 "${BIN}" "${DESTDIR}/usr/sbin/${BIN}"
     done
 
     # Fix potential linking issues with ncurses
@@ -9091,6 +9149,48 @@ get_git()
     fi
 }
 
+# Download and compile GPT fdisk
+get_gptfdisk()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${DESTDIR}/usr/sbin/gdisk" ]; then
+        echo -e "${LIGHT_RED}gptfdisk already compiled, skipping...${RESET}"
+        return
+    fi
+
+    echo -e "${GREEN}Downloading gptfdisk...${RESET}"
+
+    GPTFDISK="gptfdisk-${GPTFDISK_VER}"
+    GPTFDISK_ARC="${GPTFDISK}.tar.gz"
+
+    # Download source
+    wget_download "$GPTFDISK_ARC" \
+        "${GPTFDISK_SRC}/${GPTFDISK_VER}/${GPTFDISK_ARC}/download"
+
+    # Extract source
+    if [ -d $GPTFDISK ]; then
+        echo -e "${YELLOW}gptfdisk's source archive is already present, re-extracting before proceeding...${RESET}"
+        sudo rm -rf $GPTFDISK
+    fi
+    tar xzf $GPTFDISK_ARC
+    cd $GPTFDISK
+
+    # Make sure cgdisk can link against ncursesw w/ lgpm
+    sed -i 's/-lncursesw/-lncursesw -lgpm/' Makefile
+
+    # Compile and install
+    echo -e "${GREEN}Compiling gptfdisk...${RESET}"
+    make -j"$JOBS" gdisk cgdisk fixparts sgdisk \
+        CXX="${CXX_STATIC}" \
+        CXXFLAGS="${CFLAGS_NOPIE} -D_FILE_OFFSET_BITS=64 -ffunction-sections -fdata-sections" \
+        LDFLAGS="-static -Wl,--gc-sections -s -L${PREFIX}/lib -L${SYSROOT}/usr/lib"
+    for BIN in gdisk cgdisk fixparts sgdisk; do
+        install -D -m 755 "${BIN}" "${DESTDIR}/usr/sbin/${BIN}"
+    done
+}
+
 # Download and compile htop
 get_htop()
 {
@@ -11671,6 +11771,13 @@ copy_licences()
         CSV+="\ngpm,GNU GPLv2,gpm.txt"
     fi
 
+    if $INCLUDE_GPTFDISK &&
+        [ -f "${CURR_DIR}/build/gptfdisk-${GPTFDISK_VER}/COPYING" ]; then
+        cp "${CURR_DIR}/build/gptfdisk-${GPTFDISK_VER}/COPYING" \
+            "${DESTDIR}/LICENCES/gptfdisk.txt"
+        CSV+="\nGPT fdisk,GNU GPLv2,gptfdisk.txt"
+    fi
+
     if $INCLUDE_HDPARM && 
         [ -f "${CURR_DIR}/build/hdparm-${HDPARM_VER}/LICENSE.TXT" ]; then
         cp "${CURR_DIR}/build/hdparm-${HDPARM_VER}/LICENSE.TXT" \
@@ -11841,6 +11948,13 @@ copy_licences()
         [ -f "${CURR_DIR}/build/libpcap-${LIBPCAP_VER}/LICENSE" ]; then
         cp "${CURR_DIR}/build/libpcap-${LIBPCAP_VER}/LICENSE" "${DESTDIR}/LICENCES/libpcap.txt"
         CSV+="\nlibpcap,BSD 3-Clause,libpcap.txt"
+    fi
+
+    if $NEED_LIBPOPT && 
+        [ -f "${CURR_DIR}/build/popt-popt-${LIBPOPT_VER}-release/COPYING" ]; then
+        cp "${CURR_DIR}/build/popt-popt-${LIBPOPT_VER}-release/COPYING" \
+            "${DESTDIR}/LICENCES/libpopt.txt"
+        CSV+="\nlibpopt,MIT,libpopt.txt"
     fi
 
     if $NEED_LIBSMI && 
@@ -13878,6 +13992,7 @@ get_installed_progs_feats()
         check_installed_file "fdutils ${FDUTILS_VER}" "/usr/bin/superformat"
         check_installed_file "xfsprogs ${XFSPROGS_VER}" "/usr/sbin/mkfs.xfs"
         check_installed_file "btrfs-progs ${BTRFS_PROGS_VER}" "/usr/bin/mkfs.btrfs"
+        check_installed_file "GPT fdisk ${GPTFDISK_VER}" "/usr/sbin/gdisk"
     fi
 
     if [[ ${#INCLUDED_FEATURES[@]} -gt 0 ]]; then
@@ -14340,6 +14455,9 @@ fi
 if $NEED_LIBEXT2FS_LIBCOM_ERR; then
     get_libext2fs_libcom_err
 fi
+if $NEED_LIBPOPT; then
+    get_libpopt
+fi
 
 # Compile SHORKGUI
 if $INCLUDE_SHORKGUI; then
@@ -14688,6 +14806,9 @@ if $INCLUDE_GNUPG; then
         "" \
         "" \
         "-lgcc"
+fi
+if $INCLUDE_GPTFDISK; then
+    get_gptfdisk
 fi
 if $INCLUDE_HDPARM; then
     get_hdparm

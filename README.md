@@ -202,7 +202,8 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [GNU Mtools](https://www.gnu.org/software/mtools/)<br>e.g. `mcopy`, `mdir`, `mformat`, `mlabel`, `mpartition`, `mtype` | 4.0.50 | MS-DOS/FAT disk access without mounting | GNU GPLv3 |✓|**✓**|✓|✓|✓|
 | [GNU nano](https://www.nano-editor.org/)¶<br>`nano` | 9.2 | Pico-style text editor | GNU GPLv3 |✓|**✓**|✓||✓|
 | [GnuPG & pinentry](https://gnupg.org/)<br>e.g. `gpg`, `gpg-agent`, `gpgconf`, `kbxutil`, `pinentry`, `watchgnupg` | 2.5.24 & 1.3.3 | OpenPGP-compliant encryption & signing | GNU GPLv3 |✓|||||
-| [gpm](https://www.nico.schottelius.org/software/gpm/)<br>`gpm` | 1.20.7 | Virtual console mouse | GNU GPLv2 |✓|✓|✓|✓|✓|
+| [gpm](https://www.nico.schottelius.org/software/gpm/)<br>`gpm` | 1.20.7 | Virtual console mouse | GNU GPLv2 |✓|**✓**|✓|✓|✓|
+| [GPT fdisk](https://sourceforge.net/projects/gptfdisk/)<br>`cgdisk`, `fixparts`, `gdisk`, `sgdisk` | 1.0.10 | GPT disk partitioning tools | GNU GPLv2 |✓|||||
 | [hdparm](https://sourceforge.net/projects/hdparm/)<br>`hdparm` | 9.65 | ATA drive parameter get/set | BSD-style |✓|**✓**|✓|✓|✓|
 | [htop](https://github.com/htop-dev/htop)¶<br>`htop` | 3.5.3 | Interactive process viewer | GNU GPLv2 |✓|**✓**|✓||✓|
 | [isapnptools](https://github.com/retroprom/isapnptools)<br>`isapnp`, `pnpdump` | 1.27 | ISA PnP utilities | GNU GPLv2 |✓|**✓**|✓|✓|✓|
@@ -282,6 +283,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [libksba](https://www.gnupg.org/software/libksba/index.html) | 1.8.1 | GnuPG | GNU GPLv3 |
 | [libmad](https://github.com/markjeee/libmad) | 0.15.1b | mpg321 | GNU GPLv2 |
 | [libpcap](https://www.tcpdump.org/) | 1.11.0 | tcpdump | BSD 3-Clause |
+| [libpopt](https://github.com/rpm-software-management/popt) | 1.19 | GPT fdisk | MIT |
 | [libsmi](https://www.ibr.cs.tu-bs.de/projects/libsmi/) | 0.4.8 | tcpdump | BSD-like +<br>Beerware |
 | libss | 1.47.4 | e2fsprogs | MIT SIPB |
 | [libssh2](https://github.com/libssh2/libssh2) | 1.11.1 | Midnight Commander | BSD 3-Clause |
@@ -293,7 +295,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [libt3window](https://os.ghalkes.nl/t3/libt3window.html) | 0.4.2 | Tilde | GNU GPLv3 |
 | [libtranscript](https://os.ghalkes.nl/libtranscript.html) | 0.3.4 | Tilde | GNU GPLv3 |
 | [liburcu](https://github.com/urcu/userspace-rcu) | 0.15.7 | BIND 9, xfsprogs | GNU LGPLv2.1 |
-| libuuid | | e2fsprogs, ntfsprogs-plus, xfsprogs | BSD 3-Clause |
+| libuuid | | e2fsprogs, GPT fdisk, ntfsprogs-plus, xfsprogs | BSD 3-Clause |
 | [libuv](https://github.com/libuv/libuv) | 1.53.0 | BIND 9 | MIT |
 | [libxlsxwriter](https://github.com/jmcnamara/libxlsxwriter) | 1.2.5 | sc-im | BSD 2-Clause |
 | [libxml2](https://github.com/gnome/libxml2) | 2.15.4 | sc-im, Universal Ctags | MIT |
@@ -345,7 +347,7 @@ _The planned SHORK 686 will make these modern system-orientated options obsolete
 
 ## SHORK DISC
 
-SHORK DISC is a specialised version of the SHORK 486 Operating System that can be burned to a CD or DVD. Only a subset of BusyBox commands, utilities and software are available for it, it is only offered as a single-user (root) system, and has no persistent storage. It is envisioned as a completely immutable system or diagnostic aid, and is to be used as SHORK 486's installation media. Its ISO image will be ~31MB.
+SHORK DISC is a specialised version of the SHORK 486 Operating System that can be burned to a CD or DVD. Only a subset of BusyBox commands, utilities and software are available for it, it is only offered as a single-user (root) system, and has no persistent storage. It is envisioned as a completely immutable system or diagnostic aid, and is to be used as SHORK 486's installation media. Its ISO image is ~50MB.
 
 ### Hardware requirements
 
@@ -353,7 +355,7 @@ SHORK DISC is a specialised version of the SHORK 486 Operating System that can b
 * Processor:
     * As standard: Intel 486SX or compatible (no FPU required)
     * Can also configure for 486DX, 586, 586 TSC or 586 MMX for optimisation
-* Memory: 12MiB RAM
+* Memory: 16MiB RAM
 * Disc: any CD+/-R/RW
 * Graphics: IBM EGA, VGA or compatible
 * Monitor: 640x350 (EGA), 640x480 (VGA) or higher
@@ -379,6 +381,7 @@ SHORK DISC is a specialised version of the SHORK 486 Operating System that can b
 * [fdutils](#bundled-software)
 * [file](#bundled-software)
 * [GNU Mtools](#bundled-software)
+* [GPT fdisk](#bundled-software)
 * [hdparm](#bundled-software)
 * [isapnptools](#bundled-software)
 * [lshw](#bundled-software)

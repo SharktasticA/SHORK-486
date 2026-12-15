@@ -94,6 +94,7 @@ INCLUDE_GCC=false
 INCLUDE_GIT=false
 INCLUDE_GNUPG=false
 INCLUDE_GPM=false
+INCLUDE_GPTFDISK=false
 INCLUDE_HDPARM=false
 INCLUDE_HTOP=false
 INCLUDE_INDENT=false
@@ -342,6 +343,7 @@ save_env()
         echo "INCLUDE_GIT=$INCLUDE_GIT"
         echo "INCLUDE_GNUPG=$INCLUDE_GNUPG"
         echo "INCLUDE_GPM=$INCLUDE_GPM"
+        echo "INCLUDE_GPTFDISK=$INCLUDE_GPTFDISK"
         echo "INCLUDE_HDPARM=$INCLUDE_HDPARM"
         echo "INCLUDE_HTOP=$INCLUDE_HTOP"
         echo "INCLUDE_INDENT=$INCLUDE_INDENT"
@@ -481,6 +483,7 @@ set_mini_vars()
     INCLUDE_GIT=false
     INCLUDE_GNUPG=false
     INCLUDE_GPM=false
+    INCLUDE_GPTFDISK=false
     INCLUDE_HDPARM=false
     INCLUDE_HTOP=false
     INCLUDE_INDENT=false
@@ -725,6 +728,7 @@ set_plus_vars()
     INCLUDE_DOSEMU2=true
     INCLUDE_GCC=true
     INCLUDE_GNUPG=true
+    INCLUDE_GPTFDISK=true
     INCLUDE_INDENT=true
     INCLUDE_JOE=true
     INCLUDE_JQ=true
@@ -779,6 +783,7 @@ set_disc_vars()
     INCLUDE_EXFATPROGS=true
     INCLUDE_FDUTILS=true
     INCLUDE_FILE=true
+    INCLUDE_GPTFDISK=true
     INCLUDE_HDPARM=true
     INCLUDE_ISAPNPTOOLS=true
     INCLUDE_LSHW=true
@@ -1127,6 +1132,16 @@ BUNDLED_SOFTWARE=(
         ""
         "10MiB"
         "INCLUDE_GPM"
+        "false"
+        "always"
+
+    "gptfdisk"
+        "GPT disk partitioning tools"
+        "3.2MiB"
+        "cgdisk, fixparts, gdisk, sgdisk"
+        ""
+        "12MiB"
+        "INCLUDE_GPTFDISK"
         "false"
         "always"
 

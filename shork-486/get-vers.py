@@ -75,6 +75,7 @@ REPOS = [
     "NixOS/patchelf",
     "pciutils/pciutils",
     "PCRE2Project/pcre2",
+    "rpm-software-management/popt",
     "andmarti1424/sc-im",
     "strace/strace",
     "tmux/tmux",
