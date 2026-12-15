@@ -481,7 +481,7 @@ MT_ST_VER="1.9"
 MTOOLS_SRC="https://ftp.gnu.org/gnu/mtools"
 MTOOLS_VER="4.0.50"
 
-MUSL_SRC_1="https://fossies.org/linux/misc"
+MUSL_SRC_1="https://mirror.freedif.org/gentoo/distfiles/9d"
 MUSL_SRC_2="https://musl.libc.org/releases"
 MUSL_VER="1.2.6"
 
