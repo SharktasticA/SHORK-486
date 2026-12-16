@@ -666,6 +666,7 @@ ENABLE_SMP=false
 ENABLE_SOUND=false
 ENABLE_SYSVIPC=false
 ENABLE_TASKSTATS=false
+ENABLE_UNICODE_CF=false
 ENABLE_USB=false
 ENABLE_VM86=false
 ENABLE_XFS=false
@@ -5869,7 +5870,7 @@ configure_kernel()
 
         if $ENABLE_PREEMPT_FULL; then
             echo -e "${GREEN}Enabling full kernel preemption model...${RESET}"
-            FRAGS+="${CONFIGS_DIR}/linux/linux.config.preempt.full.frag "
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.preempt-full.frag "
         fi
 
         if $ENABLE_SATA; then
@@ -5900,6 +5901,11 @@ configure_kernel()
         if $ENABLE_TASKSTATS; then
             echo -e "${GREEN}Enabling kernel-level taskstats support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.taskstats.frag "
+        fi
+
+        if $ENABLE_UNICODE_CF; then
+            echo -e "${GREEN}Enabling kernel-level Unicode casefolding support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.unicode-cf.frag "
         fi
 
         if $ENABLE_USB; then
@@ -13854,6 +13860,12 @@ get_installed_progs_feats()
             INCLUDED_FEATURES+=("kernel-level taskstats support")
         else
             EXCLUDED_FEATURES+=("kernel-level taskstats support")
+        fi
+
+        if $ENABLE_UNICODE_CF; then
+            INCLUDED_FEATURES+=("kernel-level Unicode casefolding support")
+        else
+            EXCLUDED_FEATURES+=("kernel-level Unicode casefolding support")
         fi
 
         if $ENABLE_USB; then

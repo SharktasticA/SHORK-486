@@ -163,6 +163,7 @@ ENABLE_PREEMPT_FULL=false
 ENABLE_SATA=false
 ENABLE_SCSI_EXP=false
 ENABLE_SOUND=false
+ENABLE_UNICODE_CF=false
 ENABLE_USB=false
 ENABLE_XFS=false
 ENABLE_ZSWAP=false
@@ -415,6 +416,7 @@ save_env()
         echo "ENABLE_SATA=$ENABLE_SATA"
         echo "ENABLE_SCSI_EXP=$ENABLE_SCSI_EXP"
         echo "ENABLE_SOUND=$ENABLE_SOUND"
+        echo "ENABLE_UNICODE_CF=$ENABLE_UNICODE_CF"
         echo "ENABLE_USB=$ENABLE_USB"
         echo "ENABLE_XFS=$ENABLE_XFS"
         echo "ENABLE_ZSWAP=$ENABLE_ZSWAP"
@@ -558,6 +560,7 @@ set_mini_vars()
     ENABLE_SATA=false
     ENABLE_SCSI_EXP=false
     ENABLE_SOUND=false
+    ENABLE_UNICODE_CF=false
     ENABLE_USB=false
     ENABLE_XFS=false
     ENABLE_ZSWAP=false
@@ -600,6 +603,7 @@ set_terminal_vars()
     INCLUDE_PCI_IDS=true
     ENABLE_PCMCIA=true
     ENABLE_PREEMPT_FULL=true
+    ENABLE_UNICODE_CF=true
     ENABLE_ZSWAP=true
 }
 
@@ -639,6 +643,7 @@ set_writer_vars()
     ENABLE_MOUSE=true
     INCLUDE_PCI_IDS=true
     ENABLE_PREEMPT_FULL=true
+    ENABLE_UNICODE_CF=true
     ENABLE_ZSWAP=true
 }
 
@@ -706,6 +711,7 @@ set_default_vars()
     ENABLE_PCMCIA=true
     ENABLE_PREEMPT_FULL=true
     ENABLE_SCSI_EXP=true
+    ENABLE_UNICODE_CF=true
     ENABLE_ZSWAP=true
 }
 
@@ -2556,6 +2562,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         "sata"          "†Kernel-level SATA support"                                $(val $ENABLE_SATA) \
         "scsi-exp"      "*Kernel-level SCSI media changer & tape drive support"     $(val $ENABLE_SCSI_EXP) \
         "sound"         "Kernel-level sound support"                                $(val $ENABLE_SOUND) \
+        "unicode-cf"    "*Kernel-level Unicode casefolding support"                 $(val $ENABLE_UNICODE_CF) \
         "usb"           "Kernel-level USB & HID support & lsusb (0.2MiB)"           $(val $ENABLE_USB) \
         "zswap"         "*Kernel-level zswap support"                               $(val $ENABLE_ZSWAP) \
         2>&1 >/dev/tty)
@@ -2581,6 +2588,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
     if [[ $OPTIONS =~ "sata" ]];            then ENABLE_SATA=true;          else ENABLE_SATA=false;             fi
     if [[ $OPTIONS =~ "scsi-exp" ]];        then ENABLE_SCSI_EXP=true;      else ENABLE_SCSI_EXP=false;         fi
     if [[ $OPTIONS =~ "sound" ]];           then ENABLE_SOUND=true;         else ENABLE_SOUND=false;            fi
+    if [[ $OPTIONS =~ "unicode-cf" ]];      then ENABLE_UNICODE_CF=true;    else ENABLE_UNICODE_CF=false;       fi
     if [[ $OPTIONS =~ "usb" ]];             then ENABLE_USB=true;           else ENABLE_USB=false;              fi
     if [[ $OPTIONS =~ "zswap" ]];           then ENABLE_ZSWAP=true;         else ENABLE_ZSWAP=false;            fi
 fi
