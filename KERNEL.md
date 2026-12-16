@@ -37,7 +37,8 @@ Whilst the SHORK 486 repository is largely licensed under GPL 3.0 terms, these p
 15. 7.4.x_restore-cr4-read-fault-handler.patch
 16. 7.0.x_force-486-fpu-check.patch
 17. 7.0.x_vga16fb-force-ega-fix.patch
-18. 7.4.x_vgacon-noblink.patch
+18. 7.0.x_allow-preempt-none.patch
+19. 7.4.x_vgacon-noblink.patch
 
 ### [7.4.x_fix-387-fpu-clone-sigfpe.patch](shork-486/patches/linux/7.4.x/7.4.x_fix-387-fpu-clone-sigfpe.patch)
 
@@ -89,6 +90,7 @@ This is a modification of `7.0.x_vgacon-noblink.patch` that allows it to be clea
 14. 7.0.x_force-486-fpu-check.patch
 15. 7.0.x_vga16fb-force-ega-fix.patch
 16. 7.0.x_vgacon-noblink.patch
+17. 7.0.x_allow-preempt-none.patch
 
 ### [7.3.x_restore-387-586-elan-gx1-rdc321x-umc-winchip.patch](shork-486/patches/linux/7.3.x/7.3.x_restore-387-586-elan-gx1-rdc321x-umc-winchip.patch)
 
@@ -133,6 +135,7 @@ This patch reverts the removal of the Xircom Tulip CardBus driver (`xircom_cb`) 
 13. 7.0.x_force-486-fpu-check.patch
 14. 7.0.x_vga16fb-force-ega-fix.patch
 15. 7.0.x_vgacon-noblink.patch
+16. 7.0.x_allow-preempt-none.patch
 
 ### [7.2.x_restore-387-586-elan-gx1-rdc321x-umc-winchip.patch](shork-486/patches/linux/7.2.x/7.2.x_restore-387-586-elan-gx1-rdc321x-umc-winchip.patch)
 
@@ -201,6 +204,7 @@ This patch reverts the removal of Hercules-compatible ISA display card framebuff
 7. 7.0.x_force-486-fpu-check.patch
 8. 7.0.x_vga16fb-force-ega-fix.patch
 9. 7.0.x_vgacon-noblink.patch
+10. 7.0.x_allow-preempt-none.patch
 
 ### [7.1.x_restore-M486-M486SX-ELAN.patch](shork-486/patches/linux/7.1.x/7.1.x_restore-M486-M486SX-ELAN.patch)
 
@@ -250,6 +254,7 @@ This patch reverts the removal of several ISA and PCMCIA network drivers from [t
 2. 7.0.x_force-486-fpu-check.patch
 3. 7.0.x_vga16fb-force-ega-fix.patch
 4. 7.0.x_vgacon-noblink.patch
+5. 7.0.x_allow-preempt-none.patch
 
 ### [~~7.0.x_6.14.11-e820.patch~~](shork-486/patches/linux/7.0.x/7.0.x_6.14.11-e820.patch), [~~7.0.x_6.14.11-e820-v2.patch~~](shork-486/patches/linux/7.0.x/7.0.x_6.14.11-e820-v2.patch)
 
@@ -287,10 +292,16 @@ This patch adds a kernel command-line parameter (`vga16fb.force`) that allows th
 * EGA's identical RGB offsets made `fbcon` fall back to a 4-colour grey palette.
 * `vga_imageblit_expand()`'s EGA text drawing was corrupted.
 
-
 ### [7.0.x_vgacon-noblink.patch](shork-486/patches/linux/7.0.x/7.0.x_vgacon-noblink.patch)
 
 * Original kernel: 7.0.0 (likely earlier)
 * Type: SHORK experience improvement
 
 This patch makes the VGA text console driver (vgacon) show 16 background colours instead of 8 colours plus blinking text by default. These changes primarily improve dosemu2 experience when using vgacon. This also adds a kernel command-line parameter (`vgacon.blink`) that allows the previous behaviour to be restored.
+
+### [7.0.x_allow-preempt-none.patch](shork-486/patches/linux/7.0.x/7.0.x_allow-preempt-none.patch)
+
+* Original kernel: 7.0.0
+* Type: SHORK experience improvement
+
+This patch partially reverts [this patch](https://lore.kernel.org/all/20251219101502.GB1132199@noisy.programming.kicks-ass.net/), though narrowed to 32-bit x86 and no SMP. It allows `PREEMPT_NONE` and `PREEMPT_VOLUNTARY` to be selected again (static selection only). As `PREEMPT_NONE` can save ~48KiB in compressed kernel image size, this now provides an additional way to save space if potential drawbacks (e.g., longer non-preemptible kernel paths) aren't a concern.
