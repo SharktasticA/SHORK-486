@@ -638,6 +638,7 @@ USE_TORVALDS=false
 
 ENABLE_BTRFS=false
 ENABLE_CDROM=false
+ENABLE_DMI=false
 ENABLE_EPOLL=false
 ENABLE_EVDEV=false
 ENABLE_EXFAT=false
@@ -5785,15 +5786,15 @@ configure_kernel()
                 FRAGS+="${CONFIGS_DIR}/linux/linux.config.block.frag "
             fi
         fi
+        
+        if $ENABLE_DMI; then
+            echo -e "${GREEN}Enabling kernel-level DMI support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.dmi.frag "
+        fi
 
         if $ENABLE_EPOLL; then
             echo -e "${GREEN}Enabling kernel-level eventpoll support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.epoll.frag "
-        fi
-        
-        if $ENABLE_FB; then
-            echo -e "${GREEN}Enabling vesafb & vga16fb framebuffer support...${RESET}"
-            FRAGS+="${CONFIGS_DIR}/linux/linux.config.fb.frag "
         fi
 
         if $ENABLE_EVDEV; then
@@ -5804,6 +5805,11 @@ configure_kernel()
         if $ENABLE_EXFAT; then
             echo -e "${GREEN}Enabling kernel-level exFAT filesystem support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.exfat.frag "
+        fi
+        
+        if $ENABLE_FB; then
+            echo -e "${GREEN}Enabling vesafb & vga16fb framebuffer support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.fb.frag "
         fi
 
         if $ENABLE_HIGHMEM; then
@@ -13716,6 +13722,12 @@ get_installed_progs_feats()
             INCLUDED_FEATURES+=("kernel-level CD-ROM & DVD-ROM support")
         else
             EXCLUDED_FEATURES+=("kernel-level CD-ROM & DVD-ROM support")
+        fi
+
+        if $ENABLE_DMI; then
+            INCLUDED_FEATURES+=("kernel-level DMI support")
+        else
+            EXCLUDED_FEATURES+=("kernel-level DMI support")
         fi
     
         if $ENABLE_EPOLL; then

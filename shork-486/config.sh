@@ -144,6 +144,7 @@ INCLUDE_VIM=false
 INCLUDE_XFSPROGS=false
 ENABLE_BTRFS=false
 INCLUDE_CON_FONTS=false
+ENABLE_DMI=false
 ENABLE_EXFAT=false
 ENABLE_FB=false
 INCLUDE_FREEDOS=false
@@ -395,6 +396,7 @@ save_env()
         echo "INCLUDE_XFSPROGS=$INCLUDE_XFSPROGS"
         echo "ENABLE_BTRFS=$ENABLE_BTRFS"
         echo "INCLUDE_CON_FONTS=$INCLUDE_CON_FONTS"
+        echo "ENABLE_DMI=$ENABLE_DMI"
         echo "ENABLE_EXFAT=$ENABLE_EXFAT"
         echo "ENABLE_FB=$ENABLE_FB"
         echo "INCLUDE_FREEDOS=$INCLUDE_FREEDOS"
@@ -538,6 +540,7 @@ set_mini_vars()
     ENABLE_BTRFS=false
     ENABLE_CDROM=false
     INCLUDE_CON_FONTS=false
+    ENABLE_DMI=false
     ENABLE_EXFAT=false
     ENABLE_FB=false
     USE_GRUB=false
@@ -690,6 +693,7 @@ set_default_vars()
 
     ENABLE_CDROM=true
     INCLUDE_CON_FONTS=true
+    ENABLE_DMI=true
     ENABLE_EXFAT=true
     ENABLE_FB=true
     ENABLE_HELP_VERBOSE=true
@@ -2533,6 +2537,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         --checklist "Select what other options to include. Some of these are benign, some may increase the RAM and disk space requirement considerably.\n* This option would be included in a \"default\" build\n† This option has specific memory requirements (check GitHub repository's README)" $HEIGHT $WIDTH 9 \
         "cdrom"         "*Kernel-level CD-ROM & DVD-ROM support"                    $(val $ENABLE_CDROM) \
         "con-fonts"     "*Console fonts pack (0.6MiB)"                              $(val $INCLUDE_CON_FONTS) \
+        "dmi"           "*Kernel-level DMI support"                                 $(val $ENABLE_DMI) \
         "fb"            "*†vesafb & vga16fb framebuffer support"                    $(val $ENABLE_FB) \
         "fs-btrfs"      "†Kernel-level Btrfs filesystem support"                    $(val $ENABLE_BTRFS) \
         "fs-exfat"      "*Kernel-level exFAT filesystem support"                    $(val $ENABLE_EXFAT) \
@@ -2557,6 +2562,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
 
     if [[ $OPTIONS =~ "cdrom" ]];           then ENABLE_CDROM=true;         else ENABLE_CDROM=false;            fi
     if [[ $OPTIONS =~ "con-fonts" ]];       then INCLUDE_CON_FONTS=true;    else INCLUDE_CON_FONTS=false;       fi
+    if [[ $OPTIONS =~ "dmi" ]];             then ENABLE_DMI=true;           else ENABLE_DMI=false;              fi
     if [[ $OPTIONS =~ "fb" ]];              then ENABLE_FB=true;            else ENABLE_FB=false;               fi
     if [[ $OPTIONS =~ "fs-btrfs" ]];        then ENABLE_BTRFS=true;         else ENABLE_BTRFS=false;            fi
     if [[ $OPTIONS =~ "fs-exfat" ]];        then ENABLE_EXFAT=true;         else ENABLE_EXFAT=false;            fi
