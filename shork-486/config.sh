@@ -158,6 +158,7 @@ ENABLE_NO_VDS032=true
 ENABLE_NTFS=false
 INCLUDE_PCI_IDS=false
 ENABLE_PCMCIA=false
+ENABLE_PREEMPT_FULL=false
 ENABLE_SATA=false
 ENABLE_SCSI_EXP=false
 ENABLE_SOUND=false
@@ -408,6 +409,7 @@ save_env()
         echo "ENABLE_NTFS=$ENABLE_NTFS"
         echo "INCLUDE_PCI_IDS=$INCLUDE_PCI_IDS"
         echo "ENABLE_PCMCIA=$ENABLE_PCMCIA"
+        echo "ENABLE_PREEMPT_FULL=$ENABLE_PREEMPT_FULL"
         echo "ENABLE_SATA=$ENABLE_SATA"
         echo "ENABLE_SCSI_EXP=$ENABLE_SCSI_EXP"
         echo "ENABLE_SOUND=$ENABLE_SOUND"
@@ -549,6 +551,7 @@ set_mini_vars()
     ENABLE_NTFS=false
     INCLUDE_PCI_IDS=false
     ENABLE_PCMCIA=false
+    ENABLE_PREEMPT_FULL=false
     ENABLE_SATA=false
     ENABLE_SCSI_EXP=false
     ENABLE_SOUND=false
@@ -593,6 +596,7 @@ set_terminal_vars()
     ENABLE_MOUSE=true
     INCLUDE_PCI_IDS=true
     ENABLE_PCMCIA=true
+    ENABLE_PREEMPT_FULL=true
     ENABLE_ZSWAP=true
 }
 
@@ -631,6 +635,7 @@ set_writer_vars()
     ENABLE_MENU=true
     ENABLE_MOUSE=true
     INCLUDE_PCI_IDS=true
+    ENABLE_PREEMPT_FULL=true
     ENABLE_ZSWAP=true
 }
 
@@ -695,6 +700,7 @@ set_default_vars()
     ENABLE_NTFS=true
     INCLUDE_PCI_IDS=true
     ENABLE_PCMCIA=true
+    ENABLE_PREEMPT_FULL=true
     ENABLE_SCSI_EXP=true
     ENABLE_ZSWAP=true
 }
@@ -2539,6 +2545,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         "mouse"         "*Kernel-level mouse support"                               $(val $ENABLE_MOUSE) \
         "no-vdso32"     "*Disable 32-bit vDSO & SEP usage"                          $(val $ENABLE_NO_VDS032) \
         "pci.ids"       "*PCI IDs database ($PCIIDS_SIZE)"                          $(val $INCLUDE_PCI_IDS) \
+        "preempt-full"  "*Full kernel preemption model"                             $(val $ENABLE_PREEMPT_FULL) \
         "pcmcia"        "*Kernel-level PCMCIA support"                              $(val $ENABLE_PCMCIA) \
         "sata"          "†Kernel-level SATA support"                                $(val $ENABLE_SATA) \
         "scsi-exp"      "*Kernel-level SCSI media changer & tape drive support"     $(val $ENABLE_SCSI_EXP) \
@@ -2562,6 +2569,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
     if [[ $OPTIONS =~ "mouse" ]];           then ENABLE_MOUSE=true;         else ENABLE_MOUSE=false;            fi
     if [[ $OPTIONS =~ "no-vdso32" ]];       then ENABLE_NO_VDS032=true;     else ENABLE_NO_VDS032=false;        fi
     if [[ $OPTIONS =~ "pci.ids" ]];         then INCLUDE_PCI_IDS=true;      else INCLUDE_PCI_IDS=false;         fi
+    if [[ $OPTIONS =~ "preempt-full" ]];    then ENABLE_PREEMPT_FULL=true;  else ENABLE_PREEMPT_FULL=false;     fi
     if [[ $OPTIONS =~ "pcmcia" ]];          then ENABLE_PCMCIA=true;        else ENABLE_PCMCIA=false;           fi
     if [[ $OPTIONS =~ "sata" ]];            then ENABLE_SATA=true;          else ENABLE_SATA=false;             fi
     if [[ $OPTIONS =~ "scsi-exp" ]];        then ENABLE_SCSI_EXP=true;      else ENABLE_SCSI_EXP=false;         fi

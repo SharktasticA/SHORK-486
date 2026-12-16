@@ -676,9 +676,9 @@ EXTLINUX (SHORK 486/586), ISOLINUX (SHORK DISC) and SYSLINUX (SHORK DISKETTE) ar
 
 * **fb**: Adds vesafb and vga16fb framebuffer support and enables BusyBox's `fbset` and `fbsplash` implementations. This allows a framebuffer device to be created when supported hardware is present, which in turn allows an X server to run, and gives applications per-pixel read/write capabilities. `shorkset` will also be able to offer VBE-style resolutions for vesafb, and other framebuffer-specific settings.
 
-* **fs-btrfs**: Adds kernel-level Btrfs filesystem support. Its inclusion notably increasing the kernel image size by about ~630KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
+* **fs-btrfs**: Adds kernel-level Btrfs filesystem support. Its inclusion notably increasing the kernel image size by ~630KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 
-* **fs-xfs**: Adds kernel-level XFS filesystem support. Its inclusion notably increasing the kernel image size by about ~400KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
+* **fs-xfs**: Adds kernel-level XFS filesystem support. Its inclusion notably increasing the kernel image size by ~400KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 
 * **grub**: Uses a GRUB 2.x bootloader instead of EXTLINUX. GRUB may be more familiar to modern Linux users, but it requires approximately 12MiB more space than EXTLINUX. The build script overrides this option if you said "Yes" to using SHORK's patched fork of EXTLINUX.
 
@@ -689,6 +689,8 @@ EXTLINUX (SHORK 486/586), ISOLINUX (SHORK DISC) and SYSLINUX (SHORK DISKETTE) ar
 * **pci.ids**: Includes a database of graphics card PCI vendor and device IDs. It is safe to exclude it, but `shorkfetch` will not be able to identify any installed graphics cards.
 
 * **pcmcia**: Adds kernel-level CardBus/PCMCIA/PC Card support. It is primarily needed to support PCMCIA-based network controllers for laptops or unique desktop PCs like the IBM PS/2 E. For most desktop PCs, it is safe to exclude it.
+
+* **preempt-full**: Enables the kernel's full preemption model instead of none. Whilst not strictly required, a preemptive kernel's scheduler can interrupt a task running non-critical kernel code and switch to another. This can improve responsiveness and prevent stalls under load. However, full preemption increases the kernel image size by ~48KiB, so you can disable it for a little extra space and memory headroom if you are happy with the trade-offs.
 
 * **sata**: Adds kernel-level SATA AHCI support. This is provided in case someone wanted to try SHORK 486/586 on a more modern system with SATA devices, or has installed a PCI-based SATA controller in a '90s system. **It is not needed for most '90s hardware**. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 

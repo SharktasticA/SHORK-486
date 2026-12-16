@@ -657,6 +657,7 @@ ENABLE_NFS=false
 ENABLE_NO_VDS032=true
 ENABLE_NTFS=false
 ENABLE_PCMCIA=false
+ENABLE_PREEMPT_FULL=false
 ENABLE_SATA=false
 ENABLE_SCSI_EXP=false
 ENABLE_SERIAL_CON=false
@@ -5853,6 +5854,11 @@ configure_kernel()
         if $ENABLE_PCMCIA; then
             echo -e "${GREEN}Enabling kernel-level PCMCIA support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.pcmcia.frag "
+        fi
+
+        if $ENABLE_PREEMPT_FULL; then
+            echo -e "${GREEN}Enabling full kernel preemption model...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.preempt.full.frag "
         fi
 
         if $ENABLE_SATA; then
@@ -13795,6 +13801,12 @@ get_installed_progs_feats()
             INCLUDED_FEATURES+=("kernel-level PCMCIA support")
         else
             EXCLUDED_FEATURES+=("kernel-level PCMCIA support")
+        fi
+
+        if $ENABLE_PREEMPT_FULL; then
+            INCLUDED_FEATURES+=("full kernel preemption model")
+        else
+            EXCLUDED_FEATURES+=("full kernel preemption model")
         fi
 
         if $ENABLE_SATA; then
