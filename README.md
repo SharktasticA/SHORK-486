@@ -690,7 +690,7 @@ EXTLINUX (SHORK 486/586), ISOLINUX (SHORK DISC) and SYSLINUX (SHORK DISKETTE) ar
 
 * **pcmcia**: Adds kernel-level CardBus/PCMCIA/PC Card support. It is primarily needed to support PCMCIA-based network controllers for laptops or unique desktop PCs like the IBM PS/2 E. For most desktop PCs, it is safe to exclude it.
 
-* **preempt-full**: Enables the kernel's full preemption model instead of none. Whilst not strictly required, a preemptive kernel's scheduler can interrupt a task running non-critical kernel code and switch to another. This can improve responsiveness and prevent stalls under load. However, full preemption increases the kernel image size by ~48KiB, so you can disable it for a little extra space and memory headroom if you are happy with the trade-offs.
+* **preempt-full**: Enables the kernel's full preemption model instead of none. Whilst not strictly required (except for SMP-enabled configurations), a preemptive kernel's scheduler can interrupt a task running non-critical kernel code and switch to another. This can improve responsiveness and prevent stalls under load. However, full preemption increases the kernel image size by ~48KiB, so you can disable it for a little extra space and memory headroom if you are happy with the trade-offs.
 
 * **sata**: Adds kernel-level SATA AHCI support. This is provided in case someone wanted to try SHORK 486/586 on a more modern system with SATA devices, or has installed a PCI-based SATA controller in a '90s system. **It is not needed for most '90s hardware**. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 

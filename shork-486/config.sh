@@ -2179,6 +2179,7 @@ if [[ "$ID" == "shork-"*86 ]]; then
 
     if [[ $CHOICE -eq 0 ]]; then
         ENABLE_SMP=true
+        ENABLE_PREEMPT_FULL=true
     else
         ENABLE_SMP=false
     fi
@@ -2816,6 +2817,25 @@ if [ "$ENABLE_SERIAL_CON" = true ] && [ "$ENABLE_MENU" = true ]; then
     elif [[ $CHOICE -eq 1 ]]; then
         ENABLE_SERIAL_CON=false
         SERIAL_CON_PORT="ttyS0"
+    fi
+fi
+
+# Conflict Resolution - +ENABLE_SMP/-ENABLE_PREEMPT_FULL
+if [ "$ENABLE_SMP" = true ] && [ "$ENABLE_PREEMPT_FULL" = false ]; then
+    dialog --clear \
+        --backtitle "SHORK 486 Build Configurator" \
+        --title "Conflict Resolution - +ENABLE_SMP/-ENABLE_PREEMPT_FULL" \
+        --yes-label "Enable full preemption" \
+        --no-label "Disable SMP" \
+        --yesno "You have chosen to enable symmetric multiprocessing support (SMP), but it requires full kernel preemption model. Do you want enable full preemption, or disable SMP?" \
+        8 "$WIDTH"
+
+    CHOICE=$?
+
+    if [[ $CHOICE -eq 0 ]]; then
+        ENABLE_PREEMPT_FULL=true
+    elif [[ $CHOICE -eq 1 ]]; then
+        ENABLE_SMP=false
     fi
 fi
 

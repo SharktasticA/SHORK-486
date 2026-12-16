@@ -931,14 +931,19 @@ if [ "$INCLUDE_BTRFS_PROGS" = true ] || [ "$INCLUDE_DOSEMU2" = true ] ||
     ENABLE_NET_BASE=true
 fi
 
-# Ensure SCSI_EXT is enabled with MT_ST
-if [ "$INCLUDE_MT_ST" = true ]; then
-    ENABLE_SCSI_EXP=true
-fi
-
 # Ensure PERL is included with AUTOMAKE
 if [ "$INCLUDE_AUTOMAKE" = true ]; then
     INCLUDE_PERL=true
+fi
+
+# Ensure PREEMPT_FULL is included with SMP
+if [ "$ENABLE_SMP" = true ]; then
+    ENABLE_PREEMPT_FULL=true
+fi
+
+# Ensure SCSI_EXT is enabled with MT_ST
+if [ "$INCLUDE_MT_ST" = true ]; then
+    ENABLE_SCSI_EXP=true
 fi
 
 # Ensure UTIL_LINUX is included with XFSPROGS
