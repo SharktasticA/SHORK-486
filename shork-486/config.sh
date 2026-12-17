@@ -1620,6 +1620,115 @@ set_bundled_prereqs()
 
 
 
+ADVISORIES=(
+    # var1 var2
+    #   name1 name2
+    #   val1 val2
+    #   Resolution button
+    #   Info
+
+    "INCLUDE_AUTOCONF" "INCLUDE_AUTOMAKE"
+        "GNU Autoconf" "GNU Automake"
+        "true" "false"
+        "Include GNU Automake"
+        "Autoconf will still work on its own for packages that include a pre-generated Makefile.in file, but autoreconf will fail on packages that only provide a Makefile.am file. This is common when working with Git checkouts rather than release tarballs."
+
+    "INCLUDE_BTRFS_PROGS" "ENABLE_BTRFS"
+        "btrfs-progs" "kernel-level Btrfs filesystem support"
+        "true" "false"
+        "Include kernel support"
+        "You will be able to create, format and repair Btrfs volumes, but the system will not be able to mount them."
+
+    "INCLUDE_EXFATPROGS" "ENABLE_EXFAT"
+        "exfatprogs" "kernel-level exFAT filesystem support"
+        "true" "false"
+        "Include kernel support"
+        "You will be able to create, format and repair exFAT volumes, but the system will not be able to mount them."
+
+    "INCLUDE_FDUTILS" "INCLUDE_MTOOLS"
+        "fdutils" "GNU Mtools"
+        "true" "false"
+        "Include Mtools"
+        "Most fdutils programs will work without it, but superformat and xdfcopy require Mtools at runtime and will not function without it."
+
+    "INCLUDE_NASM" "INCLUDE_GCC"
+        "NASM" "GCC + binutils + musl"
+        "true" "false"
+        "Include GCC + binutils + musl"
+        "Whilst NASM will work without it, SHORK will lack a linker to produce a final binary from NASM's ELF output. If you only intend to produce flat binaries, use ndisasm or provide your own linker, you may ignore this advisory. Otherwise, including GCC + binutils + musl will provide a linker to use."
+
+    "INCLUDE_NTFSPROGS_PLUS" "ENABLE_NTFS"
+        "ntfsprogs-plus" "kernel-level NTFS filesystem support"
+        "true" "false"
+        "Include kernel support"
+        "You will be able to create, format and repair NTFS volumes, but the system will not be able to mount them."
+
+    "INCLUDE_XFSPROGS" "ENABLE_XFS"
+        "xfsprogs" "kernel-level XFS filesystem support"
+        "true" "false"
+        "Include kernel support"
+        "You will be able to create, format and repair XFS volumes, but the system will not be able to mount them."
+)
+
+check_advisors()
+{
+    local i var1 var2 name1 name2 val1 val2 button info verb1 verb2 sign1
+    local sign2 bridge
+
+    for (( i = 0; i < ${#ADVISORIES[@]}; i += 8 )); do
+        var1="${ADVISORIES[i]}"
+        var2="${ADVISORIES[i+1]}"
+        val1="${ADVISORIES[i+4]}"
+        val2="${ADVISORIES[i+5]}"
+
+        [[ "${!var1}" == "$val1" && "${!var2}" == "$val2" ]] || continue
+
+        name1="${ADVISORIES[i+2]}"
+        name2="${ADVISORIES[i+3]}"
+        button="${ADVISORIES[i+6]}"
+        info="${ADVISORIES[i+7]}"
+
+        if [[ "$val1" == "true" ]]; then
+            verb1="include"
+            sign1="+"
+        else
+            verb1="exclude"
+            sign1="-"
+        fi
+
+        if [[ "$val2" == "true" ]]; then
+            verb2="include"
+            sign2="+"
+        else
+            verb2="exclude"
+            sign2="-"
+        fi
+    
+        if [[ "$val1" == "$val2" ]]; then
+            bridge="and"
+        else
+            bridge="but $verb2"
+        fi
+
+        if dialog --clear \
+            --backtitle "SHORK 486 Build Configurator" \
+            --title "Advisory - ${sign1}${var1}/${sign2}${var2}" \
+            --yes-label "$button" \
+            --no-label "Ignore" \
+            --yesno "You have chosen to $verb1 $name1 $bridge $name2. $info" \
+            9 "$WIDTH"
+        then
+            if [[ "$val2" == "true" ]]; then
+                printf -v "$var2" '%s' "false"
+            else
+                printf -v "$var2" '%s' "true"
+            fi
+        fi
+    done
+}
+
+
+
 trap 'tput reset; save_env' EXIT
 load_env
 
@@ -2622,140 +2731,7 @@ fi
 
 
 
-# Advisory - +INCLUDE_AUTOCONF/-INCLUDE_AUTOMAKE
-if [ "$INCLUDE_AUTOCONF" = true ] && [ "$INCLUDE_AUTOMAKE" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_AUTOCONF/-INCLUDE_AUTOMAKE" \
-        --yes-label "Include GNU Automake" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include GNU Autoconf but exclude GNU Automake. Autoconf will still work on its own for packages that include a pre-generated Makefile.in file, but autoreconf will fail on packages that only provide a Makefile.am file. This is common when working with Git checkouts rather than release tarballs." \
-        8 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_AUTOMAKE=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_BTRFS_PROGS/-ENABLE_BTRFS
-if [ "$INCLUDE_BTRFS_PROGS" = true ] && [ "$ENABLE_BTRFS" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_BTRFS_PROGS/-ENABLE_BTRFS" \
-        --yes-label "Include kernel support" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include btrfs-progs but exclude kernel-level Btrfs filesystem support. You will be able to create, format and repair Btrfs volumes, but the system will not be able to mount them." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_BTRFS=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_EXFATPROGS/-ENABLE_EXFAT
-if [ "$INCLUDE_EXFATPROGS" = true ] && [ "$ENABLE_EXFAT" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_EXFATPROGS/-ENABLE_EXFAT" \
-        --yes-label "Include kernel support" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include exfatprogs but exclude kernel-level exFAT filesystem support. You will be able to create, format and repair exFAT volumes, but the system will not be able to mount them." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_EXFAT=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_FDUTILS/-INCLUDE_MTOOLS
-if [ "$INCLUDE_FDUTILS" = true ] && [ "$INCLUDE_MTOOLS" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_FDUTILS/-INCLUDE_MTOOLS" \
-        --yes-label "Include Mtools" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include fdutils but exclude GNU Mtools. Most fdutils programs will work without it, but superformat and xdfcopy require Mtools at runtime and will not function without it." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_MTOOLS=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_NASM/-INCLUDE_GCC
-if [ "$INCLUDE_NASM" = true ] && [ "$INCLUDE_GCC" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_NASM/-INCLUDE_GCC" \
-        --yes-label "Include GCC + binutils + musl" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include NASM but exclude GCC + binutils + musl. Whilst NASM will work without it, SHORK will lack a linker to produce a final binary from NASM's ELF output. If you only intend to produce flat binaries, use ndisasm or provide your own linker, you may ignore this advisory. Otherwise, including GCC + binutils + musl will provide a linker to use." \
-        9 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_GCC=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_NTFSPROGS_PLUS/-ENABLE_NTFS
-if [ "$INCLUDE_NTFSPROGS_PLUS" = true ] && [ "$ENABLE_NTFS" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_NTFSPROGS_PLUS/-ENABLE_NTFS" \
-        --yes-label "Include kernel support" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include ntfsprogs-plus but exclude kernel-level NTFS filesystem support. You will be able to create, format and repair NTFS volumes, but the system will not be able to mount them." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_NTFS=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_XFSPROGS/-ENABLE_XFS
-if [ "$INCLUDE_XFSPROGS" = true ] && [ "$ENABLE_XFS" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_XFSPROGS/-ENABLE_XFS" \
-        --yes-label "Include kernel support" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include xfsprogs but exclude kernel-level XFS filesystem support. You will be able to create, format and repair XFS volumes, but the system will not be able to mount them." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_XFS=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-
+check_advisors
 
 # Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_PERL
 if [ "$INCLUDE_AUTOCONF" = true ] && [ "$INCLUDE_PERL" = false ]; then
