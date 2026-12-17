@@ -203,11 +203,33 @@ get_est_min_ram()
                 highest=10
             fi
 
-            # Find the highest "Req. RAM" for an included software
+            # Find the highest "Req. RAM" for a bundled software
             for (( i = 0; i < ${#BUNDLED_SOFTWARE[@]}; i += 9 )); do
                 var="${BUNDLED_SOFTWARE[i+6]}"
                 [[ "${!var:-}" == true ]] || continue
                 ram="${BUNDLED_SOFTWARE[i+5]}"
+
+                # Skip when if memory figure
+                [[ -n "$ram" ]] || continue
+
+                # Compare leading number ("ideal" value)
+                if [[ "$ram" =~ ^([0-9]+) ]]; then
+                    val="${BASH_REMATCH[1]}"
+                    if (( val > highest )); then
+                        highest=$val
+                        EST_MIN_RAM="$ram"
+                    fi
+                fi
+            done
+
+            # ...ditto for options
+            for (( i = 0; i < ${#OPTIONS[@]}; i += 7 )); do
+                var="${OPTIONS[i+6]}"
+                [[ "${!var:-}" == true ]] || continue
+                ram="${OPTIONS[i+5]}"
+
+                # Skip when if memory figure
+                [[ -n "$ram" ]] || continue
 
                 # Compare leading number ("ideal" value)
                 if [[ "$ram" =~ ^([0-9]+) ]]; then
