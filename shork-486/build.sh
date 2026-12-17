@@ -183,8 +183,10 @@ PATCHES_DIR="${CURR_DIR}/patches"
 NEEDED_MESON="1.4.0"
 
 # Target software/feature versions
-LINUX_STABLE_SRC="https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
-LINUX_TORVALDS_SRC="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git"
+LINUX_STABLE_SRC_1="https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
+LINUX_STABLE_SRC_2="https://github.com/gregkh/linux.git"
+LINUX_TORVALDS_SRC_1="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git"
+LINUX_TORVALDS_SRC_2="https://github.com/torvalds/linux.git"
 LINUX_VER="7.3.9"
 
 BUSYBOX_SRC="https://busybox.net/downloads"
@@ -1402,13 +1404,13 @@ clean_stale_mounts()
 # Prints a random user agent string
 random_ua()
 {
-    local UAS=(
+    local uas=(
         "Wget/1.25"
         "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/6.8.2 Chrome/122.0.6261.171 Safari/537.36"
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
     )
-    printf '%s\n' "${UAS[RANDOM % ${#UAS[@]}]}"
+    printf '%s\n' "${uas[RANDOM % ${#uas[@]}]}"
 }
 
 # Validates if a given downloaded file's MIME type matches what its
@@ -1417,97 +1419,155 @@ random_ua()
 # Returns: 1 if valid; 0 if not
 validate_download()
 {
-    local FILE="$1"
-    local MIME="$(file -b --mime-type "$FILE" 2>/dev/null)"
-    local VALID=0
+    local file="$1"
+    local mime
+    mime="$(file -b --mime-type "$file" 2>/dev/null)"
+    local valid=0
 
-    case "$FILE" in
+    case "$file" in
         *.tar.bz2|*.tbz2|*.tbz)
-            if [ "$MIME" = "application/x-bzip2" ]; then
-                VALID=1
+            if [ "$mime" = "application/x-bzip2" ]; then
+                valid=1
             fi
             ;;
         *.tar.gz|*.tgz)
-            if [ "$MIME" = "application/gzip" ] ||
-               [ "$MIME" = "application/x-gzip" ]; then
-                VALID=1
+            if [ "$mime" = "application/gzip" ] ||
+               [ "$mime" = "application/x-gzip" ]; then
+                valid=1
             fi
             ;;
         *.tar.xz|*.txz)
-            if [ "$MIME" = "application/x-xz" ]; then
-                VALID=1
+            if [ "$mime" = "application/x-xz" ]; then
+                valid=1
             fi
             ;;
         *.html|*.htm)
-            VALID=1
+            valid=1
             ;;
         *)
             # If file isn't HTML but contains HTML, likely a bot challenge
             # or landing page
-            if [ "$MIME" != "text/html" ]; then
-                VALID=1;
+            if [ "$mime" != "text/html" ]; then
+                valid=1
             fi
             ;;
     esac
 
-    if [ "$VALID" -eq 1 ]; then
+    if [ "$valid" -eq 1 ]; then
         return 1
     fi
     return 0
 }
 
-# Download something with wget if not already present. It will use a random
-# user-agent string and retry up to 3 times.
-# $1 - output file; "" to use filename from first URL
-# $2 - URLs to try
-wget_download()
+# Clone something with git. If already present at the given version tag, it
+# will be reset and cleaned. If already present yet the given and current
+# version tags differ, it will be recloned. It will use a random user-agent
+# string and retry cloning up to 3 times.
+# $1 - version tag
+# $2.. - URLs to try
+git_clone()
 {
-    local OUT="$1"
+    local tag="$1"
     shift
 
-    local URLS=("$@")
-    if [ "${#URLS[@]}" -eq 0 ]; then
+    local urls=("$@")
+    if [ "${#urls[@]}" -eq 0 ]; then
         echo -e "${RED}ERROR: no/invalid URLs given${RESET}" >&2
         exit 2
     fi
 
-    OUT="${OUT:-${URLS[0]##*/}}"
-    if [ -s "$OUT" ]; then
-        echo -e "${LIGHT_RED}${OUT} already downloaded, skipping...${RESET}" >&2
-        return 0
-    fi
-
-    local TRY URL
-    local START=$((RANDOM % ${#URLS[@]}))
-    for TRY in 1 2 3; do
-        URL="${URLS[(START + TRY - 1) % ${#URLS[@]}]}"
-
-        # Catch if SourceForge since they serve an interstitial HTML page
-        # if using browser UAs, rather than what we want
-        if [[ "$URL" == *sourceforge* ]]; then
-            UA="Wget/1.25"
-        else
-            UA="$(random_ua)"
+    local out
+    out="$(basename "${urls[0]}" .git)"
+    if [ -d "$out" ]; then
+        local git_cmd=(git -c safe.directory="$PWD/$out" -C "$out")
+        local current
+        current="$("${git_cmd[@]}" describe --tags --exact-match 2>/dev/null)"
+        if [ "$current" = "$tag" ]; then
+            echo -e "${GREEN}Resetting & cleaning ${out}...${RESET}" >&2
+            "${git_cmd[@]}" reset --hard
+            "${git_cmd[@]}" clean -fdx
+            return 0
         fi
 
-        if [ "$TRY" -eq 1 ]; then
-            echo -e "${GREEN}Downloading $URL (attempt $TRY/3)...${RESET}" >&2
+        echo -e "${LIGHT_RED}${out} git version tags do not match, recloning...${RESET}" >&2
+        rm -rf "$out"
+    fi
+
+    local try url ua
+    local start=$((RANDOM % ${#urls[@]}))
+    for try in 1 2 3; do
+        url="${urls[(start + try - 1) % ${#urls[@]}]}"
+        ua="$(random_ua)"
+
+        if [ "$try" -eq 1 ]; then
+            echo -e "${GREEN}Cloning $out (attempt $try/3)...${RESET}" >&2
         else
-            echo -e "${YELLOW}Downloading $URL (attempt $TRY/3)...${RESET}" >&2
+            echo -e "${YELLOW}Cloning $out (attempt $try/3)...${RESET}" >&2
             sleep 2
         fi
 
-        if wget --timeout=10 --tries=1 -U "$UA" -O "$OUT" "$URL"; then
-            if validate_download "$OUT"; then
+        if git -c http.userAgent="$ua" clone --depth=1 --branch "$tag" "$url"; then
+            return 0
+        fi
+        rm -rf "$(basename "$url" .git)"
+    done
+
+    echo -e "${RED}ERROR: failed to clone $out after $try tries${RESET}" >&2
+    exit 1
+}
+
+# Download something with wget if not already present. It will use a random
+# user-agent string and retry downloading up to 3 times.
+# $1 - output file; "" to use filename from first URL
+# $2.. - URLs to try
+wget_download()
+{
+    local out="$1"
+    shift
+
+    local urls=("$@")
+    if [ "${#urls[@]}" -eq 0 ]; then
+        echo -e "${RED}ERROR: no/invalid URLs given${RESET}" >&2
+        exit 2
+    fi
+
+    out="${out:-${urls[0]##*/}}"
+    if [ -s "$out" ]; then
+        echo -e "${LIGHT_RED}${out} already downloaded, skipping...${RESET}" >&2
+        return 0
+    fi
+
+    local try url ua
+    local start=$((RANDOM % ${#urls[@]}))
+    for try in 1 2 3; do
+        url="${urls[(start + try - 1) % ${#urls[@]}]}"
+
+        # Catch if SourceForge since they serve an interstitial HTML page
+        # if using browser UAs, rather than what we want
+        if [[ "$url" == *sourceforge* ]]; then
+            ua="Wget/1.25"
+        else
+            ua="$(random_ua)"
+        fi
+
+        if [ "$try" -eq 1 ]; then
+            echo -e "${GREEN}Downloading $url (attempt $try/3)...${RESET}" >&2
+        else
+            echo -e "${YELLOW}Downloading $url (attempt $try/3)...${RESET}" >&2
+            sleep 2
+        fi
+
+        if wget --timeout=10 --tries=1 -U "$ua" -O "$out" "$url"; then
+            if validate_download "$out"; then
                 echo -e "${LIGHT_RED}WARNING: downloaded file is invalid${RESET}" >&2
             else
                 return 0
             fi
         fi
-        rm -f "$OUT"
+        rm -f "$out"
     done
 
-    echo -e "${RED}ERROR: failed to download $URL after $TRY tries${RESET}" >&2
+    echo -e "${RED}ERROR: failed to download $url after $try tries${RESET}" >&2
     exit 1
 }
 
@@ -5727,16 +5787,17 @@ get_util_linux()
 download_kernel()
 {
     cd "${CURR_DIR}/build"
-    echo -e "${GREEN}Downloading the Linux kernel...${RESET}"
-
-    local LINUX_SRC="$LINUX_STABLE_SRC"
-    if [[ "$USE_TORVALDS" = true || "$LINUX_VER" == *-rc* ||
-        "$LINUX_VER" =~ ^[0-9]+\.[0-9]+(\.0)?$ ]]; then
-        LINUX_SRC="$LINUX_TORVALDS_SRC"
-    fi
-
     if [ ! -d "linux" ]; then
-        git clone --depth=1 --branch "v$LINUX_VER" "$LINUX_SRC" || true
+        if [[ "$USE_TORVALDS" = true || "$LINUX_VER" == *-rc* ||
+            "$LINUX_VER" =~ ^[0-9]+\.[0-9]+(\.0)?$ ]]; then
+            git_clone "v$LINUX_VER" \
+                "$LINUX_TORVALDS_SRC_1" \
+                "$LINUX_TORVALDS_SRC_2"
+        else
+            git_clone "v$LINUX_VER" \
+                "$LINUX_STABLE_SRC_1" \
+                "$LINUX_STABLE_SRC_2"
+        fi
         cd "${CURR_DIR}/build/linux"
         configure_kernel
     fi
