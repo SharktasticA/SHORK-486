@@ -258,7 +258,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 |------|---------|-----|----------|
 | [Brotli](https://github.com/google/brotli) | 1.2.1 | GnuTLS | MIT |
 | [console-data](https://packages.debian.org/trixie/console-data) & [KBD](https://git.kernel.org/pub/scm/linux/kernel/git/legion/kbd.git) | 1.12-9 & 2.10.0  | Keymaps pack | GNU GPLv2 |
-| [console-setup](https://packages.debian.org/trixie/console-setup) | 1.249 | Console fonts pack | Public domain (most)<br>SIL OFL 1.1 (Terminus) |
+| [console-setup](https://packages.debian.org/trixie/console-setup) | 1.250 | Console fonts pack | Public domain (most)<br>SIL OFL 1.1 (Terminus) |
 | [GLib](https://download.gnome.org/sources/glib/) | 2.90.1 | Midnight Commander | GNU LGPLv2.1 |
 | [GNU Libidn2](https://ftp.gnu.org/gnu/libidn) | 2.3.8 | BIND 9, GnuTLS | GNU GPLv3 |
 | [GNU Libtasn1](https://www.gnu.org/software/libtasn1/) | 4.21.0 | GnuTLS | GNU GPLv3 |

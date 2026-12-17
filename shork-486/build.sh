@@ -231,7 +231,7 @@ CON_DATA_SRC="http://deb.debian.org/debian/pool/main/c/console-data"
 CON_DATA_VER="1.12"
 
 CON_SETUP_SRC="http://deb.debian.org/debian/pool/main/c/console-setup"
-CON_SETUP_VER="1.249"
+CON_SETUP_VER="1.250"
 
 CSCOPE_SRC="https://git.code.sf.net/p/cscope/cscope cscope-cscope"
 CSCOPE_VER="15.9"
