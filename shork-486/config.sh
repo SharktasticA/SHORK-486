@@ -1670,6 +1670,143 @@ ADVISORIES=(
         "You will be able to create, format and repair XFS volumes, but the system will not be able to mount them."
 )
 
+CONFLICTS=(
+    # var1 var2
+    #   name1 name2
+    #   val1 val2
+    #   Resolution button 1
+    #   Resolution button 2
+    #   Resolution 1 changes
+    #   Resolution 2 changes
+    #   Info
+
+    "INCLUDE_AUTOCONF" "INCLUDE_PERL"
+        "GNU Autoconf" "Perl"
+        "true" "false"
+        "Include Perl"
+        "Exclude GNU Autoconf"
+        "INCLUDE_PERL=true"
+        "INCLUDE_AUTOCONF=false"
+        "GNU Autoconf is a Perl-based tool, thus requires the Perl interpreter to function. Do you wish to include Perl, or exclude GNU Autoconf?"
+
+    "INCLUDE_AUTOCONF" "INCLUDE_M4"
+        "GNU Autoconf" "GNU m4"
+        "true" "false"
+        "Include GNU m4"
+        "Exclude GNU Autoconf"
+        "INCLUDE_M4=true"
+        "INCLUDE_AUTOCONF=false"
+        "GNU Autoconf makes use of m4 macros, thus requires a processor for them."
+
+    "INCLUDE_AUTOMAKE" "INCLUDE_PERL"
+        "GNU Automake" "Perl"
+        "true" "false"
+        "Include Perl"
+        "Exclude GNU Automake"
+        "INCLUDE_PERL=true"
+        "INCLUDE_AUTOMAKE=false"
+        "GNU Automake is a Perl-based tool, thus requires the Perl interpreter to function."
+
+    "ENABLE_SERIAL_CON" "ENABLE_MENU"
+        "serial console mode" "menu-based bootloader"
+        "true" "true"
+        "Keep serial console mode"
+        "Keep menu-based bootloader"
+        "ENABLE_MENU=false"
+        "ENABLE_SERIAL_CON=false SERIAL_CON_PORT=ttyS0"
+        "A menu-based bootloader is inoperable when using SHORK through a serial console."
+
+    "ENABLE_SMP" "ENABLE_PREEMPT_FULL"
+        "symmetric multiprocessing support (SMP)" "full kernel preemption"
+        "true" "false"
+        "Enable full preemption"
+        "Disable SMP"
+        "ENABLE_PREEMPT_FULL=true"
+        "ENABLE_SMP=false"
+        "SMP requires the full kernel preemption model."
+
+    "FIX_EXTLINUX" "USE_GRUB"
+        "patched EXTLINUX" "use GRUB 2.x instead of EXTLINUX"
+        "true" "true"
+        "EXTLINUX"
+        "GRUB"
+        "USE_GRUB=false"
+        "FIX_EXTLINUX=false"
+        "Please confirm which bootloader you wish to use."
+
+    "INCLUDE_GPM" "ENABLE_MOUSE"
+        "gpm console mouse" "kernel-level mouse support"
+        "true" "false"
+        "Enable support"
+        "Exclude gpm"
+        "ENABLE_MOUSE=true"
+        "INCLUDE_GPM=false"
+        "Kernel-level support is required for gpm to work."
+
+    "INCLUDE_SHORKGUI" "ENABLE_FB"
+        "SHORKGUI" "vesafb and vga16fb framebuffer support"
+        "true" "false"
+        "Enable support"
+        "Exclude SHORKGUI"
+        "ENABLE_FB=true"
+        "INCLUDE_SHORKGUI=false"
+        "A framebuffer is required for SHORKGUI's X server."
+
+    "INCLUDE_SHORKGUI" "ENABLE_MOUSE"
+        "SHORKGUI" "kernel-level mouse support"
+        "true" "false"
+        "Enable support"
+        "Exclude SHORKGUI"
+        "ENABLE_MOUSE=true"
+        "INCLUDE_SHORKGUI=false"
+        "Kernel-level support is required for SHORKGUI to work correctly at this time."
+
+    "INCLUDE_MPG321" "ENABLE_SOUND"
+        "mpg321" "kernel-level sound support"
+        "true" "false"
+        "Enable support"
+        "Exclude mpg321"
+        "ENABLE_SOUND=true"
+        "INCLUDE_MPG321=false"
+        "Kernel-level support is required to produce audio."
+
+    "INCLUDE_MT_ST" "ENABLE_SCSI_EXP"
+        "tape drive tools" "kernel-level SCSI media changer & tape drive support"
+        "true" "false"
+        "Enable support"
+        "Exclude tools"
+        "ENABLE_SCSI_EXP=true"
+        "INCLUDE_MT_ST=false"
+        "The tools require kernel-level support to function."
+
+    "INCLUDE_PCMCIAUTILS" "ENABLE_PCMCIA"
+        "PCMCIA utilities" "kernel-level PCMCIA support"
+        "true" "false"
+        "Enable support"
+        "Exclude utilities"
+        "ENABLE_PCMCIA=true"
+        "INCLUDE_PCMCIAUTILS=false"
+        "The utilities require kernel-level support to function."
+
+    "INCLUDE_XFSPROGS" "INCLUDE_UTIL_LINUX"
+        "xfsprogs" "util-linux"
+        "true" "false"
+        "Include util-linux"
+        "Exclude xfsprogs"
+        "INCLUDE_UTIL_LINUX=true"
+        "INCLUDE_XFSPROGS=false"
+        "util-linux's findmnt is required by some of xfsprogs' programs to function correctly."
+)
+
+apply_changes()
+{
+    local change changes
+    read -r -a changes <<< "$1"
+    for change in "${changes[@]}"; do
+        printf -v "${change%%=*}" '%s' "${change#*=}"
+    done
+}
+
 check_advisors()
 {
     local i var1 var2 name1 name2 val1 val2 button info verb1 verb2 sign1
@@ -1723,6 +1860,77 @@ check_advisors()
             else
                 printf -v "$var2" '%s' "true"
             fi
+        fi
+    done
+}
+
+check_conflicts()
+{
+    local i var1 var2 val1 val2 sign1 sign2 height choice verb1 verb2 bridge
+
+    for (( i = 0; i < ${#CONFLICTS[@]}; i += 11 )); do
+        var1="${CONFLICTS[i]}"
+        var2="${CONFLICTS[i+1]}"
+        name1="${CONFLICTS[i+2]}"
+        name2="${CONFLICTS[i+3]}"
+        val1="${CONFLICTS[i+4]}"
+        val2="${CONFLICTS[i+5]}"
+
+        if [[ "${!var1}" != "$val1" || "${!var2}" != "$val2" ]]; then
+            continue
+        fi
+
+        if [[ "$val1" == "true" ]]; then
+            if [[ "$name1" == *" mode" ]]; then
+                verb1="enable"
+            else
+                verb1="include"
+            fi
+            sign1="+"
+        else
+            if [[ "$name1" == *" mode" ]]; then
+                verb1="disable"
+            else
+                verb1="exclude"
+            fi
+            sign1="-"
+        fi
+
+        if [[ "$val2" == "true" ]]; then
+            if [[ "$name2" == *" mode" ]]; then
+                verb2="enable"
+            else
+                verb2="include"
+            fi
+            sign2="+"
+        else
+            if [[ "$name2" == *" mode" ]]; then
+                verb2="disable"
+            else
+                verb2="exclude"
+            fi
+            sign2="-"
+        fi
+
+        if [[ "$val1" == "$val2" ]]; then
+            bridge="and"
+        else
+            bridge="but $verb2"
+        fi
+
+        dialog --clear \
+            --backtitle "SHORK 486 Build Configurator" \
+            --title "Conflict Resolution - ${sign1}${var1}/${sign2}${var2}" \
+            --yes-label "${CONFLICTS[i+6]}" \
+            --no-label "${CONFLICTS[i+7]}" \
+            --yesno "You have chosen to $verb1 $name1 $bridge $name2. ${CONFLICTS[i+10]}" \
+            7 "$WIDTH"
+
+        choice=$?
+        if [[ $choice -eq 0 ]]; then
+            apply_changes "${CONFLICTS[i+8]}"
+        elif [[ $choice -eq 1 ]]; then
+            apply_changes "${CONFLICTS[i+9]}"
         fi
     done
 }
@@ -2732,251 +2940,4 @@ fi
 
 
 check_advisors
-
-# Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_PERL
-if [ "$INCLUDE_AUTOCONF" = true ] && [ "$INCLUDE_PERL" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_PERL" \
-        --yes-label "Include Perl" \
-        --no-label "Exclude GNU Autoconf" \
-        --yesno "You have chosen to include GNU Autoconf but not include Perl. GNU Autoconf is a Perl-based tool, thus requires the Perl interpreter to function. Do you wish to include Perl, or exclude GNU Autoconf?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_PERL=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_AUTOCONF=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_M4
-if [ "$INCLUDE_AUTOCONF" = true ] && [ "$INCLUDE_M4" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_M4" \
-        --yes-label "Include GNU m4" \
-        --no-label "Exclude GNU Autoconf" \
-        --yesno "You have chosen to include GNU Autoconf but not include GNU m4. GNU Autoconf makes use of m4 macros, thus requires a m4 macro processor. Do you wish to include GNU m4, or exclude GNU Autoconf?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_M4=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_AUTOCONF=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_AUTOMAKE/-INCLUDE_PERL
-if [ "$INCLUDE_AUTOMAKE" = true ] && [ "$INCLUDE_PERL" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_AUTOMAKE/-INCLUDE_PERL" \
-        --yes-label "Include Perl" \
-        --no-label "Exclude GNU Automake" \
-        --yesno "You have chosen to include GNU Automake but not include Perl. GNU Automake is a Perl-based tool, thus requires the Perl interpreter to function. Do you wish to include Perl, or exclude GNU Automake?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_PERL=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_AUTOMAKE=false
-    fi
-fi
-
-# Conflict Resolution - +ENABLE_SERIAL_CON/+ENABLE_MENU
-if [ "$ENABLE_SERIAL_CON" = true ] && [ "$ENABLE_MENU" = true ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +ENABLE_SERIAL_CON/+ENABLE_MENU" \
-        --yes-label "Serial console" \
-        --no-label "Menu-based bootloader" \
-        --yesno "You have chosen to enable \"serial console mode\" and \"menu-based bootloader\". A menu-based bootloader is inoperable when using SHORK through a serial console. Do you want to keep serial console mode enabled, or disable it and keep a menu-based bootloader?" \
-        8 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_MENU=false
-    elif [[ $CHOICE -eq 1 ]]; then
-        ENABLE_SERIAL_CON=false
-        SERIAL_CON_PORT="ttyS0"
-    fi
-fi
-
-# Conflict Resolution - +ENABLE_SMP/-ENABLE_PREEMPT_FULL
-if [ "$ENABLE_SMP" = true ] && [ "$ENABLE_PREEMPT_FULL" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +ENABLE_SMP/-ENABLE_PREEMPT_FULL" \
-        --yes-label "Enable full preemption" \
-        --no-label "Disable SMP" \
-        --yesno "You have chosen to enable symmetric multiprocessing support (SMP), but it requires full kernel preemption model. Do you want enable full preemption, or disable SMP?" \
-        8 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_PREEMPT_FULL=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        ENABLE_SMP=false
-    fi
-fi
-
-# Conflict Resolution - +FIX_EXTLINUX/+USE_GRUB
-if [ "$FIX_EXTLINUX" = true ] && [ "$USE_GRUB" = true ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +FIX_EXTLINUX/+USE_GRUB" \
-        --yes-label "EXTLINUX" \
-        --no-label "GRUB" \
-        --yesno "You have chosen to enable \"patched EXTLINUX\" and selected \"GRUB 2.x instead of EXTLINUX\". Please confirm which bootloader you wish to use." \
-        6 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        USE_GRUB=false
-    elif [[ $CHOICE -eq 1 ]]; then
-        FIX_EXTLINUX=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_GPM/-ENABLE_MOUSE
-if [ "$INCLUDE_GPM" = true ] && [ "$ENABLE_MOUSE" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_GPM/-ENABLE_MOUSE" \
-        --yes-label "Enable support" \
-        --no-label "Exclude gpm" \
-        --yesno "You have chosen to enable gpm console mouse but disable kernel-level mouse support. Kernel-level support is required for gpm to work. Do you wish to enable the required support, or exclude gpm?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_MOUSE=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_GPM=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_FB
-if [ "$INCLUDE_SHORKGUI" = true ] && [ "$ENABLE_FB" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_FB" \
-        --yes-label "Enable FB" \
-        --no-label "Exclude SHORKGUI" \
-        --yesno "You have chosen to include SHORKGUI but not enable vesafb and vga16fb framebuffer support. A framebuffer is required to start an X server for the GUI. Do you wish to enable the required support, or exclude SHORKGUI?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_FB=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_SHORKGUI=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_MOUSE
-if [ "$INCLUDE_SHORKGUI" = true ] && [ "$ENABLE_MOUSE" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_MOUSE" \
-        --yes-label "Enable support" \
-        --no-label "Exclude SHORKGUI" \
-        --yesno "You have chosen to enable SHORKGUI but disable kernel-level mouse support. Kernel-level support is required for SHORKGUI to work correctly. Do you wish to enable the required support, or exclude SHORKGUI?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_MOUSE=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_SHORKGUI=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_MPG321/-ENABLE_SOUND
-if [ "$INCLUDE_MPG321" = true ] && [ "$ENABLE_SOUND" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_MPG321/-ENABLE_SOUND" \
-        --yes-label "Enable sound" \
-        --no-label "Exclude mpg321" \
-        --yesno "You have chosen to include mpg321 and but not enable kernel-level sound support. Kernel-level sound support is required for mpg321 to produce audio. Do you wish to enable the required support, or exclude mpg321?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_SOUND=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_MPG321=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_MT_ST/-ENABLE_SCSI_EXP
-if [ "$INCLUDE_MT_ST" = true ] && [ "$ENABLE_SCSI_EXP" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_MT_ST/-ENABLE_SCSI_EXP" \
-        --yes-label "Enable support" \
-        --no-label "Exclude tools" \
-        --yesno "You have chosen to enable \"tape drive tools\" but disable \"kernel-level SCSI media changer & tape drive support\". Kernel-level support is required for the tape drive tools to work. Do you wish to enable the required support, or exclude the tools?" \
-        8 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_SCSI_EXP=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_MT_ST=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_PCMCIAUTILS/-ENABLE_PCMCIA
-if [ "$INCLUDE_PCMCIAUTILS" = true ] && [ "$ENABLE_PCMCIA" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_PCMCIAUTILS/-ENABLE_PCMCIA" \
-        --yes-label "Enable support" \
-        --no-label "Exclude utilities" \
-        --yesno "You have chosen to include PCMCIA utilities but disable kernel-level PCMCIA support. Do you wish to enable the required support, or exclude the utilities?" \
-        6 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_PCMCIA=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_PCMCIAUTILS=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_XFSPROGS/-INCLUDE_UTIL_LINUX
-if [ "$INCLUDE_XFSPROGS" = true ] && [ "$INCLUDE_UTIL_LINUX" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_XFSPROGS/-INCLUDE_UTIL_LINUX" \
-        --yes-label "Include util-linux" \
-        --no-label "Exclude xfsprogs" \
-        --yesno "You have chosen to include xfsprogs but exclude util-linux. util-linux's findmnt is required by some xfsprogs' programs to correctly function." \
-        6 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_UTIL_LINUX=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_XFSPROGS=false
-    fi
-fi
+check_conflicts
