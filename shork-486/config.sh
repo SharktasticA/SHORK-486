@@ -17,7 +17,7 @@ fi
 
 
 CURR_DIR=$(pwd)
-WIDTH=84
+WIDTH=85
 HEIGHT=20
 
 
@@ -831,15 +831,15 @@ set_diskette_vars()
 
 
 BUNDLED_SOFTWARE=(
-    # Name
-    #    Description
-    #    Size
-    #    Commands
-    #    More info
-    #    Req. RAM
-    #    Responsible var
-    #    Needs net
-    #    Incl. w/ multiuser
+    # Name [0]
+    #   Title [+1]
+    #   Size [+2]
+    #   Commands [+3]
+    #   More info [+4]
+    #   Req. RAM [+5]
+    #   Responsible var [+6]
+    #   Needs net [+7]
+    #   Incl. w/ multiuser [+8]
 
     "bind9-dnsutils"
         "DNS query & update tools"
@@ -1552,6 +1552,208 @@ BUNDLED_SOFTWARE=(
         "always"
 )
 
+OPTIONS=(
+    # Name [0]
+    #   Title [+1]
+    #   Size [+2]
+    #   Commands [+3]
+    #   More info [+4]
+    #   Req. RAM [+5]
+    #   Responsible var [+6]
+
+    "cdrom"
+        "*Kernel-level CD-ROM & DVD-ROM support"
+        "52KiB"
+        ""
+        "Allows SHORK to recognise and mount PATA and SCSI optical drives."
+        ""
+        "ENABLE_CDROM"
+
+    "con-fonts"
+        "*Console fonts pack"
+        "634KiB"
+        ""
+        "Includes a selection of PC Screen Font (PSF) console fonts for supporting various character sets and for decoration."
+        ""
+        "INCLUDE_CON_FONTS"
+
+    "dmi"
+        "*Kernel-level DMI support"
+        "12KiB"
+        ""
+        "Allows the kernel to scan DMI/SMBIOS tables at boot and expose them via sysfs (/sys/class/dmi/id/*)."
+        ""
+        "ENABLE_DMI"
+
+    "fb"
+        "*†vesafb & vga16fb framebuffer support"
+        "957KiB"
+        "fbset, fbslash"
+        "Adds the vesafb and vga16fb framebuffers, which when activated, can be used by SHORKGUI's X server and allows other applications to perform per-pixel read/write. SHORKHELP will also be able to offer VBE resolutions and other framebuffer-specific settings."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_FB"
+
+    "fs-btrfs"
+        "†Kernel-level Btrfs filesystem support"
+        "634KiB"
+        ""
+        "Allows SHORK to recognise and mount Btrfs filesystems. Userspace utilities that create or modify Btrfs filesystems should generally operate without this."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_BTRFS"
+
+    "fs-exfat"
+        "*Kernel-level exFAT filesystem support"
+        "28KiB"
+        ""
+        "Allows SHORK to recognise and mount exFAT filesystems. Userspace utilities that create or modify exFAT filesystems should generally operate without this."
+        ""
+        "ENABLE_EXFAT"
+
+    "fs-ntfs"
+        "*Kernel-level NTFS filesystem support"
+        "112KiB"
+        ""
+        "Allows SHORK to recognise and mount NTFS filesystems. Userspace utilities that create or modify NTFS filesystems should generally operate without this."
+        ""
+        "ENABLE_NTFS"
+
+    "fs-xfs"
+        "†Kernel-level XFS filesystem support"
+        "408KiB"
+        ""
+        "Allows SHORK to recognise and mount XFS filesystems Userspace utilities that create or modify XFS filesystems should generally operate without this."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_XFS"
+
+    "grub"
+        "GRUB 2.x instead of EXTLINUX"
+        "12MiB"
+        ""
+        ""
+        ""
+        "USE_GRUB"
+
+    "help-verbose"
+        "*BusyBox verbose --help"
+        "44KiB"
+        ""
+        "Makes BusyBox utilities' --help output provide more details."
+        ""
+        "ENABLE_HELP_VERBOSE"
+
+    "highmem"
+        "†Kernel-level high memory support"
+        "44KiB"
+        ""
+        "Allows SHORK to address more than 875MiB RAM. This option is provided in case you try SHORK on more modern systems, but it should ideally be disabled for actual 486 and 586 deployments."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_HIGHMEM"
+
+    "loop"
+        "*Kernel-level loopback device support"
+        "8KiB"
+        "losetup"
+        "Allows SHORK to mount files as if they were real discs/disks, with eight devices (/dev/loop0 to /dev/loop7) precreated at boot."
+        ""
+        "ENABLE_LOOP"
+
+    "menu"
+        "*Menu-based bootloader"
+        "500KiB"
+        ""
+        "Provides a menu-based bootloader that waits 10 seconds for user input instead of an unattended one. By default, this provides the option to also boot SHORK in a debug/verbose mode."
+        ""
+        "ENABLE_MENU"
+
+    "mouse"
+        "*Kernel-level mouse support"
+        "33KiB"
+        ""
+        "Allows the use of a mouse. This is required if you intend to use gpm and/or SHORKGUI."
+        ""
+        "ENABLE_MOUSE"
+
+    "no-vdso32"
+        "*Disable 32-bit vDSO & SEP usage"
+        ""
+        ""
+        "Adds vdso32=0 to the kernel command line to prevent a kernel panic with Intel Pentium Pro and Socket 8 Pentium II OverDrive. Disabling this may provide a marginal performance gain with Intel Pentium II or newer, but it's otherwise fine to keep enabled."
+        ""
+        "ENABLE_NO_VDS032"
+
+    "pci.ids"
+        "*PCI IDs database"
+        "0.1/1.4MiB"
+        ""
+        "Includes a PCI vendor:device ID database. If pciutils is included, the full ~1.4MiB database will be included so that lspci can identify PCI/PCIe devices in general. Otherwise, a graphics card-only ~0.1MiB database is included just for SHORKFETCH's \"GPU\" field."
+        ""
+        "INCLUDE_PCI_IDS"
+
+    "pcmcia"
+        "*Kernel-level PCMCIA support"
+        "155KiB"
+        ""
+        "Allows SHORK to see PC Card and CardBus devices, and provides Linux modules/drivers for various PCMCIA bridges and networking cards (if Ethernet networking support is enabled)."
+        ""
+        "ENABLE_PCMCIA"
+
+    "preempt-full"
+        "*Full kernel preemption model"
+        "48KiB"
+        ""
+        "Gives the kernel a full preemption model instead of none. This can improve responsiveness and prevent stalls under load, though not strictly required if you want to a little extra space and memory headroom."
+        ""
+        "ENABLE_PREEMPT_FULL"
+
+    "sata"
+        "†Kernel-level AHCI SATA support"
+        "37KiB"
+        ""
+        "Allows SHORK to recognise SATA controllers in AHCI mode. This option is provided in case you try SHORK on more modern systems, but it should ideally be disabled for actual 486 and 586 deployments."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_SATA"
+
+    "scsi-exp"
+        "*Kernel-level SCSI media changer & tape drive support"
+        "22KiB"
+        ""
+        "Allows SHORK to see SCSI media changers and tape drives. This is needed if you include mt-st."
+        ""
+        "ENABLE_SCSI_EXP"
+
+    "sound"
+        "Kernel-level sound support"
+        "398KiB"
+        ""
+        "Enables sound through ALSA with OSS compatibility, and provides Linux modules/drivers for various ISA and PCI sound cards."
+        ""
+        "ENABLE_SOUND"
+
+    "unicode-cf"
+        "*Kernel-level Unicode casefolding support"
+        "28KiB"
+        ""
+        "Allows support for case-insensitive UTF-8 filenames on filesystems that support it."
+        ""
+        "ENABLE_UNICODE_CF"
+
+    "usb"
+        "Kernel-level USB & HID support & lsusb"
+        "234KiB"
+        "lsusb"
+        "Allows SHORK to see USB devices, use HID peripherals, and mount USB storage. This option is provided in case you try SHORK on more modern systems, but it should ideally be disabled for most 486 and 586 deployments unless you have a machine new enough to have onboard USB or a PCI USB card."
+        ""
+        "ENABLE_USB"
+
+    "zswap"
+        "*Kernel-level zswap support"
+        "18KiB"
+        ""
+        "Allows memory pages to be compressed into a pool in RAM rather than immediately swapped to disk, reducing disk access from swapping but costing CPU time for compression/decompression. Enable or disable this to go easier on the disk or CPU, respectively."
+        ""
+        "ENABLE_ZSWAP"
+)
+
 filter_bundled()
 {  
     local i
@@ -1559,7 +1761,7 @@ filter_bundled()
 
     for (( i = 0; i < ${#BUNDLED_SOFTWARE[@]}; i += 9 )); do
         local NAME="${BUNDLED_SOFTWARE[i]}"
-        local DESC="${BUNDLED_SOFTWARE[i+1]}"
+        local TITLE="${BUNDLED_SOFTWARE[i+1]}"
         local SIZE="${BUNDLED_SOFTWARE[i+2]}"
         local VAR="${BUNDLED_SOFTWARE[i+6]}"
         local NEEDS_NET="${BUNDLED_SOFTWARE[i+7]}"
@@ -1585,7 +1787,23 @@ filter_bundled()
             continue
         fi
 
-        BUNDLED_FILTERED+=( "$NAME" "$DESC ($SIZE)" "$VAL" )
+        BUNDLED_FILTERED+=( "$NAME" "$TITLE ($SIZE)" "$VAL" )
+    done
+}
+
+filter_options()
+{  
+    local i
+    OPTIONS_FILTERED=()
+
+    for (( i = 0; i < ${#OPTIONS[@]}; i += 7 )); do
+        local NAME="${OPTIONS[i]}"
+        local TITLE="${OPTIONS[i+1]}"
+        local SIZE="${OPTIONS[i+2]}"
+        local VAR="${OPTIONS[i+6]}"
+        local VAL
+        VAL="$(val "${!VAR:-}")"
+        OPTIONS_FILTERED+=( "$NAME" "$TITLE${SIZE:+ ($SIZE)}" "$VAL" )
     done
 }
 
@@ -2556,7 +2774,7 @@ if [ "$ID" == "shork-diskette" ]; then
         --backtitle "SHORK 486 Build Configurator" \
         --title "Block Device Support" \
         $DEFAULT_FLAG \
-        --yesno "Do you want to enable block device support in SHORK? It includes kernel-level IDE and SCSI hard drive, CD-ROM & DVD-ROM support, and some of BusyBox's filesystem utilities. This will be at the expense of persistent storage." \
+        --yesno "Do you want to enable block device support in SHORK? It includes kernel-level PATA and SCSI hard drive, CD-ROM & DVD-ROM support, and some of BusyBox's filesystem utilities. This will be at the expense of persistent storage." \
         7 $WIDTH
 
     CHOICE=$?
@@ -2783,7 +3001,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         BUNDLED_FILTERED=()
         filter_bundled
 
-        BUNDLED=$(dialog --clear \
+        CHOICES=$(dialog --clear \
             --backtitle "SHORK 486 Build Configurator" \
             --title "Bundled Software" \
             --no-cancel \
@@ -2795,7 +3013,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
             2>&1 >/dev/tty)
         ACTION=$?
 
-        SELECTED=" ${BUNDLED//\"/} "
+        SELECTED=" ${CHOICES//\"/} "
         if [[ $ACTION -eq 2 ]]; then
             BUNDLED_DEFAULT="${SELECTED# HELP }"
             BUNDLED_DEFAULT="${BUNDLED_DEFAULT%% *}"
@@ -2823,18 +3041,18 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         for (( i = 0; i < ${#BUNDLED_SOFTWARE[@]}; i += 9 )); do
             if [[ "${BUNDLED_SOFTWARE[i]}" == "$BUNDLED_DEFAULT" ]]; then
                 if [[ -n "${BUNDLED_SOFTWARE[i+3]}" ]]; then
-                    HELP_INFO="Commands: ${BUNDLED_SOFTWARE[i+3]}"
+                    HELP_INFO="Commands: ${BUNDLED_SOFTWARE[i+3]}\n"
                 fi
                 if [[ -n "${BUNDLED_SOFTWARE[i+2]}" ]]; then
-                    HELP_INFO="${HELP_INFO}\nApproximate size: ${BUNDLED_SOFTWARE[i+2]}"
+                    HELP_INFO="${HELP_INFO}Approximate size: ${BUNDLED_SOFTWARE[i+2]}\n"
                 fi
                 if [[ -n "${BUNDLED_SOFTWARE[i+5]}" ]]; then
-                    HELP_INFO="${HELP_INFO}\nEst. minimum RAM: ${BUNDLED_SOFTWARE[i+5]}"
+                    HELP_INFO="${HELP_INFO}Est. minimum RAM: ${BUNDLED_SOFTWARE[i+5]}\n"
                 fi
                 if [[ -n "${BUNDLED_SOFTWARE[i+4]}" ]]; then
-                    HELP_INFO="${HELP_INFO}\n\n${BUNDLED_SOFTWARE[i+4]}"
+                    HELP_INFO="${HELP_INFO}\n${BUNDLED_SOFTWARE[i+4]}"
                 else
-                    HELP_INFO="${HELP_INFO}\n\nNo additional information is available at this time."
+                    HELP_INFO="${HELP_INFO}\nNo additional information is available at this time."
                 fi
                 break
             fi
@@ -2847,67 +3065,73 @@ if [ "$BUILD_TYPE" = "custom" ]; then
 
     set_bundled_prereqs
 
-    PCIIDS_SIZE="0.1MiB"
-    if $INCLUDE_PCIUTILS; then
-        PCIIDS_SIZE="1.4MiB"
-    fi
-
     # Get option choices (486/586)
-    OPTIONS=$(dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Options" \
-        --no-cancel \
-        --checklist "Select what other options to include. Some of these are benign, some may increase the RAM and disk space requirement considerably.\n* This option would be included in a \"default\" build\n† This option has specific memory requirements (check GitHub repository's README)" $HEIGHT $WIDTH 9 \
-        "cdrom"         "*Kernel-level CD-ROM & DVD-ROM support"                    $(val $ENABLE_CDROM) \
-        "con-fonts"     "*Console fonts pack (0.6MiB)"                              $(val $INCLUDE_CON_FONTS) \
-        "dmi"           "*Kernel-level DMI support"                                 $(val $ENABLE_DMI) \
-        "fb"            "*†vesafb & vga16fb framebuffer support"                    $(val $ENABLE_FB) \
-        "fs-btrfs"      "†Kernel-level Btrfs filesystem support"                    $(val $ENABLE_BTRFS) \
-        "fs-exfat"      "*Kernel-level exFAT filesystem support"                    $(val $ENABLE_EXFAT) \
-        "fs-ntfs"       "*Kernel-level NTFS filesystem support"                     $(val $ENABLE_NTFS) \
-        "fs-xfs"        "†Kernel-level XFS filesystem support"                      $(val $ENABLE_XFS) \
-        "grub"          "GRUB 2.x instead of EXTLINUX (4MiB)"                       $(val $USE_GRUB) \
-        "help-verbose"  "*BusyBox verbose --help"                                   $(val $ENABLE_HELP_VERBOSE) \
-        "highmem"       "†Kernel-level high memory support"                         $(val $ENABLE_HIGHMEM) \
-        "loop"          "*Kernel-level loopback device support & losetup"           $(val $ENABLE_LOOP) \
-        "menu"          "*Menu-based bootloader (0.5MiB)"                           $(val $ENABLE_MENU) \
-        "mouse"         "*Kernel-level mouse support"                               $(val $ENABLE_MOUSE) \
-        "no-vdso32"     "*Disable 32-bit vDSO & SEP usage"                          $(val $ENABLE_NO_VDS032) \
-        "pci.ids"       "*PCI IDs database ($PCIIDS_SIZE)"                          $(val $INCLUDE_PCI_IDS) \
-        "preempt-full"  "*Full kernel preemption model"                             $(val $ENABLE_PREEMPT_FULL) \
-        "pcmcia"        "*Kernel-level PCMCIA support"                              $(val $ENABLE_PCMCIA) \
-        "sata"          "†Kernel-level SATA support"                                $(val $ENABLE_SATA) \
-        "scsi-exp"      "*Kernel-level SCSI media changer & tape drive support"     $(val $ENABLE_SCSI_EXP) \
-        "sound"         "Kernel-level sound support"                                $(val $ENABLE_SOUND) \
-        "unicode-cf"    "*Kernel-level Unicode casefolding support"                 $(val $ENABLE_UNICODE_CF) \
-        "usb"           "Kernel-level USB & HID support & lsusb (0.2MiB)"           $(val $ENABLE_USB) \
-        "zswap"         "*Kernel-level zswap support"                               $(val $ENABLE_ZSWAP) \
-        2>&1 >/dev/tty)
+    OPTIONS_DEFAULT=""
+    while true; do
+        OPTIONS_FILTERED=()
+        filter_options
 
-    if [[ $OPTIONS =~ "cdrom" ]];           then ENABLE_CDROM=true;         else ENABLE_CDROM=false;            fi
-    if [[ $OPTIONS =~ "con-fonts" ]];       then INCLUDE_CON_FONTS=true;    else INCLUDE_CON_FONTS=false;       fi
-    if [[ $OPTIONS =~ "dmi" ]];             then ENABLE_DMI=true;           else ENABLE_DMI=false;              fi
-    if [[ $OPTIONS =~ "fb" ]];              then ENABLE_FB=true;            else ENABLE_FB=false;               fi
-    if [[ $OPTIONS =~ "fs-btrfs" ]];        then ENABLE_BTRFS=true;         else ENABLE_BTRFS=false;            fi
-    if [[ $OPTIONS =~ "fs-exfat" ]];        then ENABLE_EXFAT=true;         else ENABLE_EXFAT=false;            fi
-    if [[ $OPTIONS =~ "fs-ntfs" ]];         then ENABLE_NTFS=true;          else ENABLE_NTFS=false;             fi
-    if [[ $OPTIONS =~ "fs-xfs" ]];          then ENABLE_XFS=true;           else ENABLE_XFS=false;              fi
-    if [[ $OPTIONS =~ "grub" ]];            then USE_GRUB=true;             else USE_GRUB=false;                fi
-    if [[ $OPTIONS =~ "help-verbose" ]];    then ENABLE_HELP_VERBOSE=true;  else ENABLE_HELP_VERBOSE=false;     fi
-    if [[ $OPTIONS =~ "highmem" ]];         then ENABLE_HIGHMEM=true;       else ENABLE_HIGHMEM=false;          fi
-    if [[ $OPTIONS =~ "loop" ]];            then ENABLE_LOOP=true;          else ENABLE_LOOP=false;             fi
-    if [[ $OPTIONS =~ "menu" ]];            then ENABLE_MENU=true;          else ENABLE_MENU=false;             fi
-    if [[ $OPTIONS =~ "mouse" ]];           then ENABLE_MOUSE=true;         else ENABLE_MOUSE=false;            fi
-    if [[ $OPTIONS =~ "no-vdso32" ]];       then ENABLE_NO_VDS032=true;     else ENABLE_NO_VDS032=false;        fi
-    if [[ $OPTIONS =~ "pci.ids" ]];         then INCLUDE_PCI_IDS=true;      else INCLUDE_PCI_IDS=false;         fi
-    if [[ $OPTIONS =~ "preempt-full" ]];    then ENABLE_PREEMPT_FULL=true;  else ENABLE_PREEMPT_FULL=false;     fi
-    if [[ $OPTIONS =~ "pcmcia" ]];          then ENABLE_PCMCIA=true;        else ENABLE_PCMCIA=false;           fi
-    if [[ $OPTIONS =~ "sata" ]];            then ENABLE_SATA=true;          else ENABLE_SATA=false;             fi
-    if [[ $OPTIONS =~ "scsi-exp" ]];        then ENABLE_SCSI_EXP=true;      else ENABLE_SCSI_EXP=false;         fi
-    if [[ $OPTIONS =~ "sound" ]];           then ENABLE_SOUND=true;         else ENABLE_SOUND=false;            fi
-    if [[ $OPTIONS =~ "unicode-cf" ]];      then ENABLE_UNICODE_CF=true;    else ENABLE_UNICODE_CF=false;       fi
-    if [[ $OPTIONS =~ "usb" ]];             then ENABLE_USB=true;           else ENABLE_USB=false;              fi
-    if [[ $OPTIONS =~ "zswap" ]];           then ENABLE_ZSWAP=true;         else ENABLE_ZSWAP=false;            fi
+        CHOICES=$(dialog --clear \
+            --backtitle "SHORK 486 Build Configurator" \
+            --title "Options" \
+            --no-cancel \
+            --help-button \
+            --help-status \
+            --default-item "$OPTIONS_DEFAULT" \
+            --checklist "Select what other options to include. Selecting \"Help\" will explain what the selected item means for you and SHORK's system requirements.\n* This option would be included in a \"default\" build\n† This option has notable memory requirements to note" $HEIGHT $WIDTH 8 \
+            "${OPTIONS_FILTERED[@]}" \
+            2>&1 >/dev/tty)
+        ACTION=$?
+
+        SELECTED=" ${CHOICES//\"/} "
+        if [[ $ACTION -eq 2 ]]; then
+            OPTIONS_DEFAULT="${SELECTED# HELP }"
+            OPTIONS_DEFAULT="${OPTIONS_DEFAULT%% *}"
+            SELECTED=" ${SELECTED# HELP $OPTIONS_DEFAULT} "
+        fi
+
+        # Update INCLUDE_* vars
+        for (( i = 0; i < ${#OPTIONS[@]}; i += 7 )); do
+            NAME="${OPTIONS[i]}"
+            VAR="${OPTIONS[i+6]}"
+            if [[ "$SELECTED" == *" $NAME "* ]]; then
+                declare -g "$VAR=true"
+            else
+                declare -g "$VAR=false"
+            fi
+        done
+
+        # Only finish if not showing a help dialog
+        if [[ $ACTION -ne 2 ]]; then
+            break
+        fi
+
+        # Show help dialog
+        HELP_INFO=""
+        for (( i = 0; i < ${#OPTIONS[@]}; i += 7 )); do
+            if [[ "${OPTIONS[i]}" == "$OPTIONS_DEFAULT" ]]; then
+                if [[ -n "${OPTIONS[i+3]}" ]]; then
+                    HELP_INFO="Commands: ${OPTIONS[i+3]}\n"
+                fi
+                if [[ -n "${OPTIONS[i+2]}" ]]; then
+                    HELP_INFO="${HELP_INFO}Approximate size: ${OPTIONS[i+2]}\n"
+                fi
+                if [[ -n "${OPTIONS[i+5]}" ]]; then
+                    HELP_INFO="${HELP_INFO}Est. minimum RAM: ${OPTIONS[i+5]}\n"
+                fi
+                if [[ -n "${OPTIONS[i+4]}" ]]; then
+                    HELP_INFO="${HELP_INFO}\n${OPTIONS[i+4]}"
+                else
+                    HELP_INFO="${HELP_INFO}\nNo additional information is available at this time."
+                fi
+                break
+            fi
+        done
+        dialog --clear \
+            --backtitle "SHORK 486 Build Configurator" \
+            --title "Help: $OPTIONS_DEFAULT" \
+            --msgbox "$HELP_INFO" 12 $WIDTH
+    done
 fi
 
 

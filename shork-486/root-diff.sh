@@ -28,11 +28,6 @@ get_size()
     du -sk "$TARGET_DIR" 2>/dev/null | cut -f1
 }
 
-get_file_count()
-{
-    get_file_list | wc -l
-}
-
 get_file_list()
 {
     (cd "$TARGET_DIR" && find . \( -type f -o -type l \) | sort)
