@@ -1611,7 +1611,7 @@ OPTIONS=(
         "*†vesafb & vga16fb framebuffer support"
         "957KiB"
         "fbset, fbslash"
-        "Adds the vesafb and vga16fb framebuffers, which when activated, can be used by SHORKGUI's X server and allows other applications to perform per-pixel read/write. SHORKHELP will also be able to offer VBE resolutions and other framebuffer-specific settings."
+        "Adds the vesafb and vga16fb framebuffers, which when activated, can be used by SHORKGUI's X server and allows other applications to perform per-pixel read/write. SHORKSET will also be able to offer VBE resolutions and other framebuffer-specific settings."
         "24MiB (ideal)/16MiB + 8MiB swap"
         "ENABLE_FB"
 
@@ -3100,7 +3100,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
             --help-button \
             --help-status \
             --default-item "$OPTIONS_DEFAULT" \
-            --checklist "Select what other options to include. Selecting \"Help\" will explain what the selected item means for you and SHORK's system requirements.\n* This option would be included in a \"default\" build\n† This option has notable memory requirements to note" $HEIGHT $WIDTH 8 \
+            --checklist "Select what other options to include. Selecting \"Help\" will explain what the selected item means for you and SHORK's system requirements.\n* This option would be included in a \"default\" build\n† This option has notable memory requirements" $HEIGHT $WIDTH 8 \
             "${OPTIONS_FILTERED[@]}" \
             2>&1 >/dev/tty)
         ACTION=$?
