@@ -17,7 +17,7 @@ fi
 
 
 CURR_DIR=$(pwd)
-WIDTH=84
+WIDTH=85
 HEIGHT=20
 
 
@@ -144,6 +144,7 @@ INCLUDE_VIM=false
 INCLUDE_XFSPROGS=false
 ENABLE_BTRFS=false
 INCLUDE_CON_FONTS=false
+ENABLE_DMI=false
 ENABLE_EXFAT=false
 ENABLE_FB=false
 INCLUDE_FREEDOS=false
@@ -158,9 +159,11 @@ ENABLE_NO_VDS032=true
 ENABLE_NTFS=false
 INCLUDE_PCI_IDS=false
 ENABLE_PCMCIA=false
+ENABLE_PREEMPT_FULL=false
 ENABLE_SATA=false
 ENABLE_SCSI_EXP=false
 ENABLE_SOUND=false
+ENABLE_UNICODE_CF=false
 ENABLE_USB=false
 ENABLE_XFS=false
 ENABLE_ZSWAP=false
@@ -200,11 +203,33 @@ get_est_min_ram()
                 highest=10
             fi
 
-            # Find the highest "Req. RAM" for an included software
+            # Find the highest "Req. RAM" for a bundled software
             for (( i = 0; i < ${#BUNDLED_SOFTWARE[@]}; i += 9 )); do
                 var="${BUNDLED_SOFTWARE[i+6]}"
                 [[ "${!var:-}" == true ]] || continue
                 ram="${BUNDLED_SOFTWARE[i+5]}"
+
+                # Skip when if memory figure
+                [[ -n "$ram" ]] || continue
+
+                # Compare leading number ("ideal" value)
+                if [[ "$ram" =~ ^([0-9]+) ]]; then
+                    val="${BASH_REMATCH[1]}"
+                    if (( val > highest )); then
+                        highest=$val
+                        EST_MIN_RAM="$ram"
+                    fi
+                fi
+            done
+
+            # ...ditto for options
+            for (( i = 0; i < ${#OPTIONS[@]}; i += 7 )); do
+                var="${OPTIONS[i+6]}"
+                [[ "${!var:-}" == true ]] || continue
+                ram="${OPTIONS[i+5]}"
+
+                # Skip when if memory figure
+                [[ -n "$ram" ]] || continue
 
                 # Compare leading number ("ideal" value)
                 if [[ "$ram" =~ ^([0-9]+) ]]; then
@@ -394,6 +419,7 @@ save_env()
         echo "INCLUDE_XFSPROGS=$INCLUDE_XFSPROGS"
         echo "ENABLE_BTRFS=$ENABLE_BTRFS"
         echo "INCLUDE_CON_FONTS=$INCLUDE_CON_FONTS"
+        echo "ENABLE_DMI=$ENABLE_DMI"
         echo "ENABLE_EXFAT=$ENABLE_EXFAT"
         echo "ENABLE_FB=$ENABLE_FB"
         echo "INCLUDE_FREEDOS=$INCLUDE_FREEDOS"
@@ -408,9 +434,11 @@ save_env()
         echo "ENABLE_NTFS=$ENABLE_NTFS"
         echo "INCLUDE_PCI_IDS=$INCLUDE_PCI_IDS"
         echo "ENABLE_PCMCIA=$ENABLE_PCMCIA"
+        echo "ENABLE_PREEMPT_FULL=$ENABLE_PREEMPT_FULL"
         echo "ENABLE_SATA=$ENABLE_SATA"
         echo "ENABLE_SCSI_EXP=$ENABLE_SCSI_EXP"
         echo "ENABLE_SOUND=$ENABLE_SOUND"
+        echo "ENABLE_UNICODE_CF=$ENABLE_UNICODE_CF"
         echo "ENABLE_USB=$ENABLE_USB"
         echo "ENABLE_XFS=$ENABLE_XFS"
         echo "ENABLE_ZSWAP=$ENABLE_ZSWAP"
@@ -536,6 +564,7 @@ set_mini_vars()
     ENABLE_BTRFS=false
     ENABLE_CDROM=false
     INCLUDE_CON_FONTS=false
+    ENABLE_DMI=false
     ENABLE_EXFAT=false
     ENABLE_FB=false
     USE_GRUB=false
@@ -549,9 +578,11 @@ set_mini_vars()
     ENABLE_NTFS=false
     INCLUDE_PCI_IDS=false
     ENABLE_PCMCIA=false
+    ENABLE_PREEMPT_FULL=false
     ENABLE_SATA=false
     ENABLE_SCSI_EXP=false
     ENABLE_SOUND=false
+    ENABLE_UNICODE_CF=false
     ENABLE_USB=false
     ENABLE_XFS=false
     ENABLE_ZSWAP=false
@@ -593,6 +624,8 @@ set_terminal_vars()
     ENABLE_MOUSE=true
     INCLUDE_PCI_IDS=true
     ENABLE_PCMCIA=true
+    ENABLE_PREEMPT_FULL=true
+    ENABLE_UNICODE_CF=true
     ENABLE_ZSWAP=true
 }
 
@@ -631,6 +664,8 @@ set_writer_vars()
     ENABLE_MENU=true
     ENABLE_MOUSE=true
     INCLUDE_PCI_IDS=true
+    ENABLE_PREEMPT_FULL=true
+    ENABLE_UNICODE_CF=true
     ENABLE_ZSWAP=true
 }
 
@@ -685,6 +720,7 @@ set_default_vars()
 
     ENABLE_CDROM=true
     INCLUDE_CON_FONTS=true
+    ENABLE_DMI=true
     ENABLE_EXFAT=true
     ENABLE_FB=true
     ENABLE_HELP_VERBOSE=true
@@ -695,7 +731,9 @@ set_default_vars()
     ENABLE_NTFS=true
     INCLUDE_PCI_IDS=true
     ENABLE_PCMCIA=true
+    ENABLE_PREEMPT_FULL=true
     ENABLE_SCSI_EXP=true
+    ENABLE_UNICODE_CF=true
     ENABLE_ZSWAP=true
 }
 
@@ -815,15 +853,15 @@ set_diskette_vars()
 
 
 BUNDLED_SOFTWARE=(
-    # Name
-    #    Description
-    #    Size
-    #    Commands
-    #    More info
-    #    Req. RAM
-    #    Responsible var
-    #    Needs net
-    #    Incl. w/ multiuser
+    # Name [0]
+    #   Title [+1]
+    #   Size [+2]
+    #   Commands [+3]
+    #   More info [+4]
+    #   Req. RAM [+5]
+    #   Responsible var [+6]
+    #   Needs net [+7]
+    #   Incl. w/ multiuser [+8]
 
     "bind9-dnsutils"
         "DNS query & update tools"
@@ -1536,6 +1574,208 @@ BUNDLED_SOFTWARE=(
         "always"
 )
 
+OPTIONS=(
+    # Name [0]
+    #   Title [+1]
+    #   Size [+2]
+    #   Commands [+3]
+    #   More info [+4]
+    #   Req. RAM [+5]
+    #   Responsible var [+6]
+
+    "cdrom"
+        "*Kernel-level CD-ROM & DVD-ROM support"
+        "52KiB"
+        ""
+        "Allows SHORK to recognise and mount PATA and SCSI optical drives."
+        ""
+        "ENABLE_CDROM"
+
+    "con-fonts"
+        "*Console fonts pack"
+        "634KiB"
+        ""
+        "Includes a selection of PC Screen Font (PSF) console fonts for supporting various character sets and for decoration."
+        ""
+        "INCLUDE_CON_FONTS"
+
+    "dmi"
+        "*Kernel-level DMI support"
+        "12KiB"
+        ""
+        "Allows the kernel to scan DMI/SMBIOS tables at boot and expose them via sysfs (/sys/class/dmi/id/*)."
+        ""
+        "ENABLE_DMI"
+
+    "fb"
+        "*†vesafb & vga16fb framebuffer support"
+        "957KiB"
+        "fbset, fbslash"
+        "Adds the vesafb and vga16fb framebuffers, which when activated, can be used by SHORKGUI's X server and allows other applications to perform per-pixel read/write. SHORKHELP will also be able to offer VBE resolutions and other framebuffer-specific settings."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_FB"
+
+    "fs-btrfs"
+        "†Kernel-level Btrfs filesystem support"
+        "634KiB"
+        ""
+        "Allows SHORK to recognise and mount Btrfs filesystems. Userspace utilities that create or modify Btrfs filesystems should generally operate without this."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_BTRFS"
+
+    "fs-exfat"
+        "*Kernel-level exFAT filesystem support"
+        "28KiB"
+        ""
+        "Allows SHORK to recognise and mount exFAT filesystems. Userspace utilities that create or modify exFAT filesystems should generally operate without this."
+        ""
+        "ENABLE_EXFAT"
+
+    "fs-ntfs"
+        "*Kernel-level NTFS filesystem support"
+        "112KiB"
+        ""
+        "Allows SHORK to recognise and mount NTFS filesystems. Userspace utilities that create or modify NTFS filesystems should generally operate without this."
+        ""
+        "ENABLE_NTFS"
+
+    "fs-xfs"
+        "†Kernel-level XFS filesystem support"
+        "408KiB"
+        ""
+        "Allows SHORK to recognise and mount XFS filesystems Userspace utilities that create or modify XFS filesystems should generally operate without this."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_XFS"
+
+    "grub"
+        "GRUB 2.x instead of EXTLINUX"
+        "12MiB"
+        ""
+        ""
+        ""
+        "USE_GRUB"
+
+    "help-verbose"
+        "*BusyBox verbose --help"
+        "44KiB"
+        ""
+        "Makes BusyBox utilities' --help output provide more details."
+        ""
+        "ENABLE_HELP_VERBOSE"
+
+    "highmem"
+        "†Kernel-level high memory support"
+        "44KiB"
+        ""
+        "Allows SHORK to address more than 875MiB RAM. This option is provided in case you try SHORK on more modern systems, but it should ideally be disabled for actual 486 and 586 deployments."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_HIGHMEM"
+
+    "loop"
+        "*Kernel-level loopback device support"
+        "8KiB"
+        "losetup"
+        "Allows SHORK to mount files as if they were real discs/disks, with eight devices (/dev/loop0 to /dev/loop7) precreated at boot."
+        ""
+        "ENABLE_LOOP"
+
+    "menu"
+        "*Menu-based bootloader"
+        "500KiB"
+        ""
+        "Provides a menu-based bootloader that waits 10 seconds for user input instead of an unattended one. By default, this provides the option to also boot SHORK in a debug/verbose mode."
+        ""
+        "ENABLE_MENU"
+
+    "mouse"
+        "*Kernel-level mouse support"
+        "33KiB"
+        ""
+        "Allows the use of a mouse. This is required if you intend to use gpm and/or SHORKGUI."
+        ""
+        "ENABLE_MOUSE"
+
+    "no-vdso32"
+        "*Disable 32-bit vDSO & SEP usage"
+        ""
+        ""
+        "Adds vdso32=0 to the kernel command line to prevent a kernel panic with Intel Pentium Pro and Socket 8 Pentium II OverDrive. Disabling this may provide a marginal performance gain with Intel Pentium II or newer, but it's otherwise fine to keep enabled."
+        ""
+        "ENABLE_NO_VDS032"
+
+    "pci.ids"
+        "*PCI IDs database"
+        "0.1/1.4MiB"
+        ""
+        "Includes a PCI vendor:device ID database. If pciutils is included, the full ~1.4MiB database will be included so that lspci can identify PCI/PCIe devices in general. Otherwise, a graphics card-only ~0.1MiB database is included just for SHORKFETCH's \"GPU\" field."
+        ""
+        "INCLUDE_PCI_IDS"
+
+    "pcmcia"
+        "*Kernel-level PCMCIA support"
+        "155KiB"
+        ""
+        "Allows SHORK to see PC Card and CardBus devices, and provides Linux modules/drivers for various PCMCIA bridges and networking cards (if Ethernet networking support is enabled)."
+        ""
+        "ENABLE_PCMCIA"
+
+    "preempt-full"
+        "*Full kernel preemption model"
+        "48KiB"
+        ""
+        "Gives the kernel a full preemption model instead of none. This can improve responsiveness and prevent stalls under load, though not strictly required if you want to a little extra space and memory headroom."
+        ""
+        "ENABLE_PREEMPT_FULL"
+
+    "sata"
+        "†Kernel-level AHCI SATA support"
+        "37KiB"
+        ""
+        "Allows SHORK to recognise SATA controllers in AHCI mode. This option is provided in case you try SHORK on more modern systems, but it should ideally be disabled for actual 486 and 586 deployments."
+        "24MiB (ideal)/16MiB + 8MiB swap"
+        "ENABLE_SATA"
+
+    "scsi-exp"
+        "*Kernel-level SCSI media changer & tape drive support"
+        "22KiB"
+        ""
+        "Allows SHORK to see SCSI media changers and tape drives. This is needed if you include mt-st."
+        ""
+        "ENABLE_SCSI_EXP"
+
+    "sound"
+        "Kernel-level sound support"
+        "398KiB"
+        ""
+        "Enables sound through ALSA with OSS compatibility, and provides Linux modules/drivers for various ISA and PCI sound cards."
+        ""
+        "ENABLE_SOUND"
+
+    "unicode-cf"
+        "*Kernel-level Unicode casefolding support"
+        "28KiB"
+        ""
+        "Allows support for case-insensitive UTF-8 filenames on filesystems that support it."
+        ""
+        "ENABLE_UNICODE_CF"
+
+    "usb"
+        "Kernel-level USB & HID support & lsusb"
+        "234KiB"
+        "lsusb"
+        "Allows SHORK to see USB devices, use HID peripherals, and mount USB storage. This option is provided in case you try SHORK on more modern systems, but it should ideally be disabled for most 486 and 586 deployments unless you have a machine new enough to have onboard USB or a PCI USB card."
+        ""
+        "ENABLE_USB"
+
+    "zswap"
+        "*Kernel-level zswap support"
+        "18KiB"
+        ""
+        "Allows memory pages to be compressed into a pool in RAM rather than immediately swapped to disk, reducing disk access from swapping but costing CPU time for compression/decompression. Enable or disable this to go easier on the disk or CPU, respectively."
+        ""
+        "ENABLE_ZSWAP"
+)
+
 filter_bundled()
 {  
     local i
@@ -1543,7 +1783,7 @@ filter_bundled()
 
     for (( i = 0; i < ${#BUNDLED_SOFTWARE[@]}; i += 9 )); do
         local NAME="${BUNDLED_SOFTWARE[i]}"
-        local DESC="${BUNDLED_SOFTWARE[i+1]}"
+        local TITLE="${BUNDLED_SOFTWARE[i+1]}"
         local SIZE="${BUNDLED_SOFTWARE[i+2]}"
         local VAR="${BUNDLED_SOFTWARE[i+6]}"
         local NEEDS_NET="${BUNDLED_SOFTWARE[i+7]}"
@@ -1569,7 +1809,23 @@ filter_bundled()
             continue
         fi
 
-        BUNDLED_FILTERED+=( "$NAME" "$DESC ($SIZE)" "$VAL" )
+        BUNDLED_FILTERED+=( "$NAME" "$TITLE ($SIZE)" "$VAL" )
+    done
+}
+
+filter_options()
+{  
+    local i
+    OPTIONS_FILTERED=()
+
+    for (( i = 0; i < ${#OPTIONS[@]}; i += 7 )); do
+        local NAME="${OPTIONS[i]}"
+        local TITLE="${OPTIONS[i+1]}"
+        local SIZE="${OPTIONS[i+2]}"
+        local VAR="${OPTIONS[i+6]}"
+        local VAL
+        VAL="$(val "${!VAR:-}")"
+        OPTIONS_FILTERED+=( "$NAME" "$TITLE${SIZE:+ ($SIZE)}" "$VAL" )
     done
 }
 
@@ -1600,6 +1856,323 @@ set_bundled_prereqs()
         ENABLE_FB=true
         ENABLE_MOUSE=true
     fi
+}
+
+
+
+ADVISORIES=(
+    # var1 var2
+    #   name1 name2
+    #   val1 val2
+    #   Resolution button
+    #   Info
+
+    "INCLUDE_AUTOCONF" "INCLUDE_AUTOMAKE"
+        "GNU Autoconf" "GNU Automake"
+        "true" "false"
+        "Include GNU Automake"
+        "Autoconf will still work on its own for packages that include a pre-generated Makefile.in file, but autoreconf will fail on packages that only provide a Makefile.am file. This is common when working with Git checkouts rather than release tarballs."
+
+    "INCLUDE_BTRFS_PROGS" "ENABLE_BTRFS"
+        "btrfs-progs" "kernel-level Btrfs filesystem support"
+        "true" "false"
+        "Include kernel support"
+        "You will be able to create, format and repair Btrfs volumes, but the system will not be able to mount them."
+
+    "INCLUDE_EXFATPROGS" "ENABLE_EXFAT"
+        "exfatprogs" "kernel-level exFAT filesystem support"
+        "true" "false"
+        "Include kernel support"
+        "You will be able to create, format and repair exFAT volumes, but the system will not be able to mount them."
+
+    "INCLUDE_FDUTILS" "INCLUDE_MTOOLS"
+        "fdutils" "GNU Mtools"
+        "true" "false"
+        "Include Mtools"
+        "Most fdutils programs will work without it, but superformat and xdfcopy require Mtools at runtime and will not function without it."
+
+    "INCLUDE_NASM" "INCLUDE_GCC"
+        "NASM" "GCC + binutils + musl"
+        "true" "false"
+        "Include GCC + binutils + musl"
+        "Whilst NASM will work without it, SHORK will lack a linker to produce a final binary from NASM's ELF output. If you only intend to produce flat binaries, use ndisasm or provide your own linker, you may ignore this advisory. Otherwise, including GCC + binutils + musl will provide a linker to use."
+
+    "INCLUDE_NTFSPROGS_PLUS" "ENABLE_NTFS"
+        "ntfsprogs-plus" "kernel-level NTFS filesystem support"
+        "true" "false"
+        "Include kernel support"
+        "You will be able to create, format and repair NTFS volumes, but the system will not be able to mount them."
+
+    "INCLUDE_XFSPROGS" "ENABLE_XFS"
+        "xfsprogs" "kernel-level XFS filesystem support"
+        "true" "false"
+        "Include kernel support"
+        "You will be able to create, format and repair XFS volumes, but the system will not be able to mount them."
+)
+
+CONFLICTS=(
+    # var1 var2
+    #   name1 name2
+    #   val1 val2
+    #   Resolution button 1
+    #   Resolution button 2
+    #   Resolution 1 changes
+    #   Resolution 2 changes
+    #   Info
+
+    "INCLUDE_AUTOCONF" "INCLUDE_PERL"
+        "GNU Autoconf" "Perl"
+        "true" "false"
+        "Include Perl"
+        "Exclude GNU Autoconf"
+        "INCLUDE_PERL=true"
+        "INCLUDE_AUTOCONF=false"
+        "GNU Autoconf is a Perl-based tool, thus requires the Perl interpreter to function. Do you wish to include Perl, or exclude GNU Autoconf?"
+
+    "INCLUDE_AUTOCONF" "INCLUDE_M4"
+        "GNU Autoconf" "GNU m4"
+        "true" "false"
+        "Include GNU m4"
+        "Exclude GNU Autoconf"
+        "INCLUDE_M4=true"
+        "INCLUDE_AUTOCONF=false"
+        "GNU Autoconf makes use of m4 macros, thus requires a processor for them."
+
+    "INCLUDE_AUTOMAKE" "INCLUDE_PERL"
+        "GNU Automake" "Perl"
+        "true" "false"
+        "Include Perl"
+        "Exclude GNU Automake"
+        "INCLUDE_PERL=true"
+        "INCLUDE_AUTOMAKE=false"
+        "GNU Automake is a Perl-based tool, thus requires the Perl interpreter to function."
+
+    "ENABLE_SERIAL_CON" "ENABLE_MENU"
+        "serial console mode" "menu-based bootloader"
+        "true" "true"
+        "Keep serial console mode"
+        "Keep menu-based bootloader"
+        "ENABLE_MENU=false"
+        "ENABLE_SERIAL_CON=false SERIAL_CON_PORT=ttyS0"
+        "A menu-based bootloader is inoperable when using SHORK through a serial console."
+
+    "ENABLE_SMP" "ENABLE_PREEMPT_FULL"
+        "symmetric multiprocessing support (SMP)" "full kernel preemption"
+        "true" "false"
+        "Enable full preemption"
+        "Disable SMP"
+        "ENABLE_PREEMPT_FULL=true"
+        "ENABLE_SMP=false"
+        "SMP requires the full kernel preemption model."
+
+    "FIX_EXTLINUX" "USE_GRUB"
+        "patched EXTLINUX" "use GRUB 2.x instead of EXTLINUX"
+        "true" "true"
+        "EXTLINUX"
+        "GRUB"
+        "USE_GRUB=false"
+        "FIX_EXTLINUX=false"
+        "Please confirm which bootloader you wish to use."
+
+    "INCLUDE_GPM" "ENABLE_MOUSE"
+        "gpm console mouse" "kernel-level mouse support"
+        "true" "false"
+        "Enable support"
+        "Exclude gpm"
+        "ENABLE_MOUSE=true"
+        "INCLUDE_GPM=false"
+        "Kernel-level support is required for gpm to work."
+
+    "INCLUDE_SHORKGUI" "ENABLE_FB"
+        "SHORKGUI" "vesafb and vga16fb framebuffer support"
+        "true" "false"
+        "Enable support"
+        "Exclude SHORKGUI"
+        "ENABLE_FB=true"
+        "INCLUDE_SHORKGUI=false"
+        "A framebuffer is required for SHORKGUI's X server."
+
+    "INCLUDE_SHORKGUI" "ENABLE_MOUSE"
+        "SHORKGUI" "kernel-level mouse support"
+        "true" "false"
+        "Enable support"
+        "Exclude SHORKGUI"
+        "ENABLE_MOUSE=true"
+        "INCLUDE_SHORKGUI=false"
+        "Kernel-level support is required for SHORKGUI to work correctly at this time."
+
+    "INCLUDE_MPG321" "ENABLE_SOUND"
+        "mpg321" "kernel-level sound support"
+        "true" "false"
+        "Enable support"
+        "Exclude mpg321"
+        "ENABLE_SOUND=true"
+        "INCLUDE_MPG321=false"
+        "Kernel-level support is required to produce audio."
+
+    "INCLUDE_MT_ST" "ENABLE_SCSI_EXP"
+        "tape drive tools" "kernel-level SCSI media changer & tape drive support"
+        "true" "false"
+        "Enable support"
+        "Exclude tools"
+        "ENABLE_SCSI_EXP=true"
+        "INCLUDE_MT_ST=false"
+        "The tools require kernel-level support to function."
+
+    "INCLUDE_PCMCIAUTILS" "ENABLE_PCMCIA"
+        "PCMCIA utilities" "kernel-level PCMCIA support"
+        "true" "false"
+        "Enable support"
+        "Exclude utilities"
+        "ENABLE_PCMCIA=true"
+        "INCLUDE_PCMCIAUTILS=false"
+        "The utilities require kernel-level support to function."
+
+    "INCLUDE_XFSPROGS" "INCLUDE_UTIL_LINUX"
+        "xfsprogs" "util-linux"
+        "true" "false"
+        "Include util-linux"
+        "Exclude xfsprogs"
+        "INCLUDE_UTIL_LINUX=true"
+        "INCLUDE_XFSPROGS=false"
+        "util-linux's findmnt is required by some of xfsprogs' programs to function correctly."
+)
+
+apply_changes()
+{
+    local change changes
+    read -r -a changes <<< "$1"
+    for change in "${changes[@]}"; do
+        printf -v "${change%%=*}" '%s' "${change#*=}"
+    done
+}
+
+check_advisors()
+{
+    local i var1 var2 name1 name2 val1 val2 button info verb1 verb2 sign1
+    local sign2 bridge
+
+    for (( i = 0; i < ${#ADVISORIES[@]}; i += 8 )); do
+        var1="${ADVISORIES[i]}"
+        var2="${ADVISORIES[i+1]}"
+        val1="${ADVISORIES[i+4]}"
+        val2="${ADVISORIES[i+5]}"
+
+        [[ "${!var1}" == "$val1" && "${!var2}" == "$val2" ]] || continue
+
+        name1="${ADVISORIES[i+2]}"
+        name2="${ADVISORIES[i+3]}"
+        button="${ADVISORIES[i+6]}"
+        info="${ADVISORIES[i+7]}"
+
+        if [[ "$val1" == "true" ]]; then
+            verb1="include"
+            sign1="+"
+        else
+            verb1="exclude"
+            sign1="-"
+        fi
+
+        if [[ "$val2" == "true" ]]; then
+            verb2="include"
+            sign2="+"
+        else
+            verb2="exclude"
+            sign2="-"
+        fi
+    
+        if [[ "$val1" == "$val2" ]]; then
+            bridge="and"
+        else
+            bridge="but $verb2"
+        fi
+
+        if dialog --clear \
+            --backtitle "SHORK 486 Build Configurator" \
+            --title "Advisory - ${sign1}${var1}/${sign2}${var2}" \
+            --yes-label "$button" \
+            --no-label "Ignore" \
+            --yesno "You have chosen to $verb1 $name1 $bridge $name2. $info" \
+            9 "$WIDTH"
+        then
+            if [[ "$val2" == "true" ]]; then
+                printf -v "$var2" '%s' "false"
+            else
+                printf -v "$var2" '%s' "true"
+            fi
+        fi
+    done
+}
+
+check_conflicts()
+{
+    local i var1 var2 val1 val2 sign1 sign2 height choice verb1 verb2 bridge
+
+    for (( i = 0; i < ${#CONFLICTS[@]}; i += 11 )); do
+        var1="${CONFLICTS[i]}"
+        var2="${CONFLICTS[i+1]}"
+        name1="${CONFLICTS[i+2]}"
+        name2="${CONFLICTS[i+3]}"
+        val1="${CONFLICTS[i+4]}"
+        val2="${CONFLICTS[i+5]}"
+
+        if [[ "${!var1}" != "$val1" || "${!var2}" != "$val2" ]]; then
+            continue
+        fi
+
+        if [[ "$val1" == "true" ]]; then
+            if [[ "$name1" == *" mode" ]]; then
+                verb1="enable"
+            else
+                verb1="include"
+            fi
+            sign1="+"
+        else
+            if [[ "$name1" == *" mode" ]]; then
+                verb1="disable"
+            else
+                verb1="exclude"
+            fi
+            sign1="-"
+        fi
+
+        if [[ "$val2" == "true" ]]; then
+            if [[ "$name2" == *" mode" ]]; then
+                verb2="enable"
+            else
+                verb2="include"
+            fi
+            sign2="+"
+        else
+            if [[ "$name2" == *" mode" ]]; then
+                verb2="disable"
+            else
+                verb2="exclude"
+            fi
+            sign2="-"
+        fi
+
+        if [[ "$val1" == "$val2" ]]; then
+            bridge="and"
+        else
+            bridge="but $verb2"
+        fi
+
+        dialog --clear \
+            --backtitle "SHORK 486 Build Configurator" \
+            --title "Conflict Resolution - ${sign1}${var1}/${sign2}${var2}" \
+            --yes-label "${CONFLICTS[i+6]}" \
+            --no-label "${CONFLICTS[i+7]}" \
+            --yesno "You have chosen to $verb1 $name1 $bridge $name2. ${CONFLICTS[i+10]}" \
+            7 "$WIDTH"
+
+        choice=$?
+        if [[ $choice -eq 0 ]]; then
+            apply_changes "${CONFLICTS[i+8]}"
+        elif [[ $choice -eq 1 ]]; then
+            apply_changes "${CONFLICTS[i+9]}"
+        fi
+    done
 }
 
 
@@ -2173,6 +2746,7 @@ if [[ "$ID" == "shork-"*86 ]]; then
 
     if [[ $CHOICE -eq 0 ]]; then
         ENABLE_SMP=true
+        ENABLE_PREEMPT_FULL=true
     else
         ENABLE_SMP=false
     fi
@@ -2222,7 +2796,7 @@ if [ "$ID" == "shork-diskette" ]; then
         --backtitle "SHORK 486 Build Configurator" \
         --title "Block Device Support" \
         $DEFAULT_FLAG \
-        --yesno "Do you want to enable block device support in SHORK? It includes kernel-level IDE and SCSI hard drive, CD-ROM & DVD-ROM support, and some of BusyBox's filesystem utilities. This will be at the expense of persistent storage." \
+        --yesno "Do you want to enable block device support in SHORK? It includes kernel-level PATA and SCSI hard drive, CD-ROM & DVD-ROM support, and some of BusyBox's filesystem utilities. This will be at the expense of persistent storage." \
         7 $WIDTH
 
     CHOICE=$?
@@ -2449,7 +3023,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         BUNDLED_FILTERED=()
         filter_bundled
 
-        BUNDLED=$(dialog --clear \
+        CHOICES=$(dialog --clear \
             --backtitle "SHORK 486 Build Configurator" \
             --title "Bundled Software" \
             --no-cancel \
@@ -2461,7 +3035,7 @@ if [ "$BUILD_TYPE" = "custom" ]; then
             2>&1 >/dev/tty)
         ACTION=$?
 
-        SELECTED=" ${BUNDLED//\"/} "
+        SELECTED=" ${CHOICES//\"/} "
         if [[ $ACTION -eq 2 ]]; then
             BUNDLED_DEFAULT="${SELECTED# HELP }"
             BUNDLED_DEFAULT="${BUNDLED_DEFAULT%% *}"
@@ -2489,18 +3063,18 @@ if [ "$BUILD_TYPE" = "custom" ]; then
         for (( i = 0; i < ${#BUNDLED_SOFTWARE[@]}; i += 9 )); do
             if [[ "${BUNDLED_SOFTWARE[i]}" == "$BUNDLED_DEFAULT" ]]; then
                 if [[ -n "${BUNDLED_SOFTWARE[i+3]}" ]]; then
-                    HELP_INFO="Commands: ${BUNDLED_SOFTWARE[i+3]}"
+                    HELP_INFO="Commands: ${BUNDLED_SOFTWARE[i+3]}\n"
                 fi
                 if [[ -n "${BUNDLED_SOFTWARE[i+2]}" ]]; then
-                    HELP_INFO="${HELP_INFO}\nApproximate size: ${BUNDLED_SOFTWARE[i+2]}"
+                    HELP_INFO="${HELP_INFO}Approximate size: ${BUNDLED_SOFTWARE[i+2]}\n"
                 fi
                 if [[ -n "${BUNDLED_SOFTWARE[i+5]}" ]]; then
-                    HELP_INFO="${HELP_INFO}\nEst. minimum RAM: ${BUNDLED_SOFTWARE[i+5]}"
+                    HELP_INFO="${HELP_INFO}Est. minimum RAM: ${BUNDLED_SOFTWARE[i+5]}\n"
                 fi
                 if [[ -n "${BUNDLED_SOFTWARE[i+4]}" ]]; then
-                    HELP_INFO="${HELP_INFO}\n\n${BUNDLED_SOFTWARE[i+4]}"
+                    HELP_INFO="${HELP_INFO}\n${BUNDLED_SOFTWARE[i+4]}"
                 else
-                    HELP_INFO="${HELP_INFO}\n\nNo additional information is available at this time."
+                    HELP_INFO="${HELP_INFO}\nNo additional information is available at this time."
                 fi
                 break
             fi
@@ -2513,61 +3087,73 @@ if [ "$BUILD_TYPE" = "custom" ]; then
 
     set_bundled_prereqs
 
-    PCIIDS_SIZE="0.1MiB"
-    if $INCLUDE_PCIUTILS; then
-        PCIIDS_SIZE="1.4MiB"
-    fi
-
     # Get option choices (486/586)
-    OPTIONS=$(dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Options" \
-        --no-cancel \
-        --checklist "Select what other options to include. Some of these are benign, some may increase the RAM and disk space requirement considerably.\n* This option would be included in a \"default\" build\n† This option has specific memory requirements (check GitHub repository's README)" $HEIGHT $WIDTH 9 \
-        "cdrom"         "*Kernel-level CD-ROM & DVD-ROM support"                    $(val $ENABLE_CDROM) \
-        "con-fonts"     "*Console fonts pack (0.6MiB)"                              $(val $INCLUDE_CON_FONTS) \
-        "fb"            "*†vesafb & vga16fb framebuffer support"                    $(val $ENABLE_FB) \
-        "fs-btrfs"      "†Kernel-level Btrfs filesystem support"                    $(val $ENABLE_BTRFS) \
-        "fs-exfat"      "*Kernel-level exFAT filesystem support"                    $(val $ENABLE_EXFAT) \
-        "fs-ntfs"       "*Kernel-level NTFS filesystem support"                     $(val $ENABLE_NTFS) \
-        "fs-xfs"        "†Kernel-level XFS filesystem support"                      $(val $ENABLE_XFS) \
-        "grub"          "GRUB 2.x instead of EXTLINUX (4MiB)"                       $(val $USE_GRUB) \
-        "help-verbose"  "*BusyBox verbose --help"                                   $(val $ENABLE_HELP_VERBOSE) \
-        "highmem"       "†Kernel-level high memory support"                         $(val $ENABLE_HIGHMEM) \
-        "loop"          "*Kernel-level loopback device support & losetup"           $(val $ENABLE_LOOP) \
-        "menu"          "*Menu-based bootloader (0.5MiB)"                           $(val $ENABLE_MENU) \
-        "mouse"         "*Kernel-level mouse support"                               $(val $ENABLE_MOUSE) \
-        "no-vdso32"     "*Disable 32-bit vDSO & SEP usage"                          $(val $ENABLE_NO_VDS032) \
-        "pci.ids"       "*PCI IDs database ($PCIIDS_SIZE)"                          $(val $INCLUDE_PCI_IDS) \
-        "pcmcia"        "*Kernel-level PCMCIA support"                              $(val $ENABLE_PCMCIA) \
-        "sata"          "†Kernel-level SATA support"                                $(val $ENABLE_SATA) \
-        "scsi-exp"      "*Kernel-level SCSI media changer & tape drive support"     $(val $ENABLE_SCSI_EXP) \
-        "sound"         "Kernel-level sound support"                                $(val $ENABLE_SOUND) \
-        "usb"           "Kernel-level USB & HID support & lsusb (0.2MiB)"           $(val $ENABLE_USB) \
-        "zswap"         "*Kernel-level zswap support"                               $(val $ENABLE_ZSWAP) \
-        2>&1 >/dev/tty)
+    OPTIONS_DEFAULT=""
+    while true; do
+        OPTIONS_FILTERED=()
+        filter_options
 
-    if [[ $OPTIONS =~ "cdrom" ]];           then ENABLE_CDROM=true;         else ENABLE_CDROM=false;            fi
-    if [[ $OPTIONS =~ "con-fonts" ]];       then INCLUDE_CON_FONTS=true;    else INCLUDE_CON_FONTS=false;       fi
-    if [[ $OPTIONS =~ "fb" ]];              then ENABLE_FB=true;            else ENABLE_FB=false;               fi
-    if [[ $OPTIONS =~ "fs-btrfs" ]];        then ENABLE_BTRFS=true;         else ENABLE_BTRFS=false;            fi
-    if [[ $OPTIONS =~ "fs-exfat" ]];        then ENABLE_EXFAT=true;         else ENABLE_EXFAT=false;            fi
-    if [[ $OPTIONS =~ "fs-ntfs" ]];         then ENABLE_NTFS=true;          else ENABLE_NTFS=false;             fi
-    if [[ $OPTIONS =~ "fs-xfs" ]];          then ENABLE_XFS=true;           else ENABLE_XFS=false;              fi
-    if [[ $OPTIONS =~ "grub" ]];            then USE_GRUB=true;             else USE_GRUB=false;                fi
-    if [[ $OPTIONS =~ "help-verbose" ]];    then ENABLE_HELP_VERBOSE=true;  else ENABLE_HELP_VERBOSE=false;     fi
-    if [[ $OPTIONS =~ "highmem" ]];         then ENABLE_HIGHMEM=true;       else ENABLE_HIGHMEM=false;          fi
-    if [[ $OPTIONS =~ "loop" ]];            then ENABLE_LOOP=true;          else ENABLE_LOOP=false;             fi
-    if [[ $OPTIONS =~ "menu" ]];            then ENABLE_MENU=true;          else ENABLE_MENU=false;             fi
-    if [[ $OPTIONS =~ "mouse" ]];           then ENABLE_MOUSE=true;         else ENABLE_MOUSE=false;            fi
-    if [[ $OPTIONS =~ "no-vdso32" ]];       then ENABLE_NO_VDS032=true;     else ENABLE_NO_VDS032=false;        fi
-    if [[ $OPTIONS =~ "pci.ids" ]];         then INCLUDE_PCI_IDS=true;      else INCLUDE_PCI_IDS=false;         fi
-    if [[ $OPTIONS =~ "pcmcia" ]];          then ENABLE_PCMCIA=true;        else ENABLE_PCMCIA=false;           fi
-    if [[ $OPTIONS =~ "sata" ]];            then ENABLE_SATA=true;          else ENABLE_SATA=false;             fi
-    if [[ $OPTIONS =~ "scsi-exp" ]];        then ENABLE_SCSI_EXP=true;      else ENABLE_SCSI_EXP=false;         fi
-    if [[ $OPTIONS =~ "sound" ]];           then ENABLE_SOUND=true;         else ENABLE_SOUND=false;            fi
-    if [[ $OPTIONS =~ "usb" ]];             then ENABLE_USB=true;           else ENABLE_USB=false;              fi
-    if [[ $OPTIONS =~ "zswap" ]];           then ENABLE_ZSWAP=true;         else ENABLE_ZSWAP=false;            fi
+        CHOICES=$(dialog --clear \
+            --backtitle "SHORK 486 Build Configurator" \
+            --title "Options" \
+            --no-cancel \
+            --help-button \
+            --help-status \
+            --default-item "$OPTIONS_DEFAULT" \
+            --checklist "Select what other options to include. Selecting \"Help\" will explain what the selected item means for you and SHORK's system requirements.\n* This option would be included in a \"default\" build\n† This option has notable memory requirements to note" $HEIGHT $WIDTH 8 \
+            "${OPTIONS_FILTERED[@]}" \
+            2>&1 >/dev/tty)
+        ACTION=$?
+
+        SELECTED=" ${CHOICES//\"/} "
+        if [[ $ACTION -eq 2 ]]; then
+            OPTIONS_DEFAULT="${SELECTED# HELP }"
+            OPTIONS_DEFAULT="${OPTIONS_DEFAULT%% *}"
+            SELECTED=" ${SELECTED# HELP $OPTIONS_DEFAULT} "
+        fi
+
+        # Update INCLUDE_* vars
+        for (( i = 0; i < ${#OPTIONS[@]}; i += 7 )); do
+            NAME="${OPTIONS[i]}"
+            VAR="${OPTIONS[i+6]}"
+            if [[ "$SELECTED" == *" $NAME "* ]]; then
+                declare -g "$VAR=true"
+            else
+                declare -g "$VAR=false"
+            fi
+        done
+
+        # Only finish if not showing a help dialog
+        if [[ $ACTION -ne 2 ]]; then
+            break
+        fi
+
+        # Show help dialog
+        HELP_INFO=""
+        for (( i = 0; i < ${#OPTIONS[@]}; i += 7 )); do
+            if [[ "${OPTIONS[i]}" == "$OPTIONS_DEFAULT" ]]; then
+                if [[ -n "${OPTIONS[i+3]}" ]]; then
+                    HELP_INFO="Commands: ${OPTIONS[i+3]}\n"
+                fi
+                if [[ -n "${OPTIONS[i+2]}" ]]; then
+                    HELP_INFO="${HELP_INFO}Approximate size: ${OPTIONS[i+2]}\n"
+                fi
+                if [[ -n "${OPTIONS[i+5]}" ]]; then
+                    HELP_INFO="${HELP_INFO}Est. minimum RAM: ${OPTIONS[i+5]}\n"
+                fi
+                if [[ -n "${OPTIONS[i+4]}" ]]; then
+                    HELP_INFO="${HELP_INFO}\n${OPTIONS[i+4]}"
+                else
+                    HELP_INFO="${HELP_INFO}\nNo additional information is available at this time."
+                fi
+                break
+            fi
+        done
+        dialog --clear \
+            --backtitle "SHORK 486 Build Configurator" \
+            --title "Help: $OPTIONS_DEFAULT" \
+            --msgbox "$HELP_INFO" 12 $WIDTH
+    done
 fi
 
 
@@ -2599,366 +3185,5 @@ fi
 
 
 
-# Advisory - +INCLUDE_AUTOCONF/-INCLUDE_AUTOMAKE
-if [ "$INCLUDE_AUTOCONF" = true ] && [ "$INCLUDE_AUTOMAKE" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_AUTOCONF/-INCLUDE_AUTOMAKE" \
-        --yes-label "Include GNU Automake" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include GNU Autoconf but exclude GNU Automake. Autoconf will still work on its own for packages that include a pre-generated Makefile.in file, but autoreconf will fail on packages that only provide a Makefile.am file. This is common when working with Git checkouts rather than release tarballs." \
-        8 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_AUTOMAKE=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_BTRFS_PROGS/-ENABLE_BTRFS
-if [ "$INCLUDE_BTRFS_PROGS" = true ] && [ "$ENABLE_BTRFS" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_BTRFS_PROGS/-ENABLE_BTRFS" \
-        --yes-label "Include kernel support" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include btrfs-progs but exclude kernel-level Btrfs filesystem support. You will be able to create, format and repair Btrfs volumes, but the system will not be able to mount them." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_BTRFS=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_EXFATPROGS/-ENABLE_EXFAT
-if [ "$INCLUDE_EXFATPROGS" = true ] && [ "$ENABLE_EXFAT" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_EXFATPROGS/-ENABLE_EXFAT" \
-        --yes-label "Include kernel support" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include exfatprogs but exclude kernel-level exFAT filesystem support. You will be able to create, format and repair exFAT volumes, but the system will not be able to mount them." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_EXFAT=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_FDUTILS/-INCLUDE_MTOOLS
-if [ "$INCLUDE_FDUTILS" = true ] && [ "$INCLUDE_MTOOLS" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_FDUTILS/-INCLUDE_MTOOLS" \
-        --yes-label "Include Mtools" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include fdutils but exclude GNU Mtools. Most fdutils programs will work without it, but superformat and xdfcopy require Mtools at runtime and will not function without it." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_MTOOLS=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_NASM/-INCLUDE_GCC
-if [ "$INCLUDE_NASM" = true ] && [ "$INCLUDE_GCC" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_NASM/-INCLUDE_GCC" \
-        --yes-label "Include GCC + binutils + musl" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include NASM but exclude GCC + binutils + musl. Whilst NASM will work without it, SHORK will lack a linker to produce a final binary from NASM's ELF output. If you only intend to produce flat binaries, use ndisasm or provide your own linker, you may ignore this advisory. Otherwise, including GCC + binutils + musl will provide a linker to use." \
-        9 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_GCC=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_NTFSPROGS_PLUS/-ENABLE_NTFS
-if [ "$INCLUDE_NTFSPROGS_PLUS" = true ] && [ "$ENABLE_NTFS" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_NTFSPROGS_PLUS/-ENABLE_NTFS" \
-        --yes-label "Include kernel support" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include ntfsprogs-plus but exclude kernel-level NTFS filesystem support. You will be able to create, format and repair NTFS volumes, but the system will not be able to mount them." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_NTFS=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-# Advisory - +INCLUDE_XFSPROGS/-ENABLE_XFS
-if [ "$INCLUDE_XFSPROGS" = true ] && [ "$ENABLE_XFS" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Advisory - +INCLUDE_XFSPROGS/-ENABLE_XFS" \
-        --yes-label "Include kernel support" \
-        --no-label "Ignore" \
-        --yesno "You have chosen to include xfsprogs but exclude kernel-level XFS filesystem support. You will be able to create, format and repair XFS volumes, but the system will not be able to mount them." \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_XFS=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        :
-    fi
-fi
-
-
-
-# Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_PERL
-if [ "$INCLUDE_AUTOCONF" = true ] && [ "$INCLUDE_PERL" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_PERL" \
-        --yes-label "Include Perl" \
-        --no-label "Exclude GNU Autoconf" \
-        --yesno "You have chosen to include GNU Autoconf but not include Perl. GNU Autoconf is a Perl-based tool, thus requires the Perl interpreter to function. Do you wish to include Perl, or exclude GNU Autoconf?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_PERL=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_AUTOCONF=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_M4
-if [ "$INCLUDE_AUTOCONF" = true ] && [ "$INCLUDE_M4" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_AUTOCONF/-INCLUDE_M4" \
-        --yes-label "Include GNU m4" \
-        --no-label "Exclude GNU Autoconf" \
-        --yesno "You have chosen to include GNU Autoconf but not include GNU m4. GNU Autoconf makes use of m4 macros, thus requires a m4 macro processor. Do you wish to include GNU m4, or exclude GNU Autoconf?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_M4=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_AUTOCONF=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_AUTOMAKE/-INCLUDE_PERL
-if [ "$INCLUDE_AUTOMAKE" = true ] && [ "$INCLUDE_PERL" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_AUTOMAKE/-INCLUDE_PERL" \
-        --yes-label "Include Perl" \
-        --no-label "Exclude GNU Automake" \
-        --yesno "You have chosen to include GNU Automake but not include Perl. GNU Automake is a Perl-based tool, thus requires the Perl interpreter to function. Do you wish to include Perl, or exclude GNU Automake?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_PERL=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_AUTOMAKE=false
-    fi
-fi
-
-# Conflict Resolution - +ENABLE_SERIAL_CON/+ENABLE_MENU
-if [ "$ENABLE_SERIAL_CON" = true ] && [ "$ENABLE_MENU" = true ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +ENABLE_SERIAL_CON/+ENABLE_MENU" \
-        --yes-label "Serial console" \
-        --no-label "Menu-based bootloader" \
-        --yesno "You have chosen to enable \"serial console mode\" and \"menu-based bootloader\". A menu-based bootloader is inoperable when using SHORK through a serial console. Do you want to keep serial console mode enabled, or disable it and keep a menu-based bootloader?" \
-        8 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_MENU=false
-    elif [[ $CHOICE -eq 1 ]]; then
-        ENABLE_SERIAL_CON=false
-        SERIAL_CON_PORT="ttyS0"
-    fi
-fi
-
-# Conflict Resolution - +FIX_EXTLINUX/+USE_GRUB
-if [ "$FIX_EXTLINUX" = true ] && [ "$USE_GRUB" = true ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +FIX_EXTLINUX/+USE_GRUB" \
-        --yes-label "EXTLINUX" \
-        --no-label "GRUB" \
-        --yesno "You have chosen to enable \"patched EXTLINUX\" and selected \"GRUB 2.x instead of EXTLINUX\". Please confirm which bootloader you wish to use." \
-        6 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        USE_GRUB=false
-    elif [[ $CHOICE -eq 1 ]]; then
-        FIX_EXTLINUX=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_GPM/-ENABLE_MOUSE
-if [ "$INCLUDE_GPM" = true ] && [ "$ENABLE_MOUSE" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_GPM/-ENABLE_MOUSE" \
-        --yes-label "Enable support" \
-        --no-label "Exclude gpm" \
-        --yesno "You have chosen to enable gpm console mouse but disable kernel-level mouse support. Kernel-level support is required for gpm to work. Do you wish to enable the required support, or exclude gpm?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_MOUSE=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_GPM=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_FB
-if [ "$INCLUDE_SHORKGUI" = true ] && [ "$ENABLE_FB" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_FB" \
-        --yes-label "Enable FB" \
-        --no-label "Exclude SHORKGUI" \
-        --yesno "You have chosen to include SHORKGUI but not enable vesafb and vga16fb framebuffer support. A framebuffer is required to start an X server for the GUI. Do you wish to enable the required support, or exclude SHORKGUI?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_FB=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_SHORKGUI=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_MOUSE
-if [ "$INCLUDE_SHORKGUI" = true ] && [ "$ENABLE_MOUSE" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_SHORKGUI/-ENABLE_MOUSE" \
-        --yes-label "Enable support" \
-        --no-label "Exclude SHORKGUI" \
-        --yesno "You have chosen to enable SHORKGUI but disable kernel-level mouse support. Kernel-level support is required for SHORKGUI to work correctly. Do you wish to enable the required support, or exclude SHORKGUI?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_MOUSE=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_SHORKGUI=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_MPG321/-ENABLE_SOUND
-if [ "$INCLUDE_MPG321" = true ] && [ "$ENABLE_SOUND" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_MPG321/-ENABLE_SOUND" \
-        --yes-label "Enable sound" \
-        --no-label "Exclude mpg321" \
-        --yesno "You have chosen to include mpg321 and but not enable kernel-level sound support. Kernel-level sound support is required for mpg321 to produce audio. Do you wish to enable the required support, or exclude mpg321?" \
-        7 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_SOUND=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_MPG321=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_MT_ST/-ENABLE_SCSI_EXP
-if [ "$INCLUDE_MT_ST" = true ] && [ "$ENABLE_SCSI_EXP" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_MT_ST/-ENABLE_SCSI_EXP" \
-        --yes-label "Enable support" \
-        --no-label "Exclude tools" \
-        --yesno "You have chosen to enable \"tape drive tools\" but disable \"kernel-level SCSI media changer & tape drive support\". Kernel-level support is required for the tape drive tools to work. Do you wish to enable the required support, or exclude the tools?" \
-        8 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_SCSI_EXP=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_MT_ST=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_PCMCIAUTILS/-ENABLE_PCMCIA
-if [ "$INCLUDE_PCMCIAUTILS" = true ] && [ "$ENABLE_PCMCIA" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_PCMCIAUTILS/-ENABLE_PCMCIA" \
-        --yes-label "Enable support" \
-        --no-label "Exclude utilities" \
-        --yesno "You have chosen to include PCMCIA utilities but disable kernel-level PCMCIA support. Do you wish to enable the required support, or exclude the utilities?" \
-        6 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        ENABLE_PCMCIA=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_PCMCIAUTILS=false
-    fi
-fi
-
-# Conflict Resolution - +INCLUDE_XFSPROGS/-INCLUDE_UTIL_LINUX
-if [ "$INCLUDE_XFSPROGS" = true ] && [ "$INCLUDE_UTIL_LINUX" = false ]; then
-    dialog --clear \
-        --backtitle "SHORK 486 Build Configurator" \
-        --title "Conflict Resolution - +INCLUDE_XFSPROGS/-INCLUDE_UTIL_LINUX" \
-        --yes-label "Include util-linux" \
-        --no-label "Exclude xfsprogs" \
-        --yesno "You have chosen to include xfsprogs but exclude util-linux. util-linux's findmnt is required by some xfsprogs' programs to correctly function." \
-        6 "$WIDTH"
-
-    CHOICE=$?
-
-    if [[ $CHOICE -eq 0 ]]; then
-        INCLUDE_UTIL_LINUX=true
-    elif [[ $CHOICE -eq 1 ]]; then
-        INCLUDE_XFSPROGS=false
-    fi
-fi
+check_advisors
+check_conflicts

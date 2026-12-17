@@ -1,6 +1,6 @@
 # SHORK 486, 586, DISC & DISKETTE
 
-**SHORK 486** is a free and open-source operating system for 486 and 586/Pentium (P5) era vintage personal computers! It is a 32-bit Linux distribution aiming to be lean yet functional, giving such retro hardware the best chance possible to run modern, updated software. A "default" SHORK 486 system aims to work with at least 16MiB of system memory and take up no more than ~150MiB on your disk. Despite those constraints, this experience includes [Linux kernel 7.3.9](KERNEL.md), a BusyBox userspace with many typical Linux commands, custom SHORK Utilities such as SHORKDIR (TUI file browser) and SHORKFETCH (*fetch utility), a terminal multiplexer, a C compiler, Lua intepreter, Python 3.4-syntax interpreter and dialog for shell TUI widgets, a text web browser, FTP, NTP, SCP/SSH, Telnet and TFTP clients and servers, Git source control client, ed, Mg, nano and vi editors, a spreadsheet editor, over 20 terminal games (minesweeper-clone, nbsdgames, NetHack and tetris-clone), FAT12/16/32, exFAT, ext2/3/4 and NTFS filesystem support and tools, IDE and SCSI CD-ROM and DVD-ROM support, SCSI tape drive support, ISA, PCI and PCMCIA Ethernet, support for most major national keyboard layouts, and a cute ASCII shark welcome screen!
+**SHORK 486** is a free and open-source operating system for 486 and 586/Pentium (P5) era vintage personal computers! It is a 32-bit Linux distribution aiming to be lean yet functional, giving such retro hardware the best chance possible to run modern, updated software. A "default" SHORK 486 system aims to work with at least 16MiB of system memory and take up no more than ~150MiB on your disk. Despite those constraints, this experience includes [Linux kernel 7.3.9](KERNEL.md), a BusyBox userspace with many typical Linux commands, custom SHORK Utilities such as SHORKDIR (TUI file browser) and SHORKFETCH (*fetch utility), a terminal multiplexer, a C compiler, Lua intepreter, Python 3.4-syntax interpreter and dialog for shell TUI widgets, a text web browser, FTP, NTP, SCP/SSH, Telnet and TFTP clients and servers, Git source control client, ed, Mg, nano and vi editors, a spreadsheet editor, over 20 terminal games (minesweeper-clone, nbsdgames, NetHack and tetris-clone), FAT12/16/32, exFAT, ext2/3/4 and NTFS filesystem support and tools, PATA and SCSI CD-ROM and DVD-ROM support, SCSI tape drive support, ISA, PCI and PCMCIA Ethernet, support for most major national keyboard layouts, and a cute ASCII shark welcome screen!
 
 A build configurator is available to alter the SHORK 486 Operating System to your liking. For example, you can select the "mini" variant that requires just 8MiB RAM and ~8MiB disk space, whilst still including most typical commands as before, some custom SHORK Utilities, and the ed and vi editors. You can also configure SHORK 486 for symmetric multiprocessing support, multi-user support and serial console use, and pick and choose specific software and other features to include. Versions of SHORK 486 that can be optimised specifically for 5x86/K5/Pentium (**SHORK 586**), burned to a CD (**SHORK DISC**) or small enough to fit on a 1.44MB floppy diskette (**SHORK DISKETTE**) are also available. **Suggestions, feedback, and observations/opinions on performance wanted!**
 
@@ -111,7 +111,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
     * Mini: 8MiB RAM
     * Micro: 7MiB RAM
     * _**Note:** Add ~2MiB to RAM requirement to all except Max if symmetric multiprocessing support is enabled with no swap memory_
-* IDE or SCSI disk: 
+* PATA or SCSI disk: 
     * **Default: 150MiB**
     * Max: 690MiB
     * Plus: 670MiB
@@ -339,7 +339,7 @@ SHORK 486/586 _can_ be used on some newer hardware if you so desire, but there a
 
 * A default SHORK 486/586 system will not recognise more than ~875MiB of memory. The "highmem" configuration option is available to address this, though the minimum system memory requirement is raised to 24MiB/16MiB + 8MiB swap.
 
-* A default SHORK 486/586 system only supports IDE or SCSI hard drives. The "sata" configuration option is available to address this, though the recommended system memory amount is raised to 24MiB/16MiB + 8MiB swap.
+* A default SHORK 486/586 system only supports PATA or SCSI hard drives. The "sata" configuration option is available to address this, though the recommended system memory amount is raised to 24MiB/16MiB + 8MiB swap.
 
 _The planned SHORK 686 will make these modern system-orientated options obsolete in the future._
 
@@ -676,9 +676,9 @@ EXTLINUX (SHORK 486/586), ISOLINUX (SHORK DISC) and SYSLINUX (SHORK DISKETTE) ar
 
 * **fb**: Adds vesafb and vga16fb framebuffer support and enables BusyBox's `fbset` and `fbsplash` implementations. This allows a framebuffer device to be created when supported hardware is present, which in turn allows an X server to run, and gives applications per-pixel read/write capabilities. `shorkset` will also be able to offer VBE-style resolutions for vesafb, and other framebuffer-specific settings.
 
-* **fs-btrfs**: Adds kernel-level Btrfs filesystem support. Its inclusion notably increasing the kernel image size by about ~630KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
+* **fs-btrfs**: Adds kernel-level Btrfs filesystem support. Its inclusion notably increasing the kernel image size by ~630KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 
-* **fs-xfs**: Adds kernel-level XFS filesystem support. Its inclusion notably increasing the kernel image size by about ~400KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
+* **fs-xfs**: Adds kernel-level XFS filesystem support. Its inclusion notably increasing the kernel image size by ~400KiB. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 
 * **grub**: Uses a GRUB 2.x bootloader instead of EXTLINUX. GRUB may be more familiar to modern Linux users, but it requires approximately 12MiB more space than EXTLINUX. The build script overrides this option if you said "Yes" to using SHORK's patched fork of EXTLINUX.
 
@@ -686,13 +686,17 @@ EXTLINUX (SHORK 486/586), ISOLINUX (SHORK DISC) and SYSLINUX (SHORK DISKETTE) ar
 
 * **no-vdso32**: Adds `vdso32=0` to the Linux kernel command line to disable 32-bit vDSO and its SEP-based (SYSENTER/SYSEXIT) syscall path in favour of the universal `int $0x80`. This is enabled by default as it does not affect 486/586 performance but prevents a kernel panic with Intel Pentium Pro and Socket 8 Pentium II OverDrive processors that report SEP via CPUID but in fact do not work with it. If you plan to use SHORK 486/586 on 'real' Intel Pentium II or newer processors, you can disable this for a marginal performance gain.
 
-* **pci.ids**: Includes a database of graphics card PCI vendor and device IDs. It is safe to exclude it, but `shorkfetch` will not be able to identify any installed graphics cards.
+* **pci.ids**: Includes a PCI vendor:device ID database. If pciutils is included, the full ~1.4MiB database will be included so `lspci` can identify PCI/PCIe devices in general. Otherwise, a graphics card-only 0.1MiB database is included just for `shorkfetch`'s "GPU" field. It is safe to exclude this database, but the aforementioned programs will lose their ability to identify devices.
 
-* **pcmcia**: Adds kernel-level CardBus/PCMCIA/PC Card support. It is primarily needed to support PCMCIA-based network controllers for laptops or unique desktop PCs like the IBM PS/2 E. For most desktop PCs, it is safe to exclude it.
+* **pcmcia**: Adds kernel-level PCMCIA (PC Card and CardBus) support, and provides Linux modules/drivers for various PCMCIA bridges and networking cards (if Ethernet networking support is also enabled). If you are using a computer without PCMCIA slots, you might as well exclude it for a little extra disk space.
 
-* **sata**: Adds kernel-level SATA AHCI support. This is provided in case someone wanted to try SHORK 486/586 on a more modern system with SATA devices, or has installed a PCI-based SATA controller in a '90s system. **It is not needed for most '90s hardware**. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
+* **preempt-full**: Enables the kernel's full preemption model instead of none. Whilst not strictly required (except for SMP-enabled configurations), a preemptive kernel's scheduler can interrupt a task running non-critical kernel code and switch to another. This can improve responsiveness and prevent stalls under load. However, full preemption increases the kernel image size by ~48KiB, so you can disable it for a little extra space and memory headroom if you are happy with the trade-offs.
+
+* **sata**: Adds kernel-level AHCI SATA support. This is provided in case someone wanted to try SHORK 486/586 on a more modern system with SATA controller capable of AHCI mode. **It is not needed for most '90s hardware**. Its RAM requirements are 24MiB with no swap or 16MiB with 8MiB swap.
 
 * **usb**: Adds kernel-level USB and HID support and enables BusyBox's `lsusb` implementation. This is provided in case someone wanted to try SHORK 486/586 on a system with USB peripherals and/or mass storage devices.
+
+* **zswap**: Adds kernel-level zswap support. zswap allows memory pages to be compressed into a pool in RAM rather than immediately swapped to disk. This reduces disk access from swapping, but compression and decompression costs CPU time in return. Enable or disable this to go easier on the disk or CPU, respectively.
 
 ### Build automation
 

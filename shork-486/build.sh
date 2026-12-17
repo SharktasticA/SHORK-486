@@ -638,6 +638,7 @@ USE_TORVALDS=false
 
 ENABLE_BTRFS=false
 ENABLE_CDROM=false
+ENABLE_DMI=false
 ENABLE_EPOLL=false
 ENABLE_EVDEV=false
 ENABLE_EXFAT=false
@@ -657,6 +658,7 @@ ENABLE_NFS=false
 ENABLE_NO_VDS032=true
 ENABLE_NTFS=false
 ENABLE_PCMCIA=false
+ENABLE_PREEMPT_FULL=false
 ENABLE_SATA=false
 ENABLE_SCSI_EXP=false
 ENABLE_SERIAL_CON=false
@@ -664,6 +666,7 @@ ENABLE_SMP=false
 ENABLE_SOUND=false
 ENABLE_SYSVIPC=false
 ENABLE_TASKSTATS=false
+ENABLE_UNICODE_CF=false
 ENABLE_USB=false
 ENABLE_VM86=false
 ENABLE_XFS=false
@@ -930,14 +933,19 @@ if [ "$INCLUDE_BTRFS_PROGS" = true ] || [ "$INCLUDE_DOSEMU2" = true ] ||
     ENABLE_NET_BASE=true
 fi
 
-# Ensure SCSI_EXT is enabled with MT_ST
-if [ "$INCLUDE_MT_ST" = true ]; then
-    ENABLE_SCSI_EXP=true
-fi
-
 # Ensure PERL is included with AUTOMAKE
 if [ "$INCLUDE_AUTOMAKE" = true ]; then
     INCLUDE_PERL=true
+fi
+
+# Ensure PREEMPT_FULL is included with SMP
+if [ "$ENABLE_SMP" = true ]; then
+    ENABLE_PREEMPT_FULL=true
+fi
+
+# Ensure SCSI_EXT is enabled with MT_ST
+if [ "$INCLUDE_MT_ST" = true ]; then
+    ENABLE_SCSI_EXP=true
 fi
 
 # Ensure UTIL_LINUX is included with XFSPROGS
@@ -5779,15 +5787,15 @@ configure_kernel()
                 FRAGS+="${CONFIGS_DIR}/linux/linux.config.block.frag "
             fi
         fi
+        
+        if $ENABLE_DMI; then
+            echo -e "${GREEN}Enabling kernel-level DMI support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.dmi.frag "
+        fi
 
         if $ENABLE_EPOLL; then
             echo -e "${GREEN}Enabling kernel-level eventpoll support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.epoll.frag "
-        fi
-        
-        if $ENABLE_FB; then
-            echo -e "${GREEN}Enabling vesafb & vga16fb framebuffer support...${RESET}"
-            FRAGS+="${CONFIGS_DIR}/linux/linux.config.fb.frag "
         fi
 
         if $ENABLE_EVDEV; then
@@ -5798,6 +5806,11 @@ configure_kernel()
         if $ENABLE_EXFAT; then
             echo -e "${GREEN}Enabling kernel-level exFAT filesystem support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.exfat.frag "
+        fi
+        
+        if $ENABLE_FB; then
+            echo -e "${GREEN}Enabling vesafb & vga16fb framebuffer support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.fb.frag "
         fi
 
         if $ENABLE_HIGHMEM; then
@@ -5855,6 +5868,11 @@ configure_kernel()
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.pcmcia.frag "
         fi
 
+        if $ENABLE_PREEMPT_FULL; then
+            echo -e "${GREEN}Enabling full kernel preemption model...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.preempt-full.frag "
+        fi
+
         if $ENABLE_SATA; then
             echo -e "${GREEN}Enabling kernel-level SATA support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.sata.frag "
@@ -5883,6 +5901,11 @@ configure_kernel()
         if $ENABLE_TASKSTATS; then
             echo -e "${GREEN}Enabling kernel-level taskstats support...${RESET}"
             FRAGS+="${CONFIGS_DIR}/linux/linux.config.taskstats.frag "
+        fi
+
+        if $ENABLE_UNICODE_CF; then
+            echo -e "${GREEN}Enabling kernel-level Unicode casefolding support...${RESET}"
+            FRAGS+="${CONFIGS_DIR}/linux/linux.config.unicode-cf.frag "
         fi
 
         if $ENABLE_USB; then
@@ -6066,6 +6089,9 @@ compile_kernel()
 
     echo -e "${GREEN}Applying 7.0.x_vga16fb-force-ega-fix patch...${RESET}"
     patch -p1 < "${PATCHES_DIR}/linux/7.0.x/7.0.x_vga16fb-force-ega-fix.patch"
+
+    echo -e "${GREEN}Applying 7.0.x_allow-preempt-none patch...${RESET}"
+    patch -p1 < "${PATCHES_DIR}/linux/7.0.x/7.0.x_allow-preempt-none.patch"
 
     if [[ "$LINUX_VER" == 7.4* ]]; then
         echo -e "${GREEN}Applying 7.4.x_vgacon-noblink patch...${RESET}"
@@ -13703,6 +13729,12 @@ get_installed_progs_feats()
         else
             EXCLUDED_FEATURES+=("kernel-level CD-ROM & DVD-ROM support")
         fi
+
+        if $ENABLE_DMI; then
+            INCLUDED_FEATURES+=("kernel-level DMI support")
+        else
+            EXCLUDED_FEATURES+=("kernel-level DMI support")
+        fi
     
         if $ENABLE_EPOLL; then
             INCLUDED_FEATURES+=("kernel-level eventpoll support")
@@ -13794,6 +13826,12 @@ get_installed_progs_feats()
             EXCLUDED_FEATURES+=("kernel-level PCMCIA support")
         fi
 
+        if $ENABLE_PREEMPT_FULL; then
+            INCLUDED_FEATURES+=("full kernel preemption model")
+        else
+            EXCLUDED_FEATURES+=("full kernel preemption model")
+        fi
+
         if $ENABLE_SATA; then
             INCLUDED_FEATURES+=("kernel-level SATA support")
         else
@@ -13822,6 +13860,12 @@ get_installed_progs_feats()
             INCLUDED_FEATURES+=("kernel-level taskstats support")
         else
             EXCLUDED_FEATURES+=("kernel-level taskstats support")
+        fi
+
+        if $ENABLE_UNICODE_CF; then
+            INCLUDED_FEATURES+=("kernel-level Unicode casefolding support")
+        else
+            EXCLUDED_FEATURES+=("kernel-level Unicode casefolding support")
         fi
 
         if $ENABLE_USB; then
