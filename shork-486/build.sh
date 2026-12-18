@@ -8197,8 +8197,8 @@ get_console_fonts()
     fi
 
     echo -e "${GREEN}Downloading console-setup...${RESET}"
-    DIR="console-setup"
-    ARC="${DIR}_${CON_SETUP_VER}.tar.xz"
+    DIR="console-setup-${CON_SETUP_VER}"
+    ARC="console-setup_${CON_SETUP_VER}.tar.xz"
     URI="${CON_SETUP_SRC}/${ARC}"
 
     # Download source
