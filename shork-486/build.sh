@@ -15349,7 +15349,7 @@ if $INCLUDE_XFSPROGS; then
         "/usr" \
         "--build=$("${HOST_CC}" -dumpmachine) --disable-shared --disable-scrub --enable-editline=yes --disable-gettext --disable-healer --with-systemd-unit-dir=no --with-crond-dir=no --with-udev-rule-dir=no BUILD_CC=${HOST_CC} BUILD_CFLAGS=-O2 CXX='${CXX_STATIC}' CXXFLAGS='${CFLAGS_NOPIE} -ffunction-sections -fdata-sections'" \
         "-Dhist_init=xfs_hist_init" \
-        "" \
+        "-Wl,-u,tgetent -Wl,-u,tgetnum -Wl,-u,tgetstr -Wl,-u,tgetflag -Wl,-u,tgoto -Wl,-u,tputs -lncursesw" \
         "-lncursesw -lpthread -Wl,--end-group"
     init_dyn_swap "${DESTDIR}/usr/sbin/xfs_repair" 32
 fi
