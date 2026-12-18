@@ -462,7 +462,8 @@ MAKE_SRC="https://ftp.gnu.org/gnu/make"
 MAKE_VER="4.4.1"
 
 MEMTESTER_SRC_1="https://fossies.org/linux/misc"
-MEMTESTER_SRC_2="https://pyropus.ca./software/memtester/old-versions"
+MEMTESTER_SRC_2="https://pyropus.ca/software/memtester/old-versions"
+MEMTESTER_SRC_3="https://mirrors.mit.edu/macports/distfiles/memtester"
 MEMTESTER_VER="4.7.1"
 
 MG_SRC="https://github.com/troglobit/mg.git"
@@ -9549,7 +9550,8 @@ get_memtester()
     ARC="${DIR}.tar.gz"
 
     # Download source
-    wget_download "" "${MEMTESTER_SRC_1}/${ARC}" "${MEMTESTER_SRC_2}/${ARC}"
+    wget_download "" "${MEMTESTER_SRC_1}/${ARC}" \
+        "${MEMTESTER_SRC_2}/${ARC}" "${MEMTESTER_SRC_3}/${ARC}"
 
     # Extract source
     if [ -d $DIR ]; then
