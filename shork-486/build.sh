@@ -805,17 +805,17 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-# Import build configuration if config.sh was used
-if [[ -f .env ]]; then
-    DOTENV_USED=true
-    source .env
-fi
-
-# If in Docker, make sure that the target distro is Debian
+# If in Docker, make sure that the default target distro is Debian
 if [ -n "$IN_DOCKER" ] && [ "$IS_DEBIAN" = false ]; then
     IS_ARCH=false
     IS_DEBIAN=true
     IS_FEDORA=false
+fi
+
+# Import build configuration if config.sh was used
+if [[ -f .env ]]; then
+    DOTENV_USED=true
+    source .env
 fi
 
 
