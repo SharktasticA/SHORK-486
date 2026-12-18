@@ -5,9 +5,9 @@ RUN dnf -y --setopt=install_weak_deps=False install \
     docbook-utils-pdf docbook2X dosfstools e2fsprogs file flex fontconfig \
     gawk gcc genisoimage gettext git gperf grub2-common grub2-pc kpartx \
     libffi-devel libtool libuuid-devel make meson mkfontscale nasm \
-    ncurses-devel ninja-build patch perl pciutils python3 qemu-img sudo \
-    syslinux-extlinux syslinux-nonlinux texinfo util-linux wget \
-    xorg-x11-font-utils
+    ncurses-devel ninja-build patch perl pciutils python3 \
+    python-unversioned-command qemu-img sudo syslinux-extlinux \
+    syslinux-nonlinux texinfo util-linux wget xorg-x11-font-utils
 
 WORKDIR /var/shork-486
 
