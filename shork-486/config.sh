@@ -1990,7 +1990,7 @@ CONFLICTS=(
         "Exclude SHORKGUI"
         "ENABLE_FB=true"
         "INCLUDE_SHORKGUI=false"
-        "A framebuffer is required for SHORKGUI's X server."
+        "A framebuffer is generally required for SHORKGUI's X server."
 
     "INCLUDE_SHORKGUI" "ENABLE_MOUSE"
         "SHORKGUI" "kernel-level mouse support"
@@ -2383,14 +2383,6 @@ if [[ "$ID" == "shork-"*86 ]]; then
             TARGET_SWAP=$MICRO_DEF_SWAP
             ENABLE_BOOT_PART=false
             ENABLE_DYN_SWAP=false
-        fi
-    elif [ "$BUILD_TYPE" == "custom" ]; then
-        CURR_MIN_DISK=$CUSTOM_MIN_DISK
-        if [ "$BUILD_TYPE" != "$PREV_BUILD_TYPE" ]; then
-            TARGET_DISK=$CUSTOM_MIN_DISK
-            TARGET_SWAP=$CUSTOM_DEF_SWAP
-            ENABLE_BOOT_PART=true
-            ENABLE_DYN_SWAP=true
         fi
     fi
 
