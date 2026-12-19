@@ -235,13 +235,13 @@ CON_DATA_VER="1.12"
 CON_SETUP_SRC="http://deb.debian.org/debian/pool/main/c/console-setup"
 CON_SETUP_VER="1.250"
 
-CSCOPE_SRC="https://git.code.sf.net/p/cscope/cscope cscope-cscope"
+CSCOPE_SRC="https://git.code.sf.net/p/cscope/cscope"
 CSCOPE_VER="15.9"
 CTAGS_SRC="https://github.com/universal-ctags/ctags.git"
 CTAGS_VER="6.2.1"
 
 CTRIS_SRC="https://github.com/MitchelPaulin/CTris.git"
-CTRIS_VER="4cf68a9"
+CTRIS_VER="4cf68a9aecff755cb0121c7e16ee2b75468268b3"
 
 CURL_SRC="https://curl.se/download"
 CURL_VER="8.23.0"
@@ -325,6 +325,7 @@ IBM3161_FONT_SRC="https://github.com/wyatt8740/IBM3161-font.git"
 IBM3161_FONT_VER="1.0"
 
 INCONSOLATA_SRC="https://github.com/xeechou/Inconsolata-psf.git"
+INCONSOLATA_VER="75778a3d5b0a05cb492d51120b055e91672b3bf8"
 
 INDENT_SRC="https://ftp.gnu.org/gnu/indent"
 INDENT_VER="2.2.13"
@@ -346,6 +347,9 @@ KBD_VER="2.10.0"
 KRB5_SRC="https://kerberos.org/dist/krb5"
 KRB5_DIST="1.22"
 KRB5_VER="1.22.2"
+
+LAPIFETCH_SRC="https://github.com/asunyan-dev/lapifetch.git"
+LAPIFETCH_VER="119921a10ef542005054821fb45e19c6e88e3453"
 
 LIBAO_SRC="https://github.com/xiph/libao.git"
 LIBAO_VER="1.2.2"
@@ -520,6 +524,9 @@ NPTH_VER="1.8"
 NTFSPROGS_PLUS_SRC="https://github.com/ntfsprogs-plus/ntfsprogs-plus.git"
 NTFSPROGS_PLUS_VER="1.0.0"
 
+ONEKO_SRC="https://github.com/tie/oneko.git"
+ONEKO_VER="5bbb5113fb30eda4dc5ba74718b2de1979139587"
+
 OPENSSL_SRC="https://github.com/openssl/openssl.git"
 OPENSSL_VER="3.6.5"
 PATCHELF_SRC="https://github.com/NixOS/patchelf/archive/refs/tags"
@@ -563,6 +570,9 @@ SNAPPY_VER="1.2.2"
 SQLITE_SRC="https://sqlite.org/2026"
 SQLITE_VER="3540100"
 
+ST_SRC="git://git.suckless.org/st"
+ST_VER="0.9.3"
+
 STRACE_SRC="https://github.com/strace/strace.git"
 STRACE_VER="7.3"
 
@@ -572,13 +582,20 @@ SUDO_VER="1.9.17p2"
 SYSFSUTILS_SRC="https://github.com/linux-ras/sysfsutils.git"
 SYSFSUTILS_VER="2.1.1"
 
+SYSLINUX_SRC="https://github.com/SharktasticA/syslinux.git"
+SYSLINUX_VER="50a3be30aadea1486163281839c1472d768c0833"
+
 TCC_SRC="https://github.com/Tiny-C-Compiler/tinycc-mirror-repository.git"
-TCC_VER="e5eedc0"
+TCC_VER="e5eedc0cda88bd067ab52d13f84dead19998b127"
 
 TCPDUMP_SRC="https://www.tcpdump.org/release"
 TCPDUMP_VER="4.99.7"
 
 TILDE_VER="1.1.3"
+
+TINYX_SRC="https://github.com/tinycorelinux/tinyx.git"
+TINYX_VER="feab72ca891bc04b18763763e15ee4e532369cdf"
+
 TMUX_SRC="https://github.com/tmux/tmux.git"
 TMUX_VER="3.8"
 TN5250_SRC="https://github.com/tn5250/tn5250.git"
@@ -587,7 +604,7 @@ TNFTP_SRC="https://ftp.netbsd.org/pub/NetBSD/misc/tnftp"
 TNFTP_VER="20260211"
 
 TREX_SRC="https://github.com/jserv/trex.git"
-TREX_VER="447710c"
+TREX_VER="447710cd650c59737b989c2e9e32e0c2cb93e3e4"
 
 TWM_SRC="https://gitlab.freedesktop.org/xorg/app/twm.git"
 TWM_VER="1.0.13.1"
@@ -602,6 +619,9 @@ X86EMU_VER="3.7"
 
 XFSPROGS_SRC="https://www.kernel.org/pub/linux/utils/fs/xfs/xfsprogs"
 XFSPROGS_VER="7.3.0"
+
+XLI_SRC="https://github.com/openSUSE/xli.git"
+XLI_VER="0bb4fb486063f8d830a3fe9483c5a24d2da2228f"
 
 XXHASH_SRC="https://github.com/Cyan4973/xxHash.git"
 XXHASH_VER="0.8.4"
@@ -1465,11 +1485,13 @@ validate_download()
 # version tags differ, it will be recloned. It will use a random user-agent
 # string and retry cloning up to 3 times.
 # $1 - version tag
-# $2.. - URLs to try
+# $2 - "true" for a blobless sparse clone; "" for normal
+# $3.. - URLs to try
 git_clone()
 {
     local tag="$1"
-    shift
+    local sparse="$2"
+    shift 2
 
     local urls=("$@")
     if [ "${#urls[@]}" -eq 0 ]; then
@@ -1477,21 +1499,38 @@ git_clone()
         exit 2
     fi
 
+    local tag_is_hash=false
+    if [[ "$tag" =~ ^[0-9a-f]{40}$ ]]; then
+        tag_is_hash=true
+    fi
+
     local out
     out="$(basename "${urls[0]}" .git)"
     if [ -d "$out" ]; then
         local git_cmd=(git -c safe.directory="$PWD/$out" -C "$out")
         local current
-        current="$("${git_cmd[@]}" describe --tags --exact-match 2>/dev/null)"
+        if $tag_is_hash; then
+            current="$("${git_cmd[@]}" rev-parse HEAD 2>/dev/null)"
+        else
+            current="$("${git_cmd[@]}" describe --tags --exact-match 2>/dev/null)"
+        fi
+
         if [ "$current" = "$tag" ]; then
-            echo -e "${GREEN}Resetting & cleaning ${out}...${RESET}" >&2
+            echo -e "${GREEN}Resetting ${out}...${RESET}" >&2
             "${git_cmd[@]}" reset --hard
-            "${git_cmd[@]}" clean -fdx
+            if [ "$sparse" != "true" ]; then
+                "${git_cmd[@]}" clean -fdx
+            fi
             return 0
         fi
 
         echo -e "${LIGHT_RED}${out} git version tags do not match, recloning...${RESET}" >&2
         rm -rf "$out"
+    fi
+
+    local clone_args=(--depth=1 --branch "$tag")
+    if [ "$sparse" = "true" ]; then
+        clone_args+=(--filter=blob:none --sparse)
     fi
 
     local try url ua
@@ -1501,16 +1540,24 @@ git_clone()
         ua="$(random_ua)"
 
         if [ "$try" -eq 1 ]; then
-            echo -e "${GREEN}Cloning $out (attempt $try/3)...${RESET}" >&2
+            echo -e "${GREEN}Cloning $url (attempt $try/3)...${RESET}" >&2
         else
-            echo -e "${YELLOW}Cloning $out (attempt $try/3)...${RESET}" >&2
+            echo -e "${YELLOW}Cloning $url (attempt $try/3)...${RESET}" >&2
             sleep 2
         fi
 
-        if git -c http.userAgent="$ua" clone --depth=1 --branch "$tag" "$url"; then
-            return 0
+        if $tag_is_hash; then
+            if git init -q "$out" &&
+                git -C "$out" -c http.userAgent="$ua" fetch --depth=1 "$url" "$tag" &&
+                git -C "$out" checkout -q FETCH_HEAD; then
+                return 0
+            fi
+        else
+            if git -c http.userAgent="$ua" clone "${clone_args[@]}" "$url"; then
+                return 0
+            fi
         fi
-        rm -rf "$(basename "$url" .git)"
+        rm -rf "$out"
     done
 
     echo -e "${RED}ERROR: failed to clone $out after $try tries${RESET}" >&2
@@ -1918,17 +1965,8 @@ get_bsd_compat_headers()
     fi
 
     # Download source
-    if [ -d "aports" ]; then
-        echo -e "${YELLOW}aports source already present, resetting & cleaning...${RESET}"
-        cd "aports"
-        git config --global --add safe.directory "${CURR_DIR}/build/aports"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading aports...${RESET}"
-        git clone --depth=1 --branch "v$APORTS_VER" "$APORTS_SRC"
-        cd "aports"
-    fi
+    git_clone "v$APORTS_VER" "" "$APORTS_SRC"
+    cd "aports"
 
     # Copy just queue.h
     mkdir -p "${SYSROOT}/usr/include/sys"
@@ -2001,17 +2039,8 @@ get_gpm()
     fi
 
     # Download source
-    if [ -d "gpm" ]; then
-        echo -e "${YELLOW}gpm source already present, resetting & cleaning...${RESET}"
-        cd "gpm"
-        git config --global --add safe.directory "${CURR_DIR}/build/gpm"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading gpm...${RESET}"
-        git clone --branch "$GPM_VER" "$GPM_SRC"
-        cd "gpm"
-    fi
+    git_clone "$GPM_VER" "" "$GPM_SRC"
+    cd "gpm"
 
     patch -p1 < "${PATCHES_DIR}/gpm/1.20.7_static_posix_headers.patch"
     export ac_cv_path_emacs=no
@@ -2143,17 +2172,8 @@ get_brotli()
     fi
 
     # Download source
-    if [ -d brotli ]; then
-        echo -e "${YELLOW}Brotli source already present, resetting...${RESET}"
-        cd brotli
-        git config --global --add safe.directory "${CURR_DIR}"/build/brotli
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading Brotli...${RESET}"
-        git clone --depth=1 --branch "v$BROTLI_VER" "$BROTLI_SRC"
-        cd brotli
-    fi
+    git_clone "v$BROTLI_VER" "" "$BROTLI_SRC"
+    cd "brotli"
 
     # Compile and install
     echo -e "${GREEN}Compiling Brotli...${RESET}"
@@ -2185,17 +2205,8 @@ get_cares()
     fi
 
     # Download source
-    if [ -d c-ares ]; then
-        echo -e "${YELLOW}c-ares source already present, resetting...${RESET}"
-        cd c-ares
-        git config --global --add safe.directory "${CURR_DIR}"/build/c-ares
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading c-ares...${RESET}"
-        git clone --depth=1 --branch "v$CARES_VER" "$CARES_SRC"
-        cd c-ares
-    fi
+    git_clone "v$CARES_VER" "" "$CARES_SRC"
+    cd "c-ares"
 
     autoreconf -fi
 
@@ -2596,9 +2607,7 @@ get_kbd()
 
     # Download source
     if [ ! -d "kbd" ]; then
-        echo -e "${GREEN}Downloading kbd...${RESET}"
-        git clone --branch "v$KBD_VER" "$KBD_SRC"
-        git config --global --add safe.directory "${CURR_DIR}/build/kbd"
+        git_clone "v$KBD_VER" "" "$KBD_SRC"
         echo "${SYSROOT}" > "kbd/.sysroot-path"
     fi
     cd "kbd"
@@ -2744,17 +2753,8 @@ get_inih()
     fi
 
     # Download source
-    if [ -d inih ]; then
-        echo -e "${YELLOW}inih source already present, resetting...${RESET}"
-        cd inih
-        git config --global --add safe.directory "${CURR_DIR}"/build/inih
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading inih...${RESET}"
-        git clone --depth=1 --branch "$INIH_VER" "$INIH_SRC"
-        cd inih
-    fi
+    git_clone "$INIH_VER" "" "$INIH_SRC"
+    cd "inih"
 
     # Compile and install
     echo -e "${GREEN}Compiling inih...${RESET}"
@@ -2781,18 +2781,8 @@ get_libao()
     fi
 
     # Download source
-    if [ -d libao ]; then
-        echo -e "${YELLOW}libao source already present, resetting...${RESET}"
-        cd libao
-        git config --global --add safe.directory "${CURR_DIR}"/build/libao
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libao...${RESET}"
-        git clone $LIBAO_SRC
-        cd libao
-        git checkout $LIBAO_VER
-    fi
+    git_clone "$LIBAO_VER" "" "$LIBAO_SRC"
+    cd "libao"
 
     # Compile and install
     echo -e "${GREEN}Compiling libao...${RESET}"
@@ -2885,17 +2875,8 @@ get_libb64()
     fi
 
     # Download source
-    if [ -d libb64 ]; then
-        echo -e "${YELLOW}libb64 source already present, resetting...${RESET}"
-        cd libb64
-        git config --global --add safe.directory "${CURR_DIR}"/build/libb64
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libb64...${RESET}"
-        git clone --depth=1 --branch "v$LIBB64_VER" "$LIBB64_SRC"
-        cd libb64
-    fi
+    git_clone "v$LIBB64_VER" "" "$LIBB64_SRC"
+    cd "libb64"
 
     # libb64 2.0.0.1 has "#elseif" (invalid) in ccommon.h, so the preprocessor
     # always falls through to its own "typedef unsigned long size_t", which
@@ -2927,17 +2908,8 @@ get_libblkid()
     fi
 
     # Download source
-    if [ -d util-linux ]; then
-        echo -e "${YELLOW}util-linux for libblkid source already present, resetting...${RESET}"
-        cd util-linux
-        git config --global --add safe.directory "${CURR_DIR}"/build/libblkid/util-linux
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading util-linux for libblkid...${RESET}"
-        git clone --depth=1 --branch v$UTIL_LINUX_VER $UTIL_LINUX_SRC
-        cd util-linux
-    fi
+    git_clone "v$UTIL_LINUX_VER" "" "$UTIL_LINUX_SRC"
+    cd "util-linux"
 
     # Compile and install
     echo -e "${GREEN}Compiling util-linux for libblkid...${RESET}"
@@ -2973,17 +2945,8 @@ get_libcap()
     fi
 
     # Download source
-    if [ -d libcap ]; then
-        echo -e "${YELLOW}libcap source already present, resetting...${RESET}"
-        cd libcap
-        git config --global --add safe.directory "${CURR_DIR}"/build/libcap
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libcap...${RESET}"
-        git clone --depth=1 --branch "v$LIBCAP_VER" "$LIBCAP_SRC"
-        cd libcap
-    fi
+    git_clone "v$LIBCAP_VER" "" "$LIBCAP_SRC"
+    cd "libcap"
 
     # Compile and install
     echo -e "${GREEN}Compiling libcap...${RESET}"
@@ -3063,17 +3026,8 @@ get_libevent()
     fi
 
     # Download source
-    if [ -d libevent ]; then
-        echo -e "${YELLOW}libevent source already present, resetting...${RESET}"
-        cd libevent
-        git config --global --add safe.directory "${CURR_DIR}"/build/libevent
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libevent...${RESET}"
-        git clone --branch ${LIBEVENT_VER} $LIBEVENT_SRC
-        cd libevent
-    fi
+    git_clone "$LIBEVENT_VER" "" "$LIBEVENT_SRC"
+    cd "libevent"
 
     # Compile and install
     echo -e "${GREEN}Compiling libevent...${RESET}"
@@ -3149,17 +3103,8 @@ get_libffi()
     fi
 
     # Download source
-    if [ -d libffi ]; then
-        echo -e "${YELLOW}libffi source already present, resetting...${RESET}"
-        cd libffi
-        git config --global --add safe.directory "${CURR_DIR}"/build/libffi
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libffi...${RESET}"
-        git clone --depth=1 --branch "v$LIBFFI_VER" "$LIBFFI_SRC"
-        cd libffi
-    fi
+    git_clone "v$LIBFFI_VER" "" "$LIBFFI_SRC"
+    cd "libffi"
 
     ./autogen.sh
 
@@ -3285,18 +3230,8 @@ get_libid3tag()
     fi
 
     # Download source
-    if [ -d libid3tag ]; then
-        echo -e "${YELLOW}libid3tag source already present, resetting...${RESET}"
-        cd libid3tag
-        git config --global --add safe.directory "${CURR_DIR}"/build/libid3tag
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libid3tag...${RESET}"
-        git clone $LIBID3TAG_SRC libid3tag
-        cd libid3tag
-        git checkout $LIBID3TAG_VER
-    fi
+    git_clone "$LIBID3TAG_VER" "" "$LIBID3TAG_SRC"
+    cd "libid3tag"
 
     # Its config.sub is too old to recognise musl
     cp "${CURR_DIR}/compilation/config.guess" config.guess
@@ -3458,18 +3393,8 @@ get_libmad()
     fi
 
     # Download source
-    if [ -d libmad ]; then
-        echo -e "${YELLOW}libmad source already present, resetting...${RESET}"
-        cd libmad
-        git config --global --add safe.directory "${CURR_DIR}"/build/libmad
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libmad...${RESET}"
-        git clone $LIBMAD_SRC libmad
-        cd libmad
-        git checkout $LIBMAD_VER
-    fi
+    git_clone "$LIBMAD_VER" "" "$LIBMAD_SRC"
+    cd "libmad"
 
     # Its config.sub is too old to recognise musl
     cp "${CURR_DIR}/compilation/config.guess" config.guess
@@ -3507,17 +3432,8 @@ get_libmount()
     fi
 
     # Download source
-    if [ -d util-linux ]; then
-        echo -e "${YELLOW}util-linux for libmount source already present, resetting...${RESET}"
-        cd util-linux
-        git config --global --add safe.directory "${CURR_DIR}"/build/libmount/util-linux
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading util-linux for libmount...${RESET}"
-        git clone --depth=1 --branch v$UTIL_LINUX_VER $UTIL_LINUX_SRC
-        cd util-linux
-    fi
+    git_clone "v$UTIL_LINUX_VER" "" "$UTIL_LINUX_SRC"
+    cd "util-linux"
 
     # Compile and install
     echo -e "${GREEN}Compiling util-linux for libmount...${RESET}"
@@ -3554,18 +3470,8 @@ get_libnl()
     fi
 
     # Download source
-    if [ -d libnl ]; then
-        echo -e "${YELLOW}libnl source already present, resetting...${RESET}"
-        cd libnl
-        git config --global --add safe.directory "${CURR_DIR}"/build/libnl
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libnl...${RESET}"
-        LIBNL_TAG="libnl${LIBNL_VER//./_}"
-        git clone --depth=1 --branch "$LIBNL_TAG" "$LIBNL_SRC"
-        cd libnl
-    fi
+    git_clone "libnl${LIBNL_VER//./_}" "" "$LIBNL_SRC"
+    cd "libnl"
 
     ./autogen.sh
 
@@ -3690,17 +3596,8 @@ get_libsmi()
     fi
 
     # Download source
-    if [ -d libsmi ]; then
-        echo -e "${YELLOW}libsmi source already present, resetting...${RESET}"
-        cd libsmi
-        git config --global --add safe.directory "${CURR_DIR}"/build/libsmi
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libsmi...${RESET}"
-        git clone --depth=1 --branch "$LIBSMI_VER" "$LIBSMI_SRC"
-        cd libsmi
-    fi
+    git_clone "$LIBSMI_VER" "" "$LIBSMI_SRC"
+    cd "libsmi"
 
     # Its config.sub is too old to recognise musl
     cp "${CURR_DIR}/compilation/config.guess" config.guess
@@ -3749,16 +3646,8 @@ get_libsoftfp()
     cd "${CURR_DIR}"/build/libsoftfp
 
     # Download source
-    if [ -d llvm-project ]; then
-        echo -e "${YELLOW}LLVM source already present, resetting...${RESET}"
-        cd llvm-project
-        git config --global --add safe.directory "${CURR_DIR}/build/llvm-project"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading LLVM...${RESET}"
-        git clone --branch "llvmorg-${LLVM_VER}" --depth 1 --filter=blob:none --sparse $LLVM_SRC
-        cd llvm-project
-    fi
+    git_clone "llvmorg-${LLVM_VER}" true "$LLVM_SRC"
+    cd "llvm-project"
 
     git sparse-checkout set compiler-rt/lib/builtins
     cd ..
@@ -3817,17 +3706,8 @@ get_libssh()
     fi
 
     # Download source
-    if [ -d libssh-mirror ]; then
-        echo -e "${YELLOW}libssh source already present, resetting...${RESET}"
-        cd libssh-mirror
-        git config --global --add safe.directory "${CURR_DIR}"/build/libssh-mirror
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libssh...${RESET}"
-        git clone --depth=1 --branch "libssh-$LIBSSH_VER" "$LIBSSH_SRC"
-        cd libssh-mirror
-    fi
+    git_clone "libssh-$LIBSSH_VER" "" "$LIBSSH_SRC"
+    cd "libssh-mirror"
 
     # Compile and install
     echo -e "${GREEN}Compiling libssh...${RESET}"
@@ -3871,22 +3751,12 @@ get_libssh2()
     fi
 
     # Download source
-    if [ -d libssh2 ]; then
-        echo -e "${YELLOW}libssh2 source already present, resetting...${RESET}"
-        cd libssh2
-        git config --global --add safe.directory "${CURR_DIR}"/build/libssh2
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libssh2...${RESET}"
-        git clone --depth=1 --branch "libssh2-$LIBSSH2_VER" "$LIBSSH2_SRC"
-        cd libssh2
-    fi
-
-    autoreconf -fi
+    git_clone "libssh2-$LIBSSH2_VER" "" "$LIBSSH2_SRC"
+    cd "libssh2"
 
     # Compile and install
     echo -e "${GREEN}Compiling libssh2...${RESET}"
+    autoreconf -fi
     ./configure \
         --host="$HOST" \
         --prefix="${SYSROOT}/usr" \
@@ -4294,17 +4164,8 @@ get_libtirpc()
     fi
 
     # Download source
-    if [ -d libtirpc ]; then
-        echo -e "${YELLOW}libtirpc source already present, resetting...${RESET}"
-        cd libtirpc
-        git config --global --add safe.directory "${CURR_DIR}"/build/libtirpc
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libtirpc...${RESET}"
-        git clone --depth=1 --branch "libtirpc-${LIBTIRPC_VER}" "$LIBTIRPC_SRC"
-        cd libtirpc
-    fi
+    git_clone "libtirpc-${LIBTIRPC_VER}" "" "$LIBTIRPC_SRC"
+    cd "libtirpc"
 
     # Compile and install
     echo -e "${GREEN}Compiling libtirpc...${RESET}"
@@ -4513,17 +4374,8 @@ get_liburcu()
     fi
 
     # Download source
-    if [ -d userspace-rcu ]; then
-        echo -e "${YELLOW}liburcu source already present, resetting...${RESET}"
-        cd userspace-rcu
-        git config --global --add safe.directory "${CURR_DIR}"/build/userspace-rcu
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading liburcu...${RESET}"
-        git clone --depth=1 --branch "v$LIBURCU_VER" "$LIBURCU_SRC"
-        cd userspace-rcu
-    fi
+    git_clone "v$LIBURCU_VER" "" "$LIBURCU_SRC"
+    cd "userspace-rcu"
 
     # Compile and install
     echo -e "${GREEN}Compiling liburcu...${RESET}"
@@ -4556,17 +4408,8 @@ get_libuuid()
     fi
 
     # Download source
-    if [ -d util-linux ]; then
-        echo -e "${YELLOW}util-linux for libuuid source already present, resetting...${RESET}"
-        cd util-linux
-        git config --global --add safe.directory "${CURR_DIR}"/build/libuuid/util-linux
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading util-linux for libuuid...${RESET}"
-        git clone --depth=1 --branch v$UTIL_LINUX_VER $UTIL_LINUX_SRC
-        cd util-linux
-    fi
+    git_clone "v$UTIL_LINUX_VER" "" "$UTIL_LINUX_SRC"
+    cd "util-linux"
 
     # Compile and install
     echo -e "${GREEN}Compiling util-linux for libuuid...${RESET}"
@@ -4601,17 +4444,8 @@ get_libuv()
     fi
 
     # Download source
-    if [ -d libuv ]; then
-        echo -e "${YELLOW}libuv source already present, resetting...${RESET}"
-        cd libuv
-        git config --global --add safe.directory "${CURR_DIR}"/build/libuv
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libuv...${RESET}"
-        git clone --depth=1 --branch "v$LIBUV_VER" "$LIBUV_SRC"
-        cd libuv
-    fi
+    git_clone "v$LIBUV_VER" "" "$LIBUV_SRC"
+    cd "libuv"
 
     # Compile and install
     echo -e "${GREEN}Compiling libuv...${RESET}"
@@ -4644,16 +4478,8 @@ get_libxlsxwriter()
     fi
 
     # Download source
-    if [ -d libxlsxwriter ]; then
-        echo -e "${YELLOW}libxlsxwriter source already present, resetting...${RESET}"
-        cd libxlsxwriter
-        git config --global --add safe.directory "${CURR_DIR}/build/libxlsxwriter"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading libxlsxwriter...${RESET}"
-        git clone --branch v${LIBXLSXWRITER_VER} $LIBXLSXWRITER_SRC
-        cd libxlsxwriter
-    fi
+    git_clone "v${LIBXLSXWRITER_VER}" "" "$LIBXLSXWRITER_SRC"
+    cd "libxlsxwriter"
 
     # Compile and install
     echo -e "${GREEN}Compiling libxlsxwriter...${RESET}"
@@ -4681,16 +4507,8 @@ get_libxml2()
     fi
 
     # Download source
-    if [ -d libxml2 ]; then
-        echo -e "${YELLOW}libxml2 source already present, resetting...${RESET}"
-        cd libxml2
-        git config --global --add safe.directory "${CURR_DIR}"/build/libxml2
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading libxml2...${RESET}"
-        git clone --branch v${LIBXML2_VER} $LIBXML2_SRC
-        cd libxml2
-    fi
+    git_clone "v${LIBXML2_VER}" "" "$LIBXML2_SRC"
+    cd "libxml2"
 
     # Compile and install
     echo -e "${GREEN}Compiling libxml2...${RESET}"
@@ -4722,17 +4540,8 @@ get_libzip()
     fi
 
     # Download source
-    if [ -d libzip ]; then
-        echo -e "${YELLOW}libzip source already present, resetting...${RESET}"
-        cd libzip
-        git config --global --add safe.directory "${CURR_DIR}"/build/libzip
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libzip...${RESET}"
-        git clone --branch v${LIBZIP_VER} $LIBZIP_SRC
-        cd libzip
-    fi
+    git_clone "v${LIBZIP_VER}" "" "$LIBZIP_SRC"
+    cd "libzip"
 
     # Compile and install
     echo -e "${GREEN}Compiling libzip...${RESET}"
@@ -4772,17 +4581,8 @@ get_lz4()
     fi
 
     # Download source
-    if [ -d lz4 ]; then
-        echo -e "${YELLOW}LZ4 source already present, resetting...${RESET}"
-        cd lz4
-        git config --global --add safe.directory "${CURR_DIR}"/build/lz4
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading LZ4...${RESET}"
-        git clone --depth=1 --branch "v$LZ4_VER" "$LZ4_SRC"
-        cd lz4
-    fi
+    git_clone "v$LZ4_VER" "" "$LZ4_SRC"
+    cd "lz4"
 
     # Compile and install
     echo -e "${GREEN}Compiling LZ4...${RESET}"
@@ -4817,17 +4617,8 @@ get_musl_fts()
     fi
 
     # Download source
-    if [ -d musl-fts ]; then
-        echo -e "${YELLOW}musl-fts source already present, resetting...${RESET}"
-        cd musl-fts
-        git config --global --add safe.directory "${CURR_DIR}/build/musl-fts"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading musl-fts...${RESET}"
-        git clone --depth=1 --branch "v${MUSL_FTS_VER}" "${MUSL_FTS_SRC}"
-        cd musl-fts
-    fi
+    git_clone "v${MUSL_FTS_VER}" "" "$MUSL_FTS_SRC"
+    cd "musl-fts"
 
     # Compile and install
     echo -e "${GREEN}Compiling musl-fts...${RESET}"
@@ -4947,17 +4738,8 @@ get_openssl()
     fi
 
     # Download source
-    if [ -d openssl ]; then
-        echo -e "${YELLOW}OpenSSL source already present, resetting...${RESET}"
-        cd openssl
-        git config --global --add safe.directory "${CURR_DIR}"/build/openssl
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading OpenSSL...${RESET}"
-        git clone --branch openssl-${OPENSSL_VER} $OPENSSL_SRC
-        cd openssl
-    fi
+    git_clone "openssl-${OPENSSL_VER}" "" "$OPENSSL_SRC"
+    cd "openssl"
 
     # Compile and install
     echo -e "${GREEN}Compiling OpenSSL...${RESET}"
@@ -5102,17 +4884,8 @@ get_snappy()
     fi
 
     # Download source
-    if [ -d snappy ]; then
-        echo -e "${YELLOW}Snappy source already present, resetting...${RESET}"
-        cd snappy
-        git config --global --add safe.directory "${CURR_DIR}"/build/snappy
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading Snappy...${RESET}"
-        git clone --depth=1 --branch "$SNAPPY_VER" "$SNAPPY_SRC"
-        cd snappy
-    fi
+    git_clone "$SNAPPY_VER" "" "$SNAPPY_SRC"
+    cd "snappy"
 
     # Compile and install
     echo -e "${GREEN}Compiling Snappy...${RESET}"
@@ -5187,17 +4960,8 @@ get_libsysfs()
     fi
 
     # Download source
-    if [ -d sysfsutils ]; then
-        echo -e "${YELLOW}libsysfs source already present, resetting...${RESET}"
-        cd sysfsutils
-        git config --global --add safe.directory "${CURR_DIR}"/build/sysfsutils
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading libsysfs...${RESET}"
-        git clone --depth=1 --branch "v$SYSFSUTILS_VER" "$SYSFSUTILS_SRC"
-        cd sysfsutils
-    fi
+    git_clone "v$SYSFSUTILS_VER" "" "$SYSFSUTILS_SRC"
+    cd "sysfsutils"
 
     # Compile and install
     echo -e "${GREEN}Compiling libsysfs...${RESET}"
@@ -5230,17 +4994,8 @@ get_xxhash()
     fi
 
     # Download source
-    if [ -d xxHash ]; then
-        echo -e "${YELLOW}xxHash source already present, resetting...${RESET}"
-        cd xxHash
-        git config --global --add safe.directory "${CURR_DIR}"/build/xxHash
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading xxHash...${RESET}"
-        git clone --depth=1 --branch "v$XXHASH_VER" "$XXHASH_SRC"
-        cd xxHash
-    fi
+    git_clone "v$XXHASH_VER" "" "$XXHASH_SRC"
+    cd "xxHash"
 
     # Compile and install
     echo -e "${GREEN}Compiling xxHash...${RESET}"
@@ -5268,17 +5023,8 @@ get_zlib()
     fi
 
     # Download source
-    if [ -d zlib ]; then
-        echo -e "${YELLOW}zlib source already present, resetting...${RESET}"
-        cd zlib
-        git config --global --add safe.directory "${CURR_DIR}"/build/zlib
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading zlib...${RESET}"
-        git clone --branch v${ZLIB_VER} $ZLIB_SRC
-        cd zlib
-    fi
+    git_clone "v${ZLIB_VER}" "" "$ZLIB_SRC"
+    cd "zlib"
 
     echo -e "${GREEN}Compiling zlib...${RESET}"
     CC="$CC_STATIC" \
@@ -5316,17 +5062,8 @@ get_zstd()
     fi
 
     # Download source
-    if [ -d zstd ]; then
-        echo -e "${YELLOW}Zstandard source already present, resetting...${RESET}"
-        cd zstd
-        git config --global --add safe.directory "${CURR_DIR}"/build/zstd
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading Zstandard...${RESET}"
-        git clone --depth=1 --branch "v$ZSTD_VER" "$ZSTD_SRC"
-        cd zstd
-    fi
+    git_clone "v$ZSTD_VER" "" "$ZSTD_SRC"
+    cd "zstd"
 
     # Compile and install
     echo -e "${GREEN}Compiling Zstandard...${RESET}"
@@ -5360,17 +5097,8 @@ get_x86emu()
     fi
 
     # Download source
-    if [ -d libx86emu ]; then
-        echo -e "${YELLOW}x86emu source already present, resetting...${RESET}"
-        cd libx86emu
-        git config --global --add safe.directory "${CURR_DIR}"/build/libx86emu
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading x86emu...${RESET}"
-        git clone --branch $X86EMU_VER $X86EMU_SRC
-        cd libx86emu
-    fi
+    git_clone "$X86EMU_VER" "" "$X86EMU_SRC"
+    cd "libx86emu"
 
     echo -e "${GREEN}Compiling x86emu...${RESET}"
     for f in *.c; do
@@ -5394,17 +5122,8 @@ get_patched_xlinux()
     fi
 
     # Download source
-    if [ -d syslinux ]; then
-        echo -e "${YELLOW}ISOLINUX/EXTLINUX/SYSLINUX source already present, resetting...${RESET}"
-        cd syslinux
-        git config --global --add safe.directory "${CURR_DIR}"/build/syslinux
-        git reset --hard
-        make clean || true
-    else
-        echo -e "${GREEN}Downloading ISOLINUX/EXTLINUX/SYSLINUX...${RESET}"
-        git clone https://github.com/SharktasticA/syslinux.git
-        cd syslinux
-    fi
+    git_clone "$SYSLINUX_VER" "" "$SYSLINUX_SRC"
+    cd "syslinux"
 
     # Patches for fixing "x.bin: too big (y > z)" issues
     sed -i 's/\$maxsize = \$padsize = 440;/\$maxsize = \$padsize = 500;/' mbr/checksize.pl
@@ -5657,16 +5376,8 @@ get_strace()
     fi
 
     # Download source
-    if [ -d strace ]; then
-        echo -e "${YELLOW}strace source already present, resetting...${RESET}"
-        cd strace
-        git config --global --add safe.directory "${CURR_DIR}"/build/strace
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading strace...${RESET}"
-        git clone --branch v$STRACE_VER $STRACE_SRC
-        cd strace
-    fi
+    git_clone "v$STRACE_VER" "" "$STRACE_SRC"
+    cd "strace"
 
     # Compile and install
     echo -e "${GREEN}Compiling strace...${RESET}"
@@ -5702,17 +5413,8 @@ get_util_linux()
     fi
 
     # Download source
-    if [ -d util-linux ]; then
-        echo -e "${YELLOW}util-linux source already present, resetting...${RESET}"
-        cd util-linux
-        git config --global --add safe.directory "${CURR_DIR}"/build/util-linux
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading util-linux...${RESET}"
-        git clone --depth=1 --branch v$UTIL_LINUX_VER $UTIL_LINUX_SRC
-        cd util-linux
-    fi
+    git_clone "v$UTIL_LINUX_VER" "" "$UTIL_LINUX_SRC"
+    cd "util-linux"
 
     # Compile and install
     echo -e "${GREEN}Compiling util-linux...${RESET}"
@@ -5788,20 +5490,17 @@ get_util_linux()
 download_kernel()
 {
     cd "${CURR_DIR}/build"
-    if [ ! -d "linux" ]; then
-        if [[ "$USE_TORVALDS" = true || "$LINUX_VER" == *-rc* ||
-            "$LINUX_VER" =~ ^[0-9]+\.[0-9]+(\.0)?$ ]]; then
-            git_clone "v$LINUX_VER" \
-                "$LINUX_TORVALDS_SRC_1" \
-                "$LINUX_TORVALDS_SRC_2"
-        else
-            git_clone "v$LINUX_VER" \
-                "$LINUX_STABLE_SRC_1" \
-                "$LINUX_STABLE_SRC_2"
-        fi
-        cd "${CURR_DIR}/build/linux"
-        configure_kernel
+    if [[ "$USE_TORVALDS" = true || "$LINUX_VER" == *-rc* ||
+        "$LINUX_VER" =~ ^[0-9]+\.[0-9]+(\.0)?$ ]]; then
+        git_clone "v$LINUX_VER" "" \
+            "$LINUX_TORVALDS_SRC_1" \
+            "$LINUX_TORVALDS_SRC_2"
+    else
+        git_clone "v$LINUX_VER" "" \
+            "$LINUX_STABLE_SRC_1" \
+            "$LINUX_STABLE_SRC_2"
     fi
+    cd "linux"
 }
 
 configure_kernel()
@@ -6006,27 +5705,6 @@ configure_kernel()
     fi
 }
 
-reset_kernel()
-{
-    cd "${CURR_DIR}/build/linux"
-
-    CURR_TAG=$(git describe --tags --exact-match 2>/dev/null || echo "")
-    if [ -n "$CURR_TAG" ] && [ "$CURR_TAG" != "v${LINUX_VER}" ]; then
-        echo -e "${GREEN}Switching kernel version from ${CURR_TAG} to v${LINUX_VER}...${RESET}"
-        reclone_kernel
-        return
-    fi
-
-    echo -e "${GREEN}Resetting and cleaning Linux kernel...${RESET}"
-    git config --global --add safe.directory "${CURR_DIR}"/build/linux || true
-    git reset --hard || true
-    git clean -fdx || true
-    make clean
-    git checkout "v${LINUX_VER}"
-
-    configure_kernel
-}
-
 reclone_kernel()
 {
     cd "${CURR_DIR}/build"
@@ -6184,38 +5862,32 @@ compile_kernel()
     fi
 }
 
-# Download and compile Linux kernel
 get_kernel()
 {
     cd "${CURR_DIR}/build"
 
-    if $ALWAYS_BUILD; then
-        if [ ! -d "linux" ]; then
-            download_kernel
-        else
-            reset_kernel
-        fi
+    if $ALWAYS_BUILD || [ ! -d "linux" ]; then
+        download_kernel
+        configure_kernel
     else
-        if [ ! -d "linux" ]; then
-            download_kernel
-        else
-            echo -e "${YELLOW}A Linux kernel has already been downloaded and potentially compiled. Select action:${RESET}"
-            select action in "Proceed with current kernel" "Reset & clean" "Delete & reclone"; do
-                case $action in
-                    "Proceed with current kernel")
-                        echo -e "${GREEN}Proceeding with the current kernel...${RESET}"
-                        return
-                        break ;;
-                    "Reset & clean")
-                        reset_kernel
-                        break ;;
-                    "Delete & reclone")
-                        reclone_kernel
-                        break ;;
-                    *)
-                esac
-            done
-        fi
+        echo -e "${YELLOW}A Linux kernel has already been downloaded and potentially compiled. Select action:${RESET}"
+        select action in "Proceed with current kernel" "Reset & clean" "Delete & reclone"; do
+            case $action in
+                "Proceed with current kernel")
+                    echo -e "${GREEN}Proceeding with the current kernel...${RESET}"
+                    return
+                    break ;;
+                "Reset & clean")
+                    download_kernel
+                    configure_kernel
+                    break ;;
+                "Delete & reclone")
+                    reclone_kernel
+                    configure_kernel
+                    break ;;
+                *)
+            esac
+        done
     fi
 
     compile_kernel
@@ -6230,39 +5902,6 @@ copy_modules()
         cp -a --remove-destination "${CURR_DIR}/build/modules/." \
             "${DESTDIR}/"
     fi
-}
-
-# Download and compile v86d (needed for uvesafb, NOT PRESENTLY USED)
-get_v86d()
-{
-    cd "${CURR_DIR}/build"
-
-    # Skip if already compiled
-    if [ -f "${DESTDIR}/sbin/v86d" ]; then
-        echo -e "${LIGHT_RED}v86d already compiled, skipping...${RESET}"
-        return
-    fi
-
-    # Download source
-    if [ -d v86d ]; then
-        echo -e "${YELLOW}v86d source already present, resetting...${RESET}"
-        cd v86d
-        git config --global --add safe.directory "${CURR_DIR}"/build/v86d
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading v86d...${RESET}"
-        git clone https://salsa.debian.org/debian/v86d.git
-        cd v86d
-    fi
-
-    # Compile and install
-    echo -e "${GREEN}Compiling v86d...${RESET}"
-    cp "$CONFIGS_DIR"/v86d.config.h config.h
-    make clean >/dev/null 2>&1
-    make CC="$CC -m32 -static -no-pie" v86d
-    install -Dm755 v86d "${DESTDIR}/sbin/v86d"
-    $STRIP "${DESTDIR}/sbin/v86d"
 }
 
 
@@ -7609,17 +7248,8 @@ get_fltk()
     fi
 
     # Download source
-    if [ -d fltk ]; then
-        echo -e "${YELLOW}FLTK source already present, resetting...${RESET}"
-        cd fltk
-        git config --global --add safe.directory "${CURR_DIR}/build/fltk"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading FLTK...${RESET}"
-        git clone --branch "release-${FLTK_VER}" --depth 1 "$FLTK_SRC"
-        cd fltk
-    fi
+    git_clone "release-${FLTK_VER}" "" "$FLTK_SRC"
+    cd "fltk"
 
     export PKG_CONFIG_SYSROOT_DIR="$SYSROOT"
     export PKG_CONFIG_LIBDIR="$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig"
@@ -7720,17 +7350,8 @@ get_tinyx()
     find "$SYSROOT/usr/lib" -name "*.la" -delete
 
     # Download source
-    if [ -d tinyx ]; then
-        echo -e "${YELLOW}TinyX source already present, resetting...${RESET}"
-        cd tinyx
-        git config --global --add safe.directory "${CURR_DIR}/build/tinyx"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading TinyX...${RESET}"
-        git clone https://github.com/tinycorelinux/tinyx.git
-        cd tinyx
-    fi
+    git_clone "$TINYX_VER" "" "$TINYX_SRC"
+    cd "tinyx"
 
     patch -p1 < "${PATCHES_DIR}/tinyx/vga16fb_support.patch"
     git add .
@@ -7771,17 +7392,8 @@ get_twm()
     fi
 
     # Download source
-    if [ -d twm ]; then
-        echo -e "${YELLOW}TWM source already present, resetting...${RESET}"
-        cd twm
-        git config --global --add safe.directory "${CURR_DIR}/build/twm"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading TWM...${RESET}"
-        git clone --branch "twm-${TWM_VER}" "$TWM_SRC"
-        cd twm
-    fi
+    git_clone "twm-${TWM_VER}" "" "$TWM_SRC"
+    cd "twm"
 
     export PKG_CONFIG_SYSROOT_DIR="$SYSROOT"
     export PKG_CONFIG_PATH="$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig"
@@ -7803,51 +7415,6 @@ get_twm()
     make DESTDIR="${DESTDIR}" install
 }
 
-get_nedit()
-{
-    cd "${CURR_DIR}/build"
-
-    # Skip if already built
-    if [ -f "${DESTDIR}/usr/bin/nedit" ]; then
-        echo -e "${LIGHT_RED}NEdit already compiled, skipping...${RESET}"
-        return
-    fi
-
-    # Download source
-    if [ -d nedit-git ]; then
-        echo -e "${YELLOW}NEdit source already present, resetting...${RESET}"
-        cd nedit-git
-        git config --global --add safe.directory "${CURR_DIR}/build/nedit-git"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading NEdit...${RESET}"
-        git clone "$NEDIT_SRC" nedit-git
-        cd nedit-git
-        git checkout "$NEDIT_VER"
-    fi
-
-    sed -i 's|-I../Microline||g' makefiles/Makefile.linux
-    sed -i 's|../Microline/XmL/libXmL.a||g' makefiles/Makefile.linux
-
-    export CFLAGS="${CFLAGS_COMMON}"
-    export LDFLAGS="--sysroot=${SYSROOT} -L${SYSROOT}/usr/lib"
-
-    # Compile and install
-    echo -e "${GREEN}Compiling NEdit...${RESET}"
-
-    cp makefiles/Makefile.linux util/Makefile
-    cp makefiles/Makefile.linux source/Makefile
-    cd util
-    make CC="${CC_STATIC}" AR="${AR}" RANLIB="${RANLIB}" STRIP="${STRIP}" CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS}"
-
-    cd ../source
-    make clean
-    make CC="${CC}" AR="${AR}" RANLIB="${RANLIB}" STRIP="${STRIP}" CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS}" PREFIX=/usr
-
-    make install PREFIX=/usr
-}
-
 get_oneko()
 {
     cd "${CURR_DIR}/build"
@@ -7859,17 +7426,8 @@ get_oneko()
     fi
 
     # Download source
-    if [ -d oneko ]; then
-        echo -e "${YELLOW}oneko source already present, resetting...${RESET}"
-        cd oneko
-        git config --global --add safe.directory "${CURR_DIR}/build/oneko"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading oneko...${RESET}"
-        git clone https://github.com/tie/oneko.git
-        cd oneko
-    fi
+    git_clone "$ONEKO_VER" "" "$ONEKO_SRC"
+    cd "oneko"
 
     # Compile and install
     echo -e "${GREEN}Compiling oneko...${RESET}"
@@ -7888,17 +7446,8 @@ get_st()
     fi
 
     # Download source
-    if [ -d st ]; then
-        echo -e "${YELLOW}st source already present, resetting...${RESET}"
-        cd st
-        git config --global --add safe.directory "${CURR_DIR}/build/st"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading st...${RESET}"
-        git clone --branch 0.9.3 --depth 1 git://git.suckless.org/st
-        cd st
-    fi
+    git_clone "$ST_VER" "" "$ST_SRC"
+    cd "st"
 
     patch -p1 < "${PATCHES_DIR}/st/0.9.3_scrollback.patch"
     patch -p1 < "${PATCHES_DIR}/st/0.9.3_customisations.patch"
@@ -8071,17 +7620,8 @@ get_xli()
     fi
 
     # Download source
-    if [ -d xli ]; then
-        echo -e "${YELLOW}xli source already present, resetting...${RESET}"
-        cd xli
-        git config --global --add safe.directory "${CURR_DIR}/build/xli"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading xli...${RESET}"
-        git clone https://github.com/openSUSE/xli.git
-        cd xli
-    fi
+    git_clone "$XLI_VER" "" "$XLI_SRC"
+    cd "xli"
 
     # Patch to remove JPEG support
     sed -i -e 's/jpeg\.c//g' -e 's/jpeg\.o//g' -e 's/rle\.c//g' -e 's/rle\.o//g' -e 's/rlelib\.c//g' -e 's/rlelib\.o//g' Makefile.std
@@ -8237,16 +7777,9 @@ get_console_fonts()
         "https://altushost-swe.dl.sourceforge.net/project/terminus-font/terminus-font-4.49/terminus-font-4.49.1.tar.gz" \
         "https://sf-eu-introserv-3.dl.sourceforge.net/project/terminus-font/terminus-font-4.49/terminus-font-4.49.1.tar.gz"
 
-    # Download IBM3161-font
-    if [ -d "IBM3161-font" ]; then
-        echo -e "${YELLOW}IBM3161-font already present...${RESET}"
-        cd "IBM3161-font"
-        git config --global --add safe.directory "${CURR_DIR}/build/IBM3161-font"
-    else
-        echo -e "${GREEN}Downloading IBM3161-font...${RESET}"
-        git clone --branch "$IBM3161_FONT_VER" "$IBM3161_FONT_SRC"
-        cd "IBM3161-font"
-    fi
+    # Download & install IBM3161-font
+    git_clone "$IBM3161_FONT_VER" "" "$IBM3161_FONT_SRC"
+    cd "IBM3161-font"
     echo -e "${GREEN}Installing IBM3161-font...${RESET}"
     cp linux-console/IBM3161.psf "${DESTDIR}/usr/share/consolefonts/Uni-IBM3161-16.psf"
 
@@ -8254,16 +7787,9 @@ get_console_fonts()
     wget_download "" "https://unifoundry.com/LICENSE.txt"
     cd ..
 
-    # Download Inconsolata-psf
-    if [ -d "Inconsolata-psf" ]; then
-        echo -e "${YELLOW}Inconsolata-psf already present...${RESET}"
-        cd "Inconsolata-psf"
-        git config --global --add safe.directory "${CURR_DIR}/build/IBM3161-font"
-    else
-        echo -e "${GREEN}Downloading Inconsolata-psf...${RESET}"
-        git clone $INCONSOLATA_SRC
-        cd "Inconsolata-psf"
-    fi
+    # Download & install Inconsolata-psf
+    git_clone "$INCONSOLATA_VER" "" "$INCONSOLATA_SRC"
+    cd "Inconsolata-psf"
     echo -e "${GREEN}Installing Inconsolata-psf...${RESET}"
     cp Inconsolata-16b.psf "${DESTDIR}/usr/share/consolefonts/CP1252-InconsolataBold-16.psf"
     cp Inconsolata-16r.psf "${DESTDIR}/usr/share/consolefonts/CP1252-Inconsolata-16.psf"
@@ -8422,17 +7948,8 @@ get_prog_git()
     fi
 
     # Download source
-    if [ -d "$GIT_DIR" ]; then
-        echo -e "${YELLOW}$NAME source already present, resetting & cleaning...${RESET}"
-        cd "$GIT_DIR"
-        git config --global --add safe.directory "${CURR_DIR}/build/$GIT_DIR"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading $NAME...${RESET}"
-        git clone --branch "$VER" $SRC
-        cd "$GIT_DIR"
-    fi
+    git_clone "$VER" "" "$SRC"
+    cd "$GIT_DIR"
     git submodule update --init || true
 
 
@@ -8814,18 +8331,8 @@ get_ctris()
     fi
 
     # Download source
-    if [ -d CTris ]; then
-        echo -e "${YELLOW}CTris source already present, resetting...${RESET}"
-        cd CTris
-        git config --global --add safe.directory "${CURR_DIR}/build/CTris"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading CTris...${RESET}"
-        git clone $CTRIS_SRC
-        cd CTris
-        git checkout $CTRIS_VER
-    fi
+    git_clone "$CTRIS_VER" "" "$CTRIS_SRC"
+    cd "CTris"
 
     # Patch Makefile to support our cross-compiler and gpm
     sed -i \
@@ -8854,16 +8361,8 @@ get_dropbear()
     fi
 
     # Download source
-    if [ -d dropbear ]; then
-        echo -e "${YELLOW}Dropbear source already present, resetting...${RESET}"
-        cd dropbear
-        git config --global --add safe.directory "${CURR_DIR}/build/dropbear"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading Dropbear...${RESET}"
-        git clone --branch DROPBEAR_${DROPBEAR_VER} $DROPBEAR_SRC
-        cd dropbear
-    fi
+    git_clone "DROPBEAR_${DROPBEAR_VER}" "" "$DROPBEAR_SRC"
+    cd "dropbear"
 
     sed -i \
         -e '/^#define DROPBEAR_SMALL_CODE/c\#define DROPBEAR_SMALL_CODE 0' \
@@ -9003,16 +8502,8 @@ get_file()
     fi
 
     # Download source
-    if [ -d file ]; then
-        echo -e "${YELLOW}file source already present, resetting...${RESET}"
-        cd file
-        git config --global --add safe.directory "${CURR_DIR}"/build/file
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading file...${RESET}"
-        git clone --branch "FILE$FILE_VER" "$FILE_SRC"
-        cd file
-    fi
+    git_clone "FILE$FILE_VER" "" "$FILE_SRC"
+    cd "file"
 
     # Prune magic database of "non-essential" categories to save space
     CULL_LIST="acorn adi adventure algol68 amigaos apple aria asf bioinformatics blackberry c64 claris clojure console convex dolby epoc erlang forth frame freebsd games geo hp ispell lif mach macintosh map mathematica mercurial mips nasa netbsd netscape ole2compounddocs pc98 pdp scientific sniffer spectrum statistics sun sysex ti-8x tplink vacuum-cleaner wordpress xenix zyxel"
@@ -9198,16 +8689,8 @@ get_git()
     fi
 
     # Download source
-    if [ -d git ]; then
-        echo -e "${YELLOW}Git source already present, resetting...${RESET}"
-        cd git
-        git config --global --add safe.directory "${CURR_DIR}/build/git"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading Git...${RESET}"
-        git clone --branch "v${GIT_VER}" "$GIT_SRC"
-        cd git
-    fi
+    git_clone "v${GIT_VER}" "" "$GIT_SRC"
+    cd "git"
 
     # Compile and install
     echo -e "${GREEN}Compiling Git...${RESET}"
@@ -9291,16 +8774,8 @@ get_htop()
     fi
 
     # Download source
-    if [ -d htop ]; then
-        echo -e "${YELLOW}htop source already present, resetting...${RESET}"
-        cd htop
-        git config --global --add safe.directory "${CURR_DIR}/build/htop"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading htop...${RESET}"
-        git clone --branch "${HTOP_VER}" "$HTOP_SRC"
-        cd htop
-    fi
+    git_clone "${HTOP_VER}" "" "$HTOP_SRC"
+    cd "htop"
 
     # Compile and install
     echo -e "${GREEN}Compiling htop...${RESET}"
@@ -9330,16 +8805,8 @@ get_hwinfo()
     fi
 
     # Download source
-    if [ -d hwinfo ]; then
-        echo -e "${YELLOW}hwinfo source already present, resetting...${RESET}"
-        cd hwinfo
-        git config --global --add safe.directory "${CURR_DIR}/build/hwinfo"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading hwinfo...${RESET}"
-        git clone --branch "${HWINFO_VER}" "$HWINFO_SRC"
-        cd hwinfo
-    fi
+    git_clone "${HWINFO_VER}" "" "$HWINFO_SRC"
+    cd "hwinfo"
 
     # Compile and install
     echo -e "${GREEN}Compiling hwinfo...${RESET}"
@@ -9370,16 +8837,8 @@ get_joe()
     fi
 
     # Download source
-    if [ -d joe ]; then
-        echo -e "${YELLOW}JOE source already present, resetting...${RESET}"
-        cd joe
-        git config --global --add safe.directory "${CURR_DIR}/build/joe"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading JOE...${RESET}"
-        git clone --branch "releases/joe-${JOE_VER}" "$JOE_SRC"
-        cd joe
-    fi
+    git_clone "releases/joe-${JOE_VER}" "" "$JOE_SRC"
+    cd "joe"
 
     # Use freopen instead of fclose on stdin since the latter is not compatible
     # with musl
@@ -9409,16 +8868,8 @@ get_lapifetch()
     fi
 
     # Download source
-    if [ -d lapifetch ]; then
-        echo -e "${YELLOW}lapifetch source already present, resetting...${RESET}"
-        cd lapifetch
-        git config --global --add safe.directory "${CURR_DIR}/build/lapifetch"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading lapifetch...${RESET}"
-        git clone https://github.com/asunyan-dev/lapifetch.git
-        cd lapifetch
-    fi
+    git_clone "$LAPIFETCH_VER" "" "$LAPIFETCH_SRC"
+    cd "lapifetch"
 
     sed -i 's/^install: all$/install:/' Makefile
     sed -i '1s/^/DESTDIR =\n\n/' Makefile
@@ -9443,16 +8894,8 @@ get_lsb_release_minimal()
     fi
 
     # Download source
-    if [ -d lsb-release-minimal ]; then
-        echo -e "${YELLOW}lsb-release-minimal source already present, resetting...${RESET}"
-        cd lsb-release-minimal
-        git config --global --add safe.directory "${CURR_DIR}/build/lsb-release-minimal"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading lsb-release-minimal...${RESET}"
-        git clone --branch "${LSB_RELEASE_MIN_VER}" "$LSB_RELEASE_MIN_SRC"
-        cd lsb-release-minimal
-    fi
+    git_clone "${LSB_RELEASE_MIN_VER}" "" "$LSB_RELEASE_MIN_SRC"
+    cd "lsb-release-minimal"
 
     # Compile and install
     echo -e "${GREEN}Copying lsb-release-minimal...${RESET}"
@@ -9472,17 +8915,8 @@ get_lshw()
     fi
 
     # Download source
-    if [ -d lshw ]; then
-        echo -e "${YELLOW}lshw source already present, resetting & cleaning...${RESET}"
-        cd lshw
-        git config --global --add safe.directory "${CURR_DIR}/build/lshw"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading lshw...${RESET}"
-        git clone --branch "${LSHW_VER}" "$LSHW_SRC"
-        cd lshw
-    fi
+    git_clone "${LSHW_VER}" "" "$LSHW_SRC"
+    cd "lshw"
 
     patch -p1 < "${PATCHES_DIR}/lshw/B.02.20_handle_no_cpuid.patch"
 
@@ -9511,17 +8945,8 @@ get_lua()
     fi
 
     # Download source
-    if [ -d lua ]; then
-        echo -e "${YELLOW}Lua source already present, resetting & cleaning...${RESET}"
-        cd lua
-        git config --global --add safe.directory "${CURR_DIR}/build/lua"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading Lua...${RESET}"
-        git clone --branch "v${LUA_VER}" "$LUA_SRC"
-        cd lua
-    fi
+    git_clone "v${LUA_VER}" "" "$LUA_SRC"
+    cd "lua"
 
     # Compile and install
     echo -e "${GREEN}Compiling Lua...${RESET}"
@@ -9584,17 +9009,8 @@ get_mg()
     fi
 
     # Download source
-    if [ -d mg ]; then
-        echo -e "${YELLOW}Mg source already present, resetting...${RESET}"
-        cd mg
-        git config --global --add safe.directory "${CURR_DIR}"/build/mg
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading Mg...${RESET}"
-        git clone --branch "v${MG_VER}" "$MG_SRC"
-        cd mg
-    fi
+    git_clone "v${MG_VER}" "" "$MG_SRC"
+    cd "mg"
 
     # Patch to prevent "~" backup files from spawning after saving
     sed -i 's/int	  	 nobackups = 0;/int	  	 nobackups = 1;/g' src/main.c
@@ -9633,17 +9049,8 @@ get_micro()
     fi
 
     # Download source
-    if [ -d MICRO ]; then
-        echo -e "${YELLOW}micro source already present, resetting...${RESET}"
-        cd MICRO
-        git config --global --add safe.directory "${CURR_DIR}"/build/MICRO
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading micro...${RESET}"
-        git clone --branch "v${MICRO_VER}" "$MICRO_SRC"
-        cd MICRO
-    fi
+    git_clone "v${MICRO_VER}" "" "$MICRO_SRC"
+    cd "MICRO"
     
     # Generate runtime assets
     echo -e "${GREEN}Generating micro's runtime assets...${RESET}"
@@ -9692,17 +9099,8 @@ get_micropython()
     fi
 
     # Download source
-    if [ -d micropython ]; then
-        echo -e "${YELLOW}MicroPython source already present, resetting...${RESET}"
-        cd micropython
-        git config --global --add safe.directory "${CURR_DIR}"/build/micropython
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading MicroPython...${RESET}"
-        git clone --branch "v${MICROPYTHON_VER}" "$MICROPYTHON_SRC"
-        cd micropython
-    fi
+    git_clone "v${MICROPYTHON_VER}" "" "$MICROPYTHON_SRC"
+    cd "micropython"
     
     # Build prerequisites
     echo -e "${GREEN}Compiling mpy-cross...${RESET}"
@@ -9747,18 +9145,8 @@ get_mpg321()
     fi
 
     # Download source
-    if [ -d mpg321 ]; then
-        echo -e "${YELLOW}mpg321 source already present, resetting...${RESET}"
-        cd mpg321
-        git config --global --add safe.directory "${CURR_DIR}"/build/mpg321
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading mpg321...${RESET}"
-        git clone $MPG321_SRC
-        cd mpg321
-        git checkout $MPG321_VER
-    fi
+    git_clone "$MPG321_VER" "" "$MPG321_SRC"
+    cd "mpg321"
 
     # Its config.sub is too old to recognise musl
     cp "${CURR_DIR}/compilation/config.guess" config.guess
@@ -9870,16 +9258,8 @@ get_nasm()
     fi
 
     # Download source
-    if [ -d nasm ]; then
-        echo -e "${YELLOW}NASM source already present, resetting...${RESET}"
-        cd nasm
-        git config --global --add safe.directory "${CURR_DIR}/build/nasm"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading NASM...${RESET}"
-        git clone --branch "nasm-${NASM_VER}" "$NASM_SRC"
-        cd nasm
-    fi
+    git_clone "nasm-${NASM_VER}" "" "$NASM_SRC"
+    cd "nasm"
 
     # Compile and install
     echo -e "${GREEN}Compiling NASM...${RESET}"
@@ -9907,17 +9287,8 @@ get_nbsdgames()
     fi
 
     # Download source
-    if [ -d nbsdgames ]; then
-        echo -e "${YELLOW}nbsdgames source already present, resetting...${RESET}"
-        cd nbsdgames
-        git config --global --add safe.directory "${CURR_DIR}/build/nbsdgames"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading nbsdgames...${RESET}"
-        git clone --depth=1 --branch "v${NBSDGAMES_VER}" "$NBSDGAMES_SRC"
-        cd nbsdgames
-    fi
+    git_clone "v${NBSDGAMES_VER}" "" "$NBSDGAMES_SRC"
+    cd "nbsdgames"
 
     export PKG_CONFIG="pkg-config --static"
     export PKG_CONFIG_LIBDIR="${PREFIX}/lib/pkgconfig"
@@ -9947,17 +9318,8 @@ get_nethack()
     fi
 
     # Download source
-    if [ -d "NetHack" ]; then
-        echo -e "${YELLOW}NetHack source already present, resetting & cleaning...${RESET}"
-        cd "NetHack"
-        git config --global --add safe.directory "${CURR_DIR}/build/NetHack"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading NetHack...${RESET}"
-        git clone --branch "NetHack-${NETHACK_VER}_Released" "$NETHACK_SRC"
-        cd "NetHack"
-    fi
+    git_clone "NetHack-${NETHACK_VER}_Released" "" "$NETHACK_SRC"
+    cd "NetHack"
 
     # Add i486 cross-compile recipe
     patch -p1 < "${PATCHES_DIR}/nethack/5.0.0_i486_cc_recipe.patch"
@@ -10020,17 +9382,8 @@ get_pciutils()
     fi
 
     # Download source
-    if [ -d "pciutils" ]; then
-        echo -e "${YELLOW}pciutils source already present, resetting & cleaning...${RESET}"
-        cd "pciutils"
-        git config --global --add safe.directory "${CURR_DIR}/build/pciutils"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading pciutils...${RESET}"
-        git clone --branch "v${PCIUTILS_VER}" "$PCIUTILS_SRC"
-        cd "pciutils"
-    fi
+    git_clone "v${PCIUTILS_VER}" "" "$PCIUTILS_SRC"
+    cd "pciutils"
 
     patch -p1 < "${PATCHES_DIR}/pciutils/3.15.0_lazy_loading.patch"
 
@@ -10105,17 +9458,7 @@ get_perl()
     tar xzf $ARC
 
     # Download source (perl-cross)
-    if [ -d perl-cross ]; then
-        echo -e "${YELLOW}perl-cross source already present, resetting & cleaning...${RESET}"
-        cd perl-cross
-        git config --global --add safe.directory "${CURR_DIR}/build/perl-cross"
-        git reset --hard
-        git clean -fdx
-        cd ..
-    else
-        echo -e "${GREEN}Downloading perl-cross...${RESET}"
-        git clone --depth 1 --branch "${PERL_CROSS_VER}" "$PERL_CROSS_SRC"
-    fi
+    git_clone "${PERL_CROSS_VER}" "" "$PERL_CROSS_SRC"
 
     # Copy perl-cross over Perl source
     cp -rf perl-cross/* "${DIR}/"
@@ -10173,17 +9516,8 @@ get_rustid()
     fi
 
     # Download source
-    if [ -d rustid ]; then
-        echo -e "${YELLOW}rustid source already present, resetting...${RESET}"
-        cd rustid
-        git config --global --add safe.directory "${CURR_DIR}/build/rustid"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading rustid...${RESET}"
-        git clone --branch "v${RUSTID_VER}" "$RUSTID_SRC"
-        cd rustid
-    fi
+    git_clone "v${RUSTID_VER}" "" "$RUSTID_SRC"
+    cd "rustid"
 
     export CROSS_COMPILER_DIR="${CURR_DIR}/build"
 
@@ -10209,17 +9543,8 @@ get_sc_im()
     fi
 
     # Download source
-    if [ -d sc-im ]; then
-        echo -e "${YELLOW}sc-im source already present, resetting...${RESET}"
-        cd sc-im
-        git config --global --add safe.directory "${CURR_DIR}"/build/sc-im
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading sc-im...${RESET}"
-        git clone --branch "v${SC_IM_VER}" "$SC_IM_SRC"
-        cd sc-im
-    fi
+    git_clone "v${SC_IM_VER}" "" "$SC_IM_SRC"
+    cd "sc-im"
 
     # Compile and install
     echo -e "${GREEN}Compiling sc-im...${RESET}"
@@ -10296,17 +9621,8 @@ get_tcc()
     fi
 
     # Download source
-    if [ -d tinycc-mirror-repository ]; then
-        echo -e "${YELLOW}Tiny C Compiler source already present, resetting...${RESET}"
-        cd tinycc-mirror-repository
-        git config --global --add safe.directory "${CURR_DIR}/build/tinycc-mirror-repository"
-        git reset --hard
-    else
-        echo -e "${GREEN}Downloading Tiny C Compiler...${RESET}"
-        git clone $TCC_SRC
-        cd tinycc-mirror-repository
-        git checkout $TCC_VER
-    fi
+    git_clone "$TCC_VER" "" "$TCC_SRC"
+    cd "tinycc-mirror-repository"
 
     sed -i 's|i386-linux-gnu|local/musl|g' Makefile
     sed -i 's|/lib/ld-linux.so.2|/lib/ld-musl-i386.so.1|g' tcc.h
@@ -10415,17 +9731,8 @@ get_tn5250()
     fi
 
     # Download source
-    if [ -d tn5250 ]; then
-        echo -e "${YELLOW}tn5250 source already present, resetting & cleaning...${RESET}"
-        cd tn5250
-        git config --global --add safe.directory "${CURR_DIR}/build/tn5250"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading tn5250...${RESET}"
-        git clone --branch "v${TN5250_VER}" "$TN5250_SRC"
-        cd tn5250
-    fi
+    git_clone "v${TN5250_VER}" "" "$TN5250_SRC"
+    cd "tn5250"
 
     INTER_HEADERS="$($CC -print-file-name=include)"
 
@@ -10509,18 +9816,8 @@ get_trex()
     fi
 
     # Download source
-    if [ -d trex ]; then
-        echo -e "${YELLOW}trex source already present, resetting & cleaning...${RESET}"
-        cd trex
-        git config --global --add safe.directory "${CURR_DIR}/build/trex"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading trex...${RESET}"
-        git clone $TREX_SRC
-        cd trex
-        git checkout $TREX_VER
-    fi
+    git_clone "$TREX_VER" "" "$TREX_SRC"
+    cd "trex"
 
     # Change colour palette to a SHORK-friendly one & modify Makefile to
     # accept our CFLAGS & 
@@ -10665,17 +9962,8 @@ get_vim()
     fi
 
     # Download source
-    if [ -d "vim" ]; then
-        echo -e "${YELLOW}Vim source already present, resetting & cleaning...${RESET}"
-        cd "vim"
-        git config --global --add safe.directory "${CURR_DIR}/build/vim"
-        git reset --hard
-        git clean -fdx
-    else
-        echo -e "${GREEN}Downloading Vim...${RESET}"
-        git clone --branch "v$VIM_VER" "$VIM_SRC"
-        cd "vim"
-    fi
+    git_clone "v$VIM_VER" "" "$VIM_SRC"
+    cd "vim"
 
     # Forces syntax highlighting on tiny Vim
     #sed -z -i \
@@ -12204,12 +11492,6 @@ copy_licences()
         [ -f "${CURR_DIR}/build/ncurses-${NCURSES_VER}/COPYING" ]; then
         cp "${CURR_DIR}/build/ncurses-${NCURSES_VER}/COPYING" "${DESTDIR}/LICENCES/ncurses.txt"
         CSV+="\nncurses,MIT,ncurses.txt"
-    fi
-
-    if [ -f "${DESTDIR}/usr/bin/nedit" ] && 
-        [ -f "${CURR_DIR}/build/nedit/COPYRIGHT" ]; then
-        cp "${CURR_DIR}/build/nedit/COPYRIGHT" "${DESTDIR}/LICENCES/nedit.txt"
-        CSV+="\nNEdit,GNU GPLv2,nedit.txt"
     fi
 
     if $NEED_NPTH && 
@@ -14700,7 +13982,7 @@ if $INCLUDE_CSCOPE; then
         "usr/bin" \
         "cscope" \
         "cscope" \
-        "cscope-cscope" \
+        "cscope" \
         "$CSCOPE_SRC" \
         "v$CSCOPE_VER" \
         "" \
