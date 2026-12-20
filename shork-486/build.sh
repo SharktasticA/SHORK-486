@@ -1507,7 +1507,8 @@ git_clone()
     local out
     out="$(basename "${urls[0]}" .git)"
     if [ -d "$out" ]; then
-        local git_cmd=(git -c safe.directory="$PWD/$out" -C "$out")
+        git config --global --add safe.directory "$PWD/$out"
+        local git_cmd=(git -C "$out")
         local current
         if $tag_is_hash; then
             current="$("${git_cmd[@]}" rev-parse HEAD 2>/dev/null)"
