@@ -187,7 +187,7 @@ LINUX_STABLE_SRC_1="https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux
 LINUX_STABLE_SRC_2="https://github.com/gregkh/linux.git"
 LINUX_TORVALDS_SRC_1="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git"
 LINUX_TORVALDS_SRC_2="https://github.com/torvalds/linux.git"
-LINUX_VER="7.3.10"
+LINUX_VER="7.4"
 
 BUSYBOX_SRC="https://busybox.net/downloads"
 BUSYBOX_VER="1.38.0"
@@ -7354,7 +7354,6 @@ get_tinyx()
     cd "tinyx"
 
     patch -p1 < "${PATCHES_DIR}/tinyx/vga16fb_support.patch"
-    git add .
 
     export ACLOCAL_PATH="$SYSROOT/usr/share/aclocal"
     LINK_LIBS="-lXtst -lXi -lXext -lXfixes -lXfont -lfontenc -lX11 -lxcb -lXau -lXdmcp -lfreetype -lpng -lz -lm"
