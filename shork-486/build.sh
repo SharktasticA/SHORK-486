@@ -187,7 +187,7 @@ LINUX_STABLE_SRC_1="https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux
 LINUX_STABLE_SRC_2="https://github.com/gregkh/linux.git"
 LINUX_TORVALDS_SRC_1="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git"
 LINUX_TORVALDS_SRC_2="https://github.com/torvalds/linux.git"
-LINUX_VER="7.3.9"
+LINUX_VER="7.3.10"
 
 BUSYBOX_SRC="https://busybox.net/downloads"
 BUSYBOX_VER="1.38.0"
