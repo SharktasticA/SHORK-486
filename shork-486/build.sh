@@ -5133,7 +5133,7 @@ get_patched_xlinux()
 
     # Fedora 44+ seems to need this specific patch...
     if $IS_FEDORA; then
-        sed -i 's/-pie//g' core/Makefile
+        sed -i 's/-pie/-pie -z notext/' core/Makefile
     fi
 
     # Compile and install
