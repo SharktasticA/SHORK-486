@@ -1,0 +1,16 @@
+name: GitHub -> Codeberg
+on:
+  push:
+  delete:
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    if: github.repository == 'SharktasticA/SHORK-486'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          git clone --mirror "https://github.com/SharktasticA/SHORK-486.git" repo
+          cd repo
+          git push --prune "https://sharktastica:${{ secrets.CODEBERG_TOKEN }}@codeberg.org/sharktastica/SHORK-486.git" \
+            '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
