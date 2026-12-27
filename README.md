@@ -28,7 +28,7 @@ The SHORK project includes patching the Linux kernel to keep supporting 486/586 
             <a href="KERNEL.md">Linux kernel patching</a>
         </td>
         <td>
-            <a href="PROCESSES.md">Development processes</a>
+            <a href="CONTRIBUTING.md">Contributing</a>
         </td>
         <td>
             <a href="TODO.md">Planned & under consideration</a>
