@@ -918,9 +918,9 @@ if [ "$INCLUDE_GPM" = true ] || [ "$INCLUDE_SHORKGUI" = true ]; then
     ENABLE_MOUSE=true
 fi
 
-# Ensure MODULES is enabled with MOUSE, PCMCIA or SOUND
+# Ensure MODULES is enabled with MOUSE, PCMCIA, SCSI_EXP or SOUND
 if [ "$ENABLE_MOUSE" = true ] || [ "$ENABLE_PCMCIA" = true ] ||
-    [ "$ENABLE_SOUND" = true ]; then
+    [ "$ENABLE_SCSI_EXP" = true ] || [ "$ENABLE_SOUND" = true ]; then
     ENABLE_MODULES=true
 fi
 
