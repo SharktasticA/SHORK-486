@@ -429,7 +429,9 @@ if [ "$SHORKSET_LOADED" -eq 1 ]; then
         i=0
         while [ "$i" -lt 3 ]; do
             for N in /sys/class/net/*; do
-                if [ -e "$N/device" ]; then
+                TYPE=""
+                read TYPE 2>/dev/null < "$N/type"
+                if [ "$TYPE" = "1" ]; then
                     IFS_FOUND=1
                     break 2
                 fi
@@ -445,8 +447,7 @@ if [ "$SHORKSET_LOADED" -eq 1 ]; then
             IFS=","
             IF_FOUND=0
             for IF in $NET_IFS; do
-                if [ -d "/sys/class/net/$IF" ] &&
-                    [ -e "/sys/class/net/$IF/device" ]; then
+                if [ -d "/sys/class/net/$IF" ]; then
                     IF_FOUND=1
                     log "Bringing up interface: $IF" 8
                     ifconfig "$IF" up
