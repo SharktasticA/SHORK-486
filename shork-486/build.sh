@@ -564,6 +564,9 @@ SETSERIAL_VER="2.17"
 SLANG_SRC="https://www.jedsoft.org/releases/slang"
 SLANG_VER="2.3.3"
 
+SMARTMONTOOLS_SRC="https://github.com/smartmontools/smartmontools.git"
+SMARTMONTOOLS_VER="7.5"
+
 SNAPPY_SRC="https://github.com/google/snappy.git"
 SNAPPY_VER="1.2.2"
 
@@ -761,11 +764,12 @@ INCLUDE_RUSTID=false
 INCLUDE_SC_IM=false
 INCLUDE_SDPARM=false
 INCLUDE_SETSERIAL=false
-INCLUDE_SUDO=false
 INCLUDE_SHORKGUI=false
 INCLUDE_SHORKSTALL=false
 INCLUDE_SHORKTAINMENT=false
+INCLUDE_SMARTMONTOOLS=false
 INCLUDE_STRACE=false
+INCLUDE_SUDO=false
 INCLUDE_SYSFSUTILS=false
 INCLUDE_TESTS=false
 INCLUDE_TCC=false
@@ -7951,6 +7955,9 @@ get_prog_git()
     git_clone "$VER" "" "$SRC"
     cd "$GIT_DIR"
     git submodule update --init || true
+    if [ "$NAME" = "smartmontools" ]; then
+        cd "smartmontools"
+    fi
 
 
 
@@ -10806,6 +10813,10 @@ trim_fat()
         sudo rm -rf "${DESTDIR}"/usr/lib/perl5/*/{Win32*,VMS,Amiga,vmsish.pm,DCLsym.pm,ARexx.pm,EBCDIC}
     fi
 
+    if $INCLUDE_SMARTMONTOOLS && ! $INCLUDE_GCC; then
+        sudo rm -rf "${DESTDIR}/usr/share/smartmontools/drivedb.h"
+    fi
+
     if $INCLUDE_SUDO; then
         sudo rm -rf "${DESTDIR}/usr/sbin/sudo_logsrvd"
         sudo rm -rf "${DESTDIR}/usr/sbin/sudo_sendlog"
@@ -11584,6 +11595,13 @@ copy_licences()
         [ -f "${CURR_DIR}/build/shorkmines/LICENSE" ]; then
         cp "${CURR_DIR}/build/shorkmines/LICENSE" "${DESTDIR}/LICENCES/shorkmines.txt"
         CSV+="\nSHORKMINES,MIT,shorkmines.txt"
+    fi
+
+    if $INCLUDE_SMARTMONTOOLS &&
+        [ -f "${CURR_DIR}/build/smartmontools/smartmontools/COPYING" ]; then
+        cp "${CURR_DIR}/build/smartmontools/smartmontools/COPYING" \
+            "${DESTDIR}/LICENCES/smartmontools.txt"
+        CSV+="\nsmartmontools,GNU GPLv2,smartmontools.txt"
     fi
 
     if [ -f "${DESTDIR}/usr/bin/st" ] && 
@@ -13382,6 +13400,7 @@ get_installed_progs_feats()
         check_installed_file "xfsprogs ${XFSPROGS_VER}" "/usr/sbin/mkfs.xfs"
         check_installed_file "btrfs-progs ${BTRFS_PROGS_VER}" "/usr/bin/mkfs.btrfs"
         check_installed_file "GPT fdisk ${GPTFDISK_VER}" "/usr/sbin/gdisk"
+        check_installed_file "smartmontools ${SMARTMONTOOLS_VER}" "/usr/sbin/smartctl"
     fi
 
     if [[ ${#INCLUDED_FEATURES[@]} -gt 0 ]]; then
@@ -14512,6 +14531,25 @@ if $INCLUDE_SDPARM; then
 fi
 if $INCLUDE_SETSERIAL; then
     get_setserial
+fi
+if $INCLUDE_SMARTMONTOOLS; then
+    SMARTMONTOOLS_VER_TAG="${SMARTMONTOOLS_VER//./_}"
+    get_prog_git \
+        "/usr/sbin" \
+        "smartctl" \
+        "smartmontools" \
+        "smartmontools" \
+        "$SMARTMONTOOLS_SRC" \
+        "RELEASE_$SMARTMONTOOLS_VER_TAG" \
+        "" \
+        true \
+        false \
+        false \
+        "/usr" \
+        "--sysconfdir=/etc --with-savestates --with-attributelog --with-libcap-ng=no --with-libsystemd=no --with-smartd-service-file=no --with-systemdenvfile=no" \
+        "" \
+        "" \
+        ""
 fi
 if $INCLUDE_SUDO; then
     get_prog_tar \

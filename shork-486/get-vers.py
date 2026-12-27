@@ -77,6 +77,7 @@ REPOS = [
     "PCRE2Project/pcre2",
     "rpm-software-management/popt",
     "andmarti1424/sc-im",
+    "smartmontools/smartmontools",
     "strace/strace",
     "tmux/tmux",
     "tn5250/tn5250",

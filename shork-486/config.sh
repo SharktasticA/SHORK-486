@@ -130,6 +130,7 @@ INCLUDE_SETSERIAL=false
 INCLUDE_SHORKGUI=false
 INCLUDE_SHORKSTALL=false
 INCLUDE_SHORKTAINMENT=false
+INCLUDE_SMARTMONTOOLS=false
 INCLUDE_STRACE=false
 INCLUDE_SUDO=false
 INCLUDE_SYSFSUTILS=false
@@ -405,6 +406,7 @@ save_env()
         echo "INCLUDE_SHORKGUI=$INCLUDE_SHORKGUI"
         echo "INCLUDE_SHORKSTALL=$INCLUDE_SHORKSTALL"
         echo "INCLUDE_SHORKTAINMENT=$INCLUDE_SHORKTAINMENT"
+        echo "INCLUDE_SMARTMONTOOLS=$INCLUDE_SMARTMONTOOLS"
         echo "INCLUDE_STRACE=$INCLUDE_STRACE"
         echo "INCLUDE_SUDO=$INCLUDE_SUDO"
         echo "INCLUDE_SYSFSUTILS=$INCLUDE_SYSFSUTILS"
@@ -548,6 +550,7 @@ set_mini_vars()
     INCLUDE_SHORKGUI=false
     INCLUDE_SHORKSTALL=false
     INCLUDE_SHORKTAINMENT=false
+    INCLUDE_SMARTMONTOOLS=false
     INCLUDE_STRACE=false
     INCLUDE_SUDO=false
     INCLUDE_SYSFSUTILS=false
@@ -711,6 +714,7 @@ set_default_vars()
     INCLUDE_SDPARM=true
     INCLUDE_SETSERIAL=true
     INCLUDE_SHORKTAINMENT=true
+    INCLUDE_SMARTMONTOOLS=true
     INCLUDE_STRACE=true
     INCLUDE_SYSFSUTILS=true
     INCLUDE_TCC=true
@@ -833,6 +837,7 @@ set_disc_vars()
     INCLUDE_SDPARM=true
     INCLUDE_SETSERIAL=true
     INCLUDE_SHORKTAINMENT=true
+    INCLUDE_SMARTMONTOOLS=true
     INCLUDE_STRACE=true
     INCLUDE_SYSFSUTILS=true
     INCLUDE_UTIL_LINUX=true
@@ -1460,6 +1465,16 @@ BUNDLED_SOFTWARE=(
         ""
         "10MiB"
         "INCLUDE_SHORKTAINMENT"
+        "false"
+        "always"
+
+    "smartmontools"
+        "*SMART drive health monitoring"
+        "2.1MiB"
+        "smartctl, smartd"
+        ""
+        "10MiB"
+        "INCLUDE_SMARTMONTOOLS"
         "false"
         "always"
 
