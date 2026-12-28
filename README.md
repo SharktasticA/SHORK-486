@@ -221,6 +221,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [NASM](https://www.nasm.us/)<br>`nasm`, `ndisasm` | 3.02 | Portable x86 assembler & disassembler | BSD 2-Clause |✓|||||
 | [Ncdu](https://dev.yorhel.nl/ncdu)<br>`ncdu` | 1.22 | Disk usage analyser | MIT |✓|**✓**|✓||✓|
 | [NetHack](https://github.com/NetHack/NetHack)¶<br>`nethack` | 5.0.0 | Dungeon exploration game | NetHack GPL |✓|**✓**|||✓|
+| [NetHogs](https://github.com/raboof/nethogs)<br>`nethogs` | 0.9.0 | Per-process network bandwidth monitor | GNU GPLv2 |✓|**✓**||||
 | [New BSD Games](https://github.com/abakh/nbsdgames)¶<br>`nbsdgames` | 6.0.3 | Terminal games pack (22) | Public domain |✓|**✓**|||✓|
 | [ntfsprogs-plus](https://github.com/ntfsprogs-plus/ntfsprogs-plus)<br>e.g. `mkntfs`, `ntfsck`, `ntfsclone`, `ntfslabel`, `ntfsresize` | 1.0.0 | NTFS filesystem utilities | GNU GPLv2 |✓|**✓**|||✓|
 | [PatchELF](https://github.com/nixos/patchelf)<br>`patchelf` | 0.19.3 | ELF binary patching | GNU GPLv3 |✓|||||
@@ -283,7 +284,7 @@ SHORK 486 proper and SHORK 586 are the main versions of the SHORK 486 Operating 
 | [libid3tag](https://github.com/markjeee/libid3tag) | 0.15.1b | mpg321 | GNU GPLv2 |
 | [libksba](https://www.gnupg.org/software/libksba/index.html) | 1.8.1 | GnuPG | GNU GPLv3 |
 | [libmad](https://github.com/markjeee/libmad) | 0.15.1b | mpg321 | GNU GPLv2 |
-| [libpcap](https://www.tcpdump.org/) | 1.11.0 | tcpdump | BSD 3-Clause |
+| [libpcap](https://www.tcpdump.org/) | 1.11.0 | NetHogs, tcpdump | BSD 3-Clause |
 | [libpopt](https://github.com/rpm-software-management/popt) | 1.19 | GPT fdisk | MIT |
 | [libsmi](https://www.ibr.cs.tu-bs.de/projects/libsmi/) | 0.4.8 | tcpdump | BSD-like +<br>Beerware |
 | libss | 1.47.4 | e2fsprogs | MIT SIPB |

@@ -47,6 +47,7 @@ I would recommend suggesting what software you would like to see as a GitHub iss
 * Add an entry to `save_env()` so that the variable will be saved into the result `.env` file.
 * Add an entry to `set_mini_vars()` that sets the variable to `false`. Mini builds should not include any optional software in any circumstance.
 * Add an entry to any other relevant `set_*_vars()` functions you wish to create build type defaults for. Otherwise, this will become a custom-only option.
+    * If you added an entry to `set_default_vars()` but it requires networking, be sure to also add an entry and set it to `false` in `set_offline_vars()`. Offline builds are pegged to Default builds but with no networking features or programs.
 * Add an entry to the `BUNDLED_SOFTWARE` list so that the program will appear as an option when configuring a custom build. If the program is to be included in a default build, please indicate this via adding a `*` (asterisk) in front of the program description.
 * If this program has a hard requirement for other bundled software or options, add to `set_bundled_prereqs()` to make sure said requirements are set to `true`. Also add one or more entries to the `CONFLICTS` list so that a user making a custom build that's missing any requirements can be informed of the issue(s) and make corrections.
     * If there is a soft (suggested) or partial requirement for other bundled software or options, add one or more entries to the `ADVISORIES` list instead.

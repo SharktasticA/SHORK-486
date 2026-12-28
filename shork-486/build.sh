@@ -512,6 +512,9 @@ NCURSES_VER="6.6"
 NETHACK_SRC="https://github.com/NetHack/NetHack.git"
 NETHACK_VER="5.0.0"
 
+NETHOGS_SRC="https://github.com/raboof/nethogs/archive/refs/tags"
+NETHOGS_VER="0.9.0"
+
 NETTLE_SRC="https://ftp.gnu.org/gnu/nettle"
 NETTLE_VER="4.0"
 
@@ -753,6 +756,7 @@ INCLUDE_NASM=false
 INCLUDE_NBSDGAMES=false
 INCLUDE_NCDU=false
 INCLUDE_NETHACK=false
+INCLUDE_NETHOGS=false
 INCLUDE_NFS_UTILS=false
 INCLUDE_NTFSPROGS_PLUS=false
 INCLUDE_PATCHELF=false
@@ -877,6 +881,7 @@ else
     INCLUDE_DROPBEAR=false
     INCLUDE_GIT=false
     INCLUDE_MIDNIGHT_CMDR=false
+    INCLUDE_NETHOGS=false
     INCLUDE_LYNX=false
     INCLUDE_TCPDUMP=false
     INCLUDE_TN5250=false
@@ -1217,6 +1222,10 @@ if $INCLUDE_MPG321; then
     NEED_LIBID3TAG=true
     NEED_LIBMAD=true
     NEED_LIBAO=true
+fi
+
+if $INCLUDE_NETHOGS; then
+    NEED_LIBPCAP=true
 fi
 
 if $INCLUDE_NFS_UTILS; then
@@ -9377,6 +9386,45 @@ get_nethack()
     : > "${HACKDIR_DEST}/xlogfile"; chmod 666 "${HACKDIR_DEST}/xlogfile"
 }
 
+# Download and compile NetHogs
+get_nethogs()
+{
+    cd "${CURR_DIR}/build"
+
+    # Skip if already compiled
+    if [ -f "${DESTDIR}/usr/sbin/nethogs" ]; then
+        echo -e "${LIGHT_RED}NetHogs already compiled, skipping...${RESET}"
+        return
+    fi
+
+    # Download source
+    echo -e "${GREEN}Downloading NetHogs...${RESET}"
+    DIR="nethogs-${NETHOGS_VER}"
+    ARC="${DIR}.tar.gz"
+    wget_download "$ARC" "${NETHOGS_SRC}/v${NETHOGS_VER}.tar.gz"
+
+    # Extract source
+    if [ -d $DIR ]; then
+        echo -e "${YELLOW}NetHogs's source archive is already present, re-extracting before proceeding...${RESET}"
+        sudo rm -rf $DIR
+    fi
+    tar xzf $ARC
+    cd "$DIR"
+
+    # Compile and install
+    echo -e "${GREEN}Compiling NetHogs...${RESET}"
+    make -j"$JOBS" nethogs \
+        VERSION="$NETHOGS_VER" \
+        CC="$CC_STATIC" \
+        CXX="$CXX_STATIC" \
+        CFLAGS="${CFLAGS_NOPIE}" \
+        CXXFLAGS="${CFLAGS_NOPIE} -std=c++14" \
+        LDFLAGS="-static -no-pie -L${SYSROOT}/usr/lib -L${SYSROOT}/lib" \
+        NCURSES_LIBS="-lncursesw -lgpm"
+    "$STRIP" src/nethogs
+    make install PREFIX=/usr DESTDIR="${DESTDIR}"
+}
+
 # Download and compile pciutils
 get_pciutils()
 {
@@ -11493,6 +11541,13 @@ copy_licences()
         CSV+="\nNetHack,NetHack GPL,nethack.txt"
     fi
 
+    if $INCLUDE_NETHOGS &&
+        [ -f "${CURR_DIR}/build/nethogs-${NETHOGS_VER}/COPYING" ]; then
+        cp "${CURR_DIR}/build/nethogs-${NETHOGS_VER}/COPYING" \
+            "${DESTDIR}/LICENCES/nethogs.txt"
+        CSV+="\nNetHogs,GNU GPLv2,nethogs.txt"
+    fi
+
     if $INCLUDE_NBSDGAMES && 
         [ -f "${CURR_DIR}/build/nbsdgames/LICENSE" ]; then
         cp "${CURR_DIR}/build/nbsdgames/LICENSE" "${DESTDIR}/LICENCES/nbsdgames.txt"
@@ -13376,6 +13431,7 @@ get_installed_progs_feats()
         check_installed_file "tcpdump ${TCPDUMP_VER}" "/usr/bin/tcpdump"
         check_installed_file "NetHack ${NETHACK_VER}" "/usr/bin/nethack"
         check_installed_file "pcmciautils ${PCMCIAUTILS_VER}" "/sbin/lspcmcia"
+        check_installed_file "NetHogs ${NETHOGS_VER}" "/usr/sbin/nethogs"
     fi
     if [[ "$ID" == "shork-"*86 ]] || [ "$ID" == "shork-disc" ]; then
         check_installed_file "util-linux ${UTIL_LINUX_VER}" "/usr/bin/whereis"
@@ -14428,6 +14484,9 @@ if $INCLUDE_NCDU; then
 fi
 if $INCLUDE_NETHACK; then
     get_nethack
+fi
+if $INCLUDE_NETHOGS; then
+    get_nethogs
 fi
 if $INCLUDE_NFS_UTILS; then
     get_prog_tar \

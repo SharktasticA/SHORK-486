@@ -119,6 +119,7 @@ INCLUDE_NASM=false
 INCLUDE_NBSDGAMES=false
 INCLUDE_NCDU=false
 INCLUDE_NETHACK=false
+INCLUDE_NETHOGS=false
 INCLUDE_NTFSPROGS_PLUS=false
 INCLUDE_PATCHELF=false
 INCLUDE_PCIUTILS=false
@@ -395,6 +396,7 @@ save_env()
         echo "INCLUDE_NBSDGAMES=$INCLUDE_NBSDGAMES"
         echo "INCLUDE_NCDU=$INCLUDE_NCDU"
         echo "INCLUDE_NETHACK=$INCLUDE_NETHACK"
+        echo "INCLUDE_NETHOGS=$INCLUDE_NETHOGS"
         echo "INCLUDE_NTFSPROGS_PLUS=$INCLUDE_NTFSPROGS_PLUS"
         echo "INCLUDE_PATCHELF=$INCLUDE_PATCHELF"
         echo "INCLUDE_PCIUTILS=$INCLUDE_PCIUTILS"
@@ -539,6 +541,7 @@ set_mini_vars()
     INCLUDE_NBSDGAMES=false
     INCLUDE_NCDU=false
     INCLUDE_NETHACK=false
+    INCLUDE_NETHOGS=false
     INCLUDE_NTFSPROGS_PLUS=false
     INCLUDE_PATCHELF=false
     INCLUDE_PCIUTILS=false
@@ -707,6 +710,7 @@ set_default_vars()
     INCLUDE_NBSDGAMES=true
     INCLUDE_NCDU=true
     INCLUDE_NETHACK=true
+    INCLUDE_NETHOGS=true
     INCLUDE_NTFSPROGS_PLUS=true
     INCLUDE_PCIUTILS=true
     INCLUDE_PCMCIAUTILS=true
@@ -751,6 +755,7 @@ set_offline_vars()
     INCLUDE_DROPBEAR=false
     INCLUDE_GIT=false
     INCLUDE_LYNX=false
+    INCLUDE_NETHOGS=false
     INCLUDE_TN5250=false
     INCLUDE_TNFTP=false
 }
@@ -1339,7 +1344,7 @@ BUNDLED_SOFTWARE=(
         "always"
 
     "nbsdgames"
-        "Terminal games pack"
+        "*Terminal games pack"
         "8MiB"
         "nbsdgames"
         ""
@@ -1359,13 +1364,23 @@ BUNDLED_SOFTWARE=(
         "always"
 
     "nethack"
-        "Dungeon exploration game"
+        "*Dungeon exploration game"
         "4MiB"
         "nethack"
         ""
         "12MiB"
         "INCLUDE_NETHACK"
         "false"
+        "always"
+
+    "nethogs"
+        "*Per-process network bandwidth monitor"
+        "1.6MiB"
+        "nethogs"
+        ""
+        "12MiB"
+        "INCLUDE_NETHOGS"
+        "true"
         "always"
 
     "ntfsprogs-plus"
